@@ -100,6 +100,8 @@ export class Trilhas implements OnInit, OnDestroy {
   largo = signal(typeof matchMedia !== 'undefined' && matchMedia('(min-width: 1024px)').matches);
 
   mapa = computed(() => this.largo() ? this.montarLargo() : this.montarEstreito());
+  /** Tamanho das peças pixel art: no PC o mapa é largo e as peças crescem pra não ficarem miúdas */
+  esc = computed(() => this.largo() ? 1.45 : 1);
 
   private estadoDe(nivel: Nivel, licao: Licao, marcado: { atual: boolean }): EstadoPonto {
     let estado: EstadoPonto = !nivel.liberada ? 'trancada' : licao.concluida ? 'feita' : 'aberta';
@@ -169,7 +171,7 @@ export class Trilhas implements OnInit, OnDestroy {
     let linhaGlobal = 0;
     this.niveis().forEach((nivel, n) => {
       const inicio = y;
-      y += 150;                                       // letreiro + espaço pro personagem
+      y += 215;                                       // letreiro + espaço pro personagem (ele não pode cobrir o letreiro)
       for (let ini = 0; ini < nivel.licoes.length; ini += POR_LINHA) {
         const linha = nivel.licoes.slice(ini, ini + POR_LINHA);
         const passo = linha.length > 1 ? (W - 2 * MARGEM) / (Math.max(linha.length, 3) - 1) : 0;
@@ -184,11 +186,11 @@ export class Trilhas implements OnInit, OnDestroy {
                         rotulo: this.encurtar(licao.titulo, 30) });
           if (j < linha.length - 1) {
             const xm = x + (praDireita ? passo / 2 : -passo / 2);
-            enfeites.push({ x: xm, y: yOnda + (j % 2 === 0 ? 78 : -74), tipo: ENFEITES[i % ENFEITES.length] });
+            enfeites.push({ x: xm, y: yOnda + (j % 2 === 0 ? 105 : -82), tipo: ENFEITES[i % ENFEITES.length] });
           }
         });
-        enfeites.push({ x: praDireita ? 56 : W - 56, y: y + 40, tipo: linhaGlobal % 2 ? 'moita' : 'arvore' });
-        y += 170;
+        enfeites.push({ x: praDireita ? 50 : W - 50, y: y + 125, tipo: linhaGlobal % 2 ? 'moita' : 'arvore' });
+        y += 215;
         linhaGlobal++;
       }
       faixas.push({ nivel, y: inicio, altura: y - inicio - 40, cor: CORES_TRILHA[n % CORES_TRILHA.length],

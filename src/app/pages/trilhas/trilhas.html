@@ -76,7 +76,7 @@
 
         <!-- Enfeites (cenário): árvore de moedas, cofrinho, banco central, casa da moeda... -->
         <image *ngFor="let e of mapa().enfeites" [attr.href]="'/pixel/enfeite_' + e.tipo + '.png'"
-               [attr.x]="e.x - 24" [attr.y]="e.y - 40" width="48" height="48" aria-hidden="true"/>
+               [attr.x]="e.x - 24 * esc()" [attr.y]="e.y - 40 * esc()" [attr.width]="48 * esc()" [attr.height]="48 * esc()" aria-hidden="true"/>
 
         <!-- Caminho: borda escura + terra batida + pegadas (verdes onde você já passou) -->
         <path *ngFor="let t of mapa().trechos" [attr.d]="t.d" fill="none" stroke="#5b3a1e" stroke-width="24" stroke-linecap="round"/>
@@ -99,7 +99,7 @@
         </g>
 
         <!-- Lições -->
-        <g *ngFor="let p of mapa().pontos" class="no-mapa" [attr.transform]="'translate(' + p.x + ',' + p.y + ')'"
+        <g *ngFor="let p of mapa().pontos" class="no-mapa" [attr.transform]="'translate(' + p.x + ',' + p.y + ') scale(' + esc() + ')'"
            role="button" tabindex="-1" [attr.aria-label]="descricaoPonto(p)"
            [class.no-mapa--trancado]="p.estado === 'trancada'"
            (click)="tocarPonto(p)">
@@ -112,7 +112,7 @@
         </g>
 
         <!-- Personagem: a moeda de R$ (pixel art). Não espelha (o cifrão ficaria ao contrário): inclina pro lado que anda -->
-        <g id="personagem-mapa" [attr.transform]="'translate(' + personagem().x + ',' + (personagem().y - 34) + ')'"
+        <g id="personagem-mapa" [attr.transform]="'translate(' + personagem().x + ',' + (personagem().y - 34 * esc()) + ') scale(' + esc() + ')'"
            [class.andando]="andando()" pointer-events="none" aria-hidden="true">
           <g [attr.transform]="'rotate(' + (andando() ? direcao() * 6 : 0) + ')'">
             <image class="corpo" href="/pixel/personagem.png" x="-24" y="-56" width="48" height="61"/>
