@@ -20,15 +20,15 @@ export class JogadorService {
     );
   }
 
-  darXp(jogadorId: number, quantidade: number): Observable<JogadorSessao> {
-    return this.http.patch<JogadorSessao>(
-      `${this.apiUrl}/${jogadorId}/xp?quantidade=${quantidade}`, {}
-    ).pipe(
-      tap(data => this._jogador$.next(data))
-    );
-  }
-
   notificarAtualizacao(dados: Partial<JogadorSessao>): void {
     this._jogador$.next(dados);
+  }
+
+  // Saldo de moedas: quem muda o saldo (concluir lição, comprar vida) avisa aqui e o menu do perfil atualiza
+  private _moedas$ = new BehaviorSubject<number | null>(null);
+  readonly moedas$ = this._moedas$.asObservable();
+
+  notificarMoedas(saldo: number): void {
+    this._moedas$.next(saldo);
   }
 }

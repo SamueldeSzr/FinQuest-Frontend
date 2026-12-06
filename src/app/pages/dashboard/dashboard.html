@@ -46,17 +46,66 @@
         <div class="flex items-start justify-between">
           <div>
             <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1">Vidas Restantes</p>
-            <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">{{ jogador?.vidasJogador || 0 }}</h3>
+            <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">{{ qtdVidas }}<span class="text-lg text-slate-500 font-medium">/{{ maxVidas }}</span></h3>
           </div>
           <div class="w-10 h-10 lg:w-12 lg:h-12 bg-slate-900/50 rounded-2xl flex items-center justify-center text-red-400 shadow-inner shrink-0">
             <svg class="w-5 h-5 lg:w-6 lg:h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
           </div>
         </div>
         <div class="mt-4 lg:mt-6 flex items-center gap-1.5">
-          <span *ngFor="let v of [].constructor(jogador?.vidasJogador || 0)"
-                class="w-5 h-5 lg:w-6 lg:h-6 text-red-400">
+          <span *ngFor="let v of [].constructor(maxVidas); let i = index"
+                class="w-5 h-5 lg:w-6 lg:h-6" [class.text-red-400]="i < qtdVidas" [class.text-slate-700]="i >= qtdVidas">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
           </span>
+        </div>
+        <p *ngIf="tempoProximaVida" class="text-[11px] text-slate-400 mt-2 font-medium">+1 vida em {{ tempoProximaVida }}</p>
+      </div>
+    </div>
+
+    <!-- OFENSIVA E MISSÕES -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+
+      <!-- Ofensiva: dias seguidos com pelo menos 1 lição -->
+      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl"></div>
+        <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1">Ofensiva</p>
+        <div class="flex items-end gap-2">
+          <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">🔥 {{ ofensiva()?.ofensivaAtual ?? 0 }}</h3>
+          <span class="text-slate-400 text-sm mb-1">{{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'dia seguido' : 'dias seguidos' }}</span>
+        </div>
+        <p class="text-xs mt-3 font-medium"
+           [class.text-emerald-400]="ofensiva()?.feitaHoje" [class.text-amber-300]="!ofensiva()?.feitaHoje">
+          {{ ofensiva()?.feitaHoje ? '✓ Lição de hoje feita' : 'Conclua 1 lição hoje pra não perder a sequência' }}
+        </p>
+        <p class="text-[11px] text-slate-500 mt-1">
+          Bônus de 50 moedas em {{ ofensiva()?.diasParaBonus ?? 7 }} {{ (ofensiva()?.diasParaBonus ?? 7) === 1 ? 'dia' : 'dias' }} · recorde: {{ ofensiva()?.maiorOfensiva ?? 0 }}
+        </p>
+      </div>
+
+      <!-- Missões do dia e da semana -->
+      <div class="lg:col-span-2 bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl">
+        <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">🎯 Missões</h3>
+        <p *ngIf="!carregandoPainel() && missoes().length === 0" class="text-slate-500 text-sm">Nenhuma missão ativa agora.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+          <ng-container *ngFor="let grupo of [{ nome: 'Hoje', lista: missoesDiarias() }, { nome: 'Esta semana', lista: missoesSemanais() }]">
+            <div *ngIf="grupo.lista.length" class="space-y-3">
+              <p class="text-[11px] text-slate-500 uppercase font-bold tracking-wider">{{ grupo.nome }}</p>
+              <div *ngFor="let m of grupo.lista">
+                <div class="flex items-center justify-between text-sm mb-1 gap-2">
+                  <span class="font-medium truncate" [class.text-white]="!m.concluida" [class.text-emerald-300]="m.concluida">
+                    {{ m.concluida ? '✓ ' : '' }}{{ m.titulo }}
+                  </span>
+                  <span class="text-[11px] text-slate-400 shrink-0">{{ m.progresso }}/{{ m.meta }}</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-900/80 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-700"
+                       [class.bg-emerald-500]="m.concluida" [class.bg-sky-500]="!m.concluida"
+                       [style.width.%]="m.meta ? (m.progresso / m.meta) * 100 : 0"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1">{{ m.descricao }} · +{{ m.xpRecompensa }} XP · +{{ m.moedaRecompensa }} moedas</p>
+              </div>
+            </div>
+          </ng-container>
         </div>
       </div>
     </div>
@@ -76,23 +125,30 @@
           <div class="absolute right-0 top-0 w-64 h-full bg-gradient-to-l from-emerald-900/20 to-transparent pointer-events-none"></div>
           <svg class="absolute -right-10 -bottom-10 w-48 lg:w-64 h-48 lg:h-64 text-slate-800/50 pointer-events-none transform -rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           <div class="relative z-10">
-            <span class="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg border border-emerald-500/30 uppercase tracking-wider mb-3 lg:mb-4">
-              Módulo 2: Investimentos
-            </span>
-            <h2 class="text-xl lg:text-2xl font-bold text-white mb-2 tracking-tight">A Magia dos Juros Compostos</h2>
-            <p class="text-slate-400 max-w-lg mb-5 lg:mb-6 leading-relaxed text-sm">Aprende na prática como os juros compostos funcionam e simula o teu primeiro investimento.</p>
+            <ng-container *ngIf="proximaLicao() as p">
+              <span class="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg border border-emerald-500/30 uppercase tracking-wider mb-3 lg:mb-4">
+                Trilha {{ p.numeroTrilha }}: {{ p.trilha }}
+              </span>
+              <h2 class="text-xl lg:text-2xl font-bold text-white mb-2 tracking-tight">{{ p.titulo }}</h2>
+              <p class="text-slate-400 max-w-lg mb-5 lg:mb-6 leading-relaxed text-sm line-clamp-2">{{ p.conteudo }}</p>
+            </ng-container>
+            <ng-container *ngIf="!proximaLicao() && tudoConcluido()">
+              <h2 class="text-xl lg:text-2xl font-bold text-white mb-2 tracking-tight">Você concluiu todas as trilhas! 🎉</h2>
+              <p class="text-slate-400 max-w-lg mb-5 lg:mb-6 leading-relaxed text-sm">Refaça lições pra treinar: elas contam pras missões e pela ofensiva.</p>
+            </ng-container>
+            <p *ngIf="carregandoPainel()" class="text-slate-400 text-sm mb-5">Carregando sua próxima lição...</p>
             <div class="flex flex-wrap items-center gap-3">
               <a routerLink="/trilhas"
                  class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-2.5 lg:py-3 px-5 lg:px-6 rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:-translate-y-0.5 text-sm">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                 Ir para as Trilhas
               </a>
-              <div class="flex items-center gap-2 text-sm font-medium">
+              <div *ngIf="proximaLicao() as p" class="flex items-center gap-2 text-sm font-medium">
                 <span class="text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                  <span class="text-emerald-400">+500</span> XP
+                  <span class="text-emerald-400">+{{ p.xp }}</span> XP
                 </span>
                 <span class="text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                  <span class="text-yellow-500">+100</span> Moedas
+                  <span class="text-yellow-500">+{{ p.moedas }}</span> Moedas
                 </span>
               </div>
             </div>
@@ -111,15 +167,19 @@
         </div>
 
         <div class="bg-slate-800/50 border border-slate-700 rounded-3xl p-5 flex flex-col gap-3">
-          <div *ngFor="let achiev of recentAchievements()"
+          <p *ngIf="!carregandoPainel() && trofeusRecentes().length === 0" class="text-slate-500 text-sm p-2">
+            Nenhum troféu ainda. Conclua sua primeira lição pra ganhar o primeiro.
+          </p>
+          <p *ngIf="trofeus().length" class="text-[11px] text-slate-500 px-1">{{ totalObtidos() }} de {{ trofeus().length }} troféus</p>
+          <div *ngFor="let achiev of trofeusRecentes()"
                class="flex items-center gap-3 p-2.5 hover:bg-slate-700/30 rounded-xl transition-colors cursor-pointer border border-transparent hover:border-slate-600/50">
-            <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center shadow-inner shrink-0" [ngClass]="achiev.iconColor">
+            <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center shadow-inner shrink-0 bg-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.5)] border-2 border-purple-400">
               <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
             </div>
             <div class="min-w-0">
-              <h4 class="text-white font-bold text-sm truncate">{{ achiev.title }}</h4>
-              <p class="text-slate-400 text-xs mt-0.5 line-clamp-1">{{ achiev.description }}</p>
-              <span class="text-[10px] text-slate-500 mt-0.5 block font-medium">{{ achiev.date }}</span>
+              <h4 class="text-white font-bold text-sm truncate">{{ achiev.titulo }}</h4>
+              <p class="text-slate-400 text-xs mt-0.5 line-clamp-1">{{ achiev.descricao }}</p>
+              <span class="text-[10px] text-slate-500 mt-0.5 block font-medium">{{ quando(achiev.dataObtida) }} · +{{ achiev.xpRecompensa }} XP</span>
             </div>
           </div>
           <a routerLink="/conquistas"

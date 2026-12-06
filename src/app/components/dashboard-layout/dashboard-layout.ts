@@ -52,6 +52,12 @@ export class DashboardLayout implements OnInit, OnDestroy {
       })
     );
 
+    this.sub.add(
+      this.jogadorService.moedas$.subscribe({
+        next: m => { if (m !== null) this.moedas.set(m); }
+      })
+    );
+
     // Busca saldo da carteira
     this.http.get<any>(`${environment.apiUrl}/carteiras/${id}`).subscribe({
       next: c => this.moedas.set(c?.creditosTotais ?? 0),

@@ -7,11 +7,13 @@ import { DashboardLayout } from '../../components/dashboard-layout/dashboard-lay
 import { AuthService } from '../../services/auth.service';
 import { JogadorService } from '../../services/jogador.service';
 import { environment } from '../../../environments/environment';
+import { GamificacaoService, EstadoVidas, ResultadoLicao, TrilhaDoJogador, ProgressoLicao } from '../../services/gamificacao.service';
 
 interface Termo    { id: number; nome: string; definicao: string; exemplo?: string; ordem: number; }
 interface Questao  { idQuestao: number; enunciado: string; alternativas: string[]; respostaCorreta: number; }
-interface Licao    { idLicao: number; titulo: string; conteudo: string; vidasJogador: number; recompensaXP: number; recompensaCredito: number; questoes: Questao[]; termos: Termo[]; }
-interface Nivel    { numNivel: number; titulo: string; xpMinimo: number; licoes: Licao[]; }
+interface Licao    { idLicao: number; titulo: string; conteudo: string; recompensaXP: number; recompensaCredito: number; concluida: boolean; questoes: Questao[]; termos: Termo[]; }
+// liberada/concluidas/total vêm do back (GET /niveis/jogador/{id}): a trilha abre quando a anterior é concluída
+interface Nivel    { numNivel: number; titulo: string; liberada: boolean; concluidas: number; total: number; licoes: Licao[]; }
 
 type Fase = 'aula' | 'quiz' | 'concluida';
 
@@ -26,6 +28,7 @@ export class Trilhas implements OnInit {
   private http           = inject(HttpClient);
   private authService    = inject(AuthService);
   private jogadorService = inject(JogadorService);
+  private gamificacao    = inject(GamificacaoService);
   private apiUrl         = environment.apiUrl;
 
   niveis         = signal<Nivel[]>([]);
@@ -37,7 +40,22 @@ export class Trilhas implements OnInit {
   questaoIndex   = signal(0);
   resposta       = signal<number | null>(null);
   feedback       = signal<'correta' | 'incorreta' | null>(null);
-  vidas          = signal(3);
+  acertos        = signal(0);
+
+  // Vidas reais do jogador (back): errar gasta 1, recarregam com o tempo, dá pra comprar com moedas
+  estadoVidas    = signal<EstadoVidas | null>(null);
+  vidas          = computed(() => this.estadoVidas()?.vidas ?? 0);
+  semVidas       = signal(false);   // aviso "sem vidas" na tela
+  erroVidas      = signal('');
+
+  // Resultado da conclusão (POST /progresso/concluir)
+  resultado      = signal<ResultadoLicao | null>(null);
+  concluindo     = signal(false);
+  erroConclusao  = signal('');
+  private nomesTrofeus: Record<string, string> = {};
+
+  // Aviso de trilha bloqueada
+  aviso          = signal('');
 
   // Aula state
   termoAtivo     = signal<number>(0);
@@ -55,13 +73,24 @@ export class Trilhas implements OnInit {
   ngOnInit() { this.carregarDados(); }
 
   carregarDados() {
+    const jogadorId = this.authService.getJogadorId();
     forkJoin({
-      niveis: this.http.get<any[]>(`${this.apiUrl}/niveis/listar`),
-      licoes: this.http.get<any[]>(`${this.apiUrl}/licoes/listar`)
+      niveis:   this.http.get<any[]>(`${this.apiUrl}/niveis/listar`),
+      licoes:   this.http.get<any[]>(`${this.apiUrl}/licoes/listar`),
+      trilhas:  this.gamificacao.trilhas(jogadorId).pipe(catchError(() => of([] as TrilhaDoJogador[]))),
+      feitos:   this.gamificacao.progresso(jogadorId).pipe(catchError(() => of([] as ProgressoLicao[]))),
+      vidas:    this.gamificacao.vidas(jogadorId).pipe(catchError(() => of(null))),
+      trofeus:  this.gamificacao.catalogoTrofeus(jogadorId).pipe(catchError(() => of([])))
     }).subscribe({
-      next: ({ niveis: nd, licoes: ld }) => {
+      next: ({ niveis: nd, licoes: ld, trilhas, feitos, vidas, trofeus }) => {
+        this.estadoVidas.set(vidas);
+        trofeus.forEach(t => this.nomesTrofeus[t.codigo] = t.titulo);
+        const concluidas = new Set(feitos.filter(p => p.concluida).map(p => p.licaoId));
+        const estado: Record<number, TrilhaDoJogador> = {};
+        trilhas.forEach(t => estado[t.id] = t);
+
         const ids = ld.map((l: any) => l.id);
-        if (!ids.length) { this.montar(nd, ld, {}, {}); return; }
+        if (!ids.length) { this.montar(nd, ld, {}, {}, estado, concluidas); return; }
 
         const questaoReqs: Record<number, any> = {};
         const termoReqs:   Record<number, any> = {};
@@ -75,26 +104,32 @@ export class Trilhas implements OnInit {
           termos:   forkJoin(termoReqs)
         }).subscribe({
           next: ({ questoes, termos }) =>
-            this.montar(nd, ld, questoes as Record<number, any[]>, termos as Record<number, any[]>),
-          error: () => this.montar(nd, ld, {}, {})
+            this.montar(nd, ld, questoes as Record<number, any[]>, termos as Record<number, any[]>, estado, concluidas),
+          error: () => this.montar(nd, ld, {}, {}, estado, concluidas)
         });
       },
       error: () => { this.carregarMockados(); this.carregando.set(false); }
     });
   }
 
-  private montar(nd: any[], ld: any[], qPorLicao: Record<number, any[]>, tPorLicao: Record<number, any[]>) {
+  private montar(nd: any[], ld: any[], qPorLicao: Record<number, any[]>, tPorLicao: Record<number, any[]>,
+                 estado: Record<number, TrilhaDoJogador>, concluidas: Set<number>) {
     const niveis: Nivel[] = nd.map(n => ({
-      numNivel: n.numeroNivel,
-      titulo:   n.titulo,
-      xpMinimo: (n.numeroNivel - 1) * 100,
-      licoes:   ld.filter((l: any) => l.nivelId === n.id).map((l: any) => ({
+      numNivel:   n.numeroNivel,
+      titulo:     n.titulo,
+      // Sem resposta do back, só a 1ª trilha fica aberta (o back recusa as outras de qualquer jeito)
+      liberada:   estado[n.id]?.liberada ?? n.numeroNivel === 1,
+      concluidas: estado[n.id]?.licoesConcluidas ?? 0,
+      total:      estado[n.id]?.totalLicoes ?? ld.filter((l: any) => l.nivelId === n.id).length,
+      licoes:     ld.filter((l: any) => l.nivelId === n.id)
+                    .sort((a: any, b: any) => (a.ordemNoNivel ?? 0) - (b.ordemNoNivel ?? 0))
+                    .map((l: any) => ({
         idLicao:           l.id,
         titulo:            l.titulo,
         conteudo:          l.conteudo ?? '',
-        vidasJogador:      3,
         recompensaXP:      l.xpRecompensa    ?? 100,
         recompensaCredito: l.moedaRecompensa ?? 25,
+        concluida:         concluidas.has(l.id),
         termos: (tPorLicao[l.id] ?? []).map((t: any) => ({
           id:       t.id,
           nome:     t.nome,
@@ -116,23 +151,27 @@ export class Trilhas implements OnInit {
   }
 
   // ── Iniciar ──────────────────────────────────────────────────────────────
-  iniciarLicao(licao: Licao, nivelXpMinimo: number = 0) {
-    const xpAtual = this.authService.getJogadorAtual()?.xpPlayer ?? 0;
-    if (xpAtual < nivelXpMinimo) {
-      alert(`Você precisa de ${nivelXpMinimo} XP para aceder a esta lição. Você tem ${xpAtual} XP.`);
+  iniciarLicao(licao: Licao, nivel: Nivel) {
+    this.aviso.set('');
+    if (!nivel.liberada) {
+      this.aviso.set(`A trilha "${nivel.titulo}" abre quando você concluir todas as lições da trilha anterior.`);
       return;
     }
     this.licaoAtiva.set(licao);
-    this.vidas.set(licao.vidasJogador);
     this.questaoIndex.set(0);
+    this.acertos.set(0);
     this.resposta.set(null);
     this.feedback.set(null);
+    this.resultado.set(null);
+    this.erroConclusao.set('');
+    this.semVidas.set(false);
     this.termoAtivo.set(0);
     const temAula = (licao.conteudo?.trim().length > 0) || (licao.termos.length > 0);
     this.fase.set(temAula ? 'aula' : 'quiz');
+    if (!temAula) this.iniciarQuiz();
   }
 
-  sairLicao() { this.licaoAtiva.set(null); }
+  sairLicao() { this.licaoAtiva.set(null); this.semVidas.set(false); }
 
   // ── Aula ─────────────────────────────────────────────────────────────────
   avancarTermo() {
@@ -146,7 +185,10 @@ export class Trilhas implements OnInit {
   }
 
   iniciarQuiz() {
+    // Sem vidas não começa: mostra o aviso com o tempo da recarga e a opção de comprar
+    this.semVidas.set(this.estadoVidas() !== null && this.vidas() <= 0);
     this.questaoIndex.set(0);
+    this.acertos.set(0);
     this.resposta.set(null);
     this.feedback.set(null);
     this.fase.set('quiz');
@@ -164,17 +206,23 @@ export class Trilhas implements OnInit {
     const q = this.questaoAtual();
     if (sel === q?.respostaCorreta) {
       this.feedback.set('correta');
+      this.acertos.update(a => a + 1);
     } else {
       this.feedback.set('incorreta');
-      this.vidas.update(v => v - 1);
-      if (this.vidas() <= 0) {
-        alert('Ficaste sem vidas! A lição será reiniciada.');
-        this.sairLicao();
-      }
+      // Errar gasta 1 vida de verdade no back
+      this.gamificacao.perderVida(this.authService.getJogadorId()).subscribe({
+        next: v => this.estadoVidas.set(v),
+        error: () => {}
+      });
     }
   }
 
   proximaQuestao() {
+    // Acabaram as vidas no meio da lição: para aqui
+    if (this.feedback() === 'incorreta' && this.estadoVidas() !== null && this.vidas() <= 0) {
+      this.semVidas.set(true);
+      return;
+    }
     const next = this.questaoIndex() + 1;
     const l = this.licaoAtiva();
     if (l && next < l.questoes.length) {
@@ -182,34 +230,85 @@ export class Trilhas implements OnInit {
       this.resposta.set(null);
       this.feedback.set(null);
     } else {
-      this.fase.set('concluida');
+      this.concluir();
     }
   }
 
-  // ── Finalizar ─────────────────────────────────────────────────────────────
-  finalizarEvolucao() {
-    const licao = this.licaoAtiva();
-    this.sairLicao();
-    if (!licao) return;
+  // ── Vidas ─────────────────────────────────────────────────────────────────
+  /** Texto "próxima vida em X minutos" */
+  get tempoProximaVida(): string {
+    const seg = this.estadoVidas()?.proximaVidaEmSegundos;
+    if (seg == null) return '';
+    const min = Math.ceil(seg / 60);
+    return min <= 1 ? 'menos de 1 minuto' : `${min} minutos`;
+  }
 
-    const jogadorId = this.authService.getJogadorId();
-
-    this.jogadorService.darXp(jogadorId, licao.recompensaXP).subscribe({
-      next: (j) => this.authService.atualizarSessao({ xpPlayer: j.xpPlayer, nivelAtual: j.nivelAtual }),
-      error: (e) => console.error('Erro ao guardar XP:', e)
+  comprarVida() {
+    this.erroVidas.set('');
+    this.gamificacao.comprarVida(this.authService.getJogadorId()).subscribe({
+      next: v => {
+        this.estadoVidas.set(v);
+        this.semVidas.set(false);
+        this.atualizarMoedas();
+        // Se parou depois de um erro, segue pra próxima questão
+        if (this.feedback() === 'incorreta') this.proximaQuestao();
+      },
+      error: e => this.erroVidas.set(e?.error?.erro ?? 'Não deu pra comprar a vida agora.')
     });
+  }
 
-    this.http.put(`${this.apiUrl}/carteiras/adicionar/${jogadorId}?valor=${licao.recompensaCredito}`, {})
-      .subscribe({ error: e => console.warn('Carteira:', e) });
+  private atualizarMoedas() {
+    this.http.get<any>(`${this.apiUrl}/carteiras/${this.authService.getJogadorId()}`).subscribe({
+      next: c => this.jogadorService.notificarMoedas(c?.creditosTotais ?? 0),
+      error: () => {}
+    });
+  }
+
+  // ── Concluir ──────────────────────────────────────────────────────────────
+  /** O back paga XP e moedas (só na 1ª vez), conta ofensiva, troféus e missões */
+  private concluir() {
+    const licao = this.licaoAtiva();
+    if (!licao) return;
+    this.fase.set('concluida');
+    this.concluindo.set(true);
+    this.erroConclusao.set('');
+    const jogadorId = this.authService.getJogadorId();
+    this.gamificacao.concluirLicao(jogadorId, licao.idLicao, this.acertos()).subscribe({
+      next: r => {
+        this.resultado.set(r);
+        this.concluindo.set(false);
+        // O XP dos troféus entra depois do cálculo: relê o jogador pra barra de nível ficar certa
+        this.jogadorService.buscarPorId(jogadorId).subscribe({
+          next: j => this.authService.atualizarSessao({ xpPlayer: j.xpPlayer, nivelAtual: j.nivelAtual }),
+          error: () => this.authService.atualizarSessao({ xpPlayer: r.xpPlayer, nivelAtual: r.nivelAtual })
+        });
+        this.atualizarMoedas();
+      },
+      error: e => {
+        this.concluindo.set(false);
+        this.erroConclusao.set(e?.error?.erro ?? 'Não foi possível salvar a conclusão. Tente de novo.');
+      }
+    });
+  }
+
+  tentarConcluirDeNovo() { this.concluir(); }
+
+  nomeTrofeu(codigo: string): string {
+    return this.nomesTrofeus[codigo] ?? codigo;
+  }
+
+  finalizarEvolucao() {
+    this.sairLicao();
+    this.carregarDados();   // atualiza lições concluídas e trilhas liberadas
   }
 
   // ── Mock ──────────────────────────────────────────────────────────────────
   private carregarMockados() {
     this.niveis.set([{
-      numNivel: 1, titulo: 'Introdução à Economia Pessoal', xpMinimo: 0,
+      numNivel: 1, titulo: 'Introdução à Economia Pessoal', liberada: true, concluidas: 0, total: 1,
       licoes: [
         {
-          idLicao: 101, titulo: 'O Valor do Dinheiro', vidasJogador: 3, recompensaXP: 100, recompensaCredito: 25,
+          idLicao: 101, titulo: 'O Valor do Dinheiro', concluida: false, recompensaXP: 100, recompensaCredito: 25,
           conteudo: 'Dinheiro é um meio de troca aceite por todos numa economia. Entender o seu valor é o primeiro passo para gerir bem as finanças pessoais.',
           termos: [
             { id: 1, nome: 'Reserva de Emergência', definicao: 'Valor poupado para cobrir gastos imprevistos, como problemas de saúde ou perda de emprego.', exemplo: 'Poupar 3 a 6 meses de despesas mensais numa conta separada.', ordem: 0 },

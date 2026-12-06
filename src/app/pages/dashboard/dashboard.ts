@@ -7,8 +7,16 @@ import { MentorService } from '../../services/mentor.service';
 import { JogadorService } from '../../services/jogador.service';
 import { DashboardLayout } from '../../components/dashboard-layout/dashboard-layout';
 import { progressoNivel } from '../../utils/nivel';
+import { HttpClient } from '@angular/common/http';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
+import {
+  GamificacaoService, EstadoVidas, Ofensiva, MissaoDoJogador, TrofeuDoCatalogo, TrilhaDoJogador, ProgressoLicao
+} from '../../services/gamificacao.service';
 
-interface Achievement { id: number; title: string; description: string; iconColor: string; date: string; }
+/** Próxima lição a fazer: a 1ª não concluída da 1ª trilha liberada que ainda tem lição pendente */
+interface ProximaLicao { trilha: string; numeroTrilha: number; titulo: string; conteudo: string; xp: number; moedas: number; }
 interface ChatMessage { role: 'user' | 'ai'; text: string; }
 
 @Component({
@@ -24,13 +32,28 @@ export class DashboardComponent implements AfterViewChecked, OnInit {
   private authService = inject(AuthService);
   private mentorService = inject(MentorService);
   private jogadorService = inject(JogadorService);
+  private gamificacao = inject(GamificacaoService);
+  private http = inject(HttpClient);
 
   activeTab = signal<'overview' | 'mentor'>('overview');
 
-  recentAchievements = signal<Achievement[]>([
-    { id: 1, title: 'Primeiros Passos', description: 'Completaste a tua primeira lição.', iconColor: 'bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)] border-2 border-emerald-400', date: 'Há 2 dias' },
-    { id: 2, title: 'Mão de Vaca',       description: 'Registou 7 dias sem gastos supérfluos.',  iconColor: 'bg-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.5)] border-2 border-purple-400',  date: 'Há 5 dias' }
-  ]);
+  // Tudo vem do back (antes as conquistas e a "próxima lição" eram fixas no código)
+  vidas         = signal<EstadoVidas | null>(null);
+  ofensiva      = signal<Ofensiva | null>(null);
+  missoes       = signal<MissaoDoJogador[]>([]);
+  trofeus       = signal<TrofeuDoCatalogo[]>([]);
+  proximaLicao  = signal<ProximaLicao | null>(null);
+  tudoConcluido = signal(false);
+  carregandoPainel = signal(true);
+
+  missoesDiarias  = computed(() => this.missoes().filter(m => m.periodo === 'DIARIA'));
+  missoesSemanais = computed(() => this.missoes().filter(m => m.periodo === 'SEMANAL'));
+  // Últimos 3 troféus ganhos, do mais novo pro mais antigo
+  trofeusRecentes = computed(() => this.trofeus()
+    .filter(t => t.obtido)
+    .sort((a, b) => (b.dataObtida ?? '').localeCompare(a.dataObtida ?? ''))
+    .slice(0, 3));
+  totalObtidos = computed(() => this.trofeus().filter(t => t.obtido).length);
 
   // Dados do jogador (lidos do serviço reativo)
   get jogador() { return this.authService.getJogadorAtual(); }
@@ -40,10 +63,71 @@ export class DashboardComponent implements AfterViewChecked, OnInit {
   get xpPercentage() { return progressoNivel(this.jogador?.nivelAtual, this.jogador?.xpPlayer).percentual; }
 
   ngOnInit() {
-    this.jogadorService.buscarPorId(this.authService.getJogadorId()).subscribe({
+    const id = this.authService.getJogadorId();
+    this.jogadorService.buscarPorId(id).subscribe({
       next: d => { if (d) this.authService.atualizarSessao(d); }
     });
+    this.carregarPainel(id);
   }
+
+  private carregarPainel(id: number) {
+    const api = environment.apiUrl;
+    forkJoin({
+      vidas:    this.gamificacao.vidas(id).pipe(catchError(() => of(null))),
+      ofensiva: this.gamificacao.ofensiva(id).pipe(catchError(() => of(null))),
+      missoes:  this.gamificacao.missoes(id).pipe(catchError(() => of([] as MissaoDoJogador[]))),
+      trofeus:  this.gamificacao.catalogoTrofeus(id).pipe(catchError(() => of([] as TrofeuDoCatalogo[]))),
+      trilhas:  this.gamificacao.trilhas(id).pipe(catchError(() => of([] as TrilhaDoJogador[]))),
+      feitos:   this.gamificacao.progresso(id).pipe(catchError(() => of([] as ProgressoLicao[]))),
+      licoes:   this.http.get<any[]>(`${api}/licoes/listar`).pipe(catchError(() => of([] as any[])))
+    }).subscribe(({ vidas, ofensiva, missoes, trofeus, trilhas, feitos, licoes }) => {
+      this.vidas.set(vidas);
+      this.ofensiva.set(ofensiva);
+      this.missoes.set(missoes);
+      this.trofeus.set(trofeus);
+      this.acharProximaLicao(trilhas, feitos, licoes);
+      this.carregandoPainel.set(false);
+    });
+  }
+
+  private acharProximaLicao(trilhas: TrilhaDoJogador[], feitos: ProgressoLicao[], licoes: any[]) {
+    const concluidas = new Set(feitos.filter(p => p.concluida).map(p => p.licaoId));
+    const ordenadas = [...trilhas].sort((a, b) => a.numeroNivel - b.numeroNivel);
+    for (const t of ordenadas) {
+      if (!t.liberada) break;
+      const pendente = licoes
+        .filter(l => l.nivelId === t.id && !concluidas.has(l.id))
+        .sort((a, b) => (a.ordemNoNivel ?? 0) - (b.ordemNoNivel ?? 0))[0];
+      if (pendente) {
+        this.proximaLicao.set({
+          trilha: t.titulo, numeroTrilha: t.numeroNivel, titulo: pendente.titulo,
+          conteudo: pendente.conteudo ?? '', xp: pendente.xpRecompensa ?? 100, moedas: pendente.moedaRecompensa ?? 25
+        });
+        return;
+      }
+    }
+    this.tudoConcluido.set(ordenadas.length > 0);
+  }
+
+  /** "Hoje", "Ontem", "Há 3 dias" */
+  quando(data: string | null): string {
+    if (!data) return '';
+    const dias = Math.floor((Date.now() - new Date(data).getTime()) / 86400000);
+    if (dias <= 0) return 'Hoje';
+    if (dias === 1) return 'Ontem';
+    return `Há ${dias} dias`;
+  }
+
+  get tempoProximaVida(): string {
+    const seg = this.vidas()?.proximaVidaEmSegundos;
+    if (seg == null) return '';
+    const min = Math.ceil(seg / 60);
+    return min <= 1 ? 'menos de 1 min' : `${min} min`;
+  }
+
+  /** Vidas mostradas: as do back (já com recarga); se a rota falhar, as da sessão */
+  get qtdVidas(): number { return this.vidas()?.vidas ?? this.jogador?.vidasJogador ?? 0; }
+  get maxVidas(): number { return this.vidas()?.vidasMax ?? 5; }
 
   // ── Mentor IA ──
   chatInput = '';

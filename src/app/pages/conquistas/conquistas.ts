@@ -1,34 +1,40 @@
 import { Component, inject, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ConquistaService } from '../../services/conquista.service';
-import { Conquista } from '../../models/conquista.model';
 import { DashboardLayout } from '../../components/dashboard-layout/dashboard-layout';
 import { AuthService } from '../../services/auth.service';
+import { GamificacaoService, TrofeuDoCatalogo } from '../../services/gamificacao.service';
 
-export interface ConquistaCatalogo {
-  id: string;
-  titulo: string;
-  descricao: string;
-  xpRecompensa: number;
-  iconeCategoria: 'estrela' | 'fogo' | 'livro' | 'moeda' | 'escudo' | 'trofeu' | 'raio' | 'alvo';
-  cor: 'emerald' | 'purple' | 'yellow' | 'blue' | 'rose' | 'orange';
+type Cor = 'emerald' | 'purple' | 'yellow' | 'blue' | 'rose' | 'orange';
+type Icone = 'estrela' | 'fogo' | 'livro' | 'moeda' | 'escudo' | 'trofeu' | 'raio' | 'alvo';
+
+/** Troféu do back (GET /conquistas/catalogo/{id}) + o visual da tela (cor, ícone e critério) */
+export interface ConquistaCatalogo extends TrofeuDoCatalogo {
+  iconeCategoria: Icone;
+  cor: Cor;
   criterio: string;
 }
 
-const CATALOGO: ConquistaCatalogo[] = [
-  { id: 'primeira_licao',   titulo: 'Primeiros Passos',      descricao: 'Completaste a tua primeira lição.',               xpRecompensa: 50,  iconeCategoria: 'estrela',  cor: 'emerald', criterio: 'Completa 1 lição' },
-  { id: 'cinco_licoes',     titulo: 'Em Ritmo de Aprendiz',  descricao: 'Completaste 5 lições no total.',                 xpRecompensa: 100, iconeCategoria: 'livro',    cor: 'blue',    criterio: 'Completa 5 lições' },
-  { id: 'dez_licoes',       titulo: 'Estudante Dedicado',    descricao: 'Completaste 10 lições no total.',                xpRecompensa: 200, iconeCategoria: 'livro',    cor: 'purple',  criterio: 'Completa 10 lições' },
-  { id: 'nivel_2',          titulo: 'Subindo de Nível',      descricao: 'Chegaste ao nível 2.',                           xpRecompensa: 150, iconeCategoria: 'raio',     cor: 'yellow',  criterio: 'Alcança o nível 2' },
-  { id: 'nivel_5',          titulo: 'Meio Caminho',          descricao: 'Chegaste ao nível 5.',                           xpRecompensa: 300, iconeCategoria: 'raio',     cor: 'orange',  criterio: 'Alcança o nível 5' },
-  { id: 'sem_erros',        titulo: 'Resposta Perfeita',     descricao: 'Concluíste uma lição sem errar nenhuma questão.', xpRecompensa: 200, iconeCategoria: 'alvo',     cor: 'emerald', criterio: 'Lição sem erros' },
-  { id: 'serie_3',          titulo: 'Chama Acesa',           descricao: 'Estudaste 3 dias seguidos.',                     xpRecompensa: 100, iconeCategoria: 'fogo',     cor: 'rose',    criterio: '3 dias seguidos' },
-  { id: 'serie_7',          titulo: 'Semana de Fogo',        descricao: 'Mantiveste uma sequência de 7 dias.',            xpRecompensa: 300, iconeCategoria: 'fogo',     cor: 'orange',  criterio: '7 dias seguidos' },
-  { id: 'xp_500',           titulo: 'Acumulador de XP',      descricao: 'Atingiste 500 XP no total.',                     xpRecompensa: 100, iconeCategoria: 'moeda',    cor: 'yellow',  criterio: 'Acumula 500 XP' },
-  { id: 'xp_1000',          titulo: 'Mestre das Finanças',   descricao: 'Atingiste 1000 XP. Impressionante!',             xpRecompensa: 200, iconeCategoria: 'trofeu',   cor: 'yellow',  criterio: 'Acumula 1000 XP' },
-  { id: 'simulado_1',       titulo: 'Primeiro Teste',        descricao: 'Completaste o teu primeiro simulado.',            xpRecompensa: 150, iconeCategoria: 'escudo',   cor: 'blue',    criterio: 'Completa 1 simulado' },
-  { id: 'simulado_perfeito',titulo: 'Nota Máxima',           descricao: 'Tiraste 100% num simulado.',                     xpRecompensa: 400, iconeCategoria: 'trofeu',   cor: 'purple',  criterio: '100% no simulado' },
-];
+/**
+ * Só o VISUAL de cada troféu, pelo código. A lista, os nomes, o XP e quem já ganhou vêm do back.
+ * Troféu novo no back sem entrada aqui aparece com a cor padrão e sem critério escrito.
+ */
+const VISUAL: Record<string, { cor: Cor; criterio: string }> = {
+  primeira_licao:    { cor: 'emerald', criterio: 'Conclua 1 lição' },
+  cinco_licoes:      { cor: 'blue',    criterio: 'Conclua 5 lições' },
+  dez_licoes:        { cor: 'purple',  criterio: 'Conclua 10 lições' },
+  nivel_2:           { cor: 'yellow',  criterio: 'Alcance o nível 2' },
+  nivel_5:           { cor: 'orange',  criterio: 'Alcance o nível 5' },
+  sem_erros:         { cor: 'emerald', criterio: 'Lição sem erros' },
+  serie_3:           { cor: 'rose',    criterio: '3 dias seguidos' },
+  serie_7:           { cor: 'orange',  criterio: '7 dias seguidos' },
+  xp_500:            { cor: 'yellow',  criterio: 'Acumule 500 XP' },
+  xp_1000:           { cor: 'yellow',  criterio: 'Acumule 1000 XP' },
+  simulado_1:        { cor: 'blue',    criterio: 'Complete 1 simulado' },
+  simulado_perfeito: { cor: 'purple',  criterio: '100% no simulado' },
+  primeira_meta:     { cor: 'emerald', criterio: 'Bata uma meta financeira' },
+  primeiro_lucro:    { cor: 'yellow',  criterio: 'Tenha lucro no simulador' },
+};
+const ICONES: Icone[] = ['estrela', 'fogo', 'livro', 'moeda', 'escudo', 'trofeu', 'raio', 'alvo'];
 
 @Component({
   selector: 'app-conquistas',
@@ -38,66 +44,58 @@ const CATALOGO: ConquistaCatalogo[] = [
   styleUrls: ['./conquistas.css']
 })
 export class Conquistas implements OnInit {
-  private conquistaService = inject(ConquistaService);
+  private gamificacao = inject(GamificacaoService);
   private authService = inject(AuthService);
 
-  conquistas = signal<Conquista[]>([]);
+  catalogo = signal<ConquistaCatalogo[]>([]);
   loading = signal(true);
   error = signal('');
 
-  readonly catalogo = CATALOGO;
+  conquistasDesbloqueadas = computed(() => this.catalogo()
+    .filter(c => c.obtido)
+    .sort((a, b) => (b.dataObtida ?? '').localeCompare(a.dataObtida ?? '')));
 
-  // IDs dos títulos desbloqueados (para cruzar com o catálogo)
-  titulosDesbloqueados = computed(() =>
-    new Set(this.conquistas().map(c => c.titulo.toLowerCase().trim()))
-  );
-
-  conquistasDesbloqueadas = computed(() => this.conquistas());
-
-  conquistasBloqueadas = computed(() =>
-    CATALOGO.filter(c =>
-      !this.conquistas().some(
-        d => d.titulo.toLowerCase().trim() === c.titulo.toLowerCase().trim()
-      )
-    )
-  );
+  conquistasBloqueadas = computed(() => this.catalogo().filter(c => !c.obtido));
 
   totalXpConquistado = computed(() =>
-    this.conquistas().reduce((sum, c) => sum + (c.xpRecompensa ?? 0), 0)
+    this.conquistasDesbloqueadas().reduce((sum, c) => sum + (c.xpRecompensa ?? 0), 0)
   );
 
   percentualConcluido = computed(() => {
-    if (CATALOGO.length === 0) return 0;
-    return Math.round((this.conquistas().length / CATALOGO.length) * 100);
+    const total = this.catalogo().length;
+    return total === 0 ? 0 : Math.round((this.conquistasDesbloqueadas().length / total) * 100);
   });
 
   ngOnInit() {
     const jogadorId = this.authService.getJogadorId();
-    this.conquistaService.getConquistas(jogadorId).subscribe({
-      next: (data) => {
-        this.conquistas.set(data);
+    this.gamificacao.catalogoTrofeus(jogadorId).subscribe({
+      next: (lista) => {
+        this.catalogo.set(lista.map(t => ({
+          ...t,
+          iconeCategoria: (ICONES.includes(t.icone as Icone) ? t.icone : 'estrela') as Icone,
+          cor: VISUAL[t.codigo]?.cor ?? 'yellow',
+          criterio: VISUAL[t.codigo]?.criterio ?? t.descricao
+        })));
         this.loading.set(false);
       },
-      error: (err) => {
-        // Em desenvolvimento: mostra página mesmo sem backend de conquistas
-        this.conquistas.set([]);
+      error: () => {
         this.loading.set(false);
-        console.warn('Endpoint de conquistas indisponível:', err);
+        this.error.set('Não foi possível carregar as conquistas agora.');
       }
     });
   }
 
-  formatarData(data: string): string {
+  formatarData(data: string | null): string {
     if (!data) return '';
     try {
-      return new Date(data).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' });
+      return new Date(data).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
     } catch {
       return data;
     }
   }
 
-  corClasses(cor: ConquistaCatalogo['cor']): { bg: string; border: string; text: string; glow: string } {
-    const map: Record<ConquistaCatalogo['cor'], { bg: string; border: string; text: string; glow: string }> = {
+  corClasses(cor: Cor): { bg: string; border: string; text: string; glow: string } {
+    const map: Record<Cor, { bg: string; border: string; text: string; glow: string }> = {
       emerald: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/40', text: 'text-emerald-400', glow: 'shadow-[0_0_20px_rgba(16,185,129,0.3)]' },
       purple:  { bg: 'bg-purple-500/20',  border: 'border-purple-500/40',  text: 'text-purple-400',  glow: 'shadow-[0_0_20px_rgba(168,85,247,0.3)]' },
       yellow:  { bg: 'bg-yellow-500/20',  border: 'border-yellow-500/40',  text: 'text-yellow-400',  glow: 'shadow-[0_0_20px_rgba(234,179,8,0.3)]' },
@@ -108,8 +106,8 @@ export class Conquistas implements OnInit {
     return map[cor];
   }
 
-  // Encontra o item do catálogo para uma conquista desbloqueada
-  catalogoDe(conquista: Conquista): ConquistaCatalogo | undefined {
-    return CATALOGO.find(c => c.titulo.toLowerCase().trim() === conquista.titulo.toLowerCase().trim());
+  // Cada item já traz o próprio visual (antes cruzava pelo título com uma lista fixa)
+  catalogoDe(conquista: ConquistaCatalogo): ConquistaCatalogo {
+    return conquista;
   }
 }

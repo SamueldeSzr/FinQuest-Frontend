@@ -10,7 +10,7 @@
       <!-- Badge total -->
       <div class="flex items-center gap-2 bg-slate-800/60 border border-slate-700/50 rounded-2xl px-4 py-2.5 w-fit">
         <svg class="w-5 h-5 text-yellow-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
-        <span class="text-white font-semibold text-sm">{{ conquistasDesbloqueadas().length }} / {{ catalogo.length }}</span>
+        <span class="text-white font-semibold text-sm">{{ conquistasDesbloqueadas().length }} / {{ catalogo().length }}</span>
         <span class="text-slate-400 text-xs">desbloqueadas</span>
       </div>
     </div>
@@ -24,7 +24,9 @@
       <p class="text-slate-400 text-sm">A carregar conquistas...</p>
     </div>
 
-    <ng-container *ngIf="!loading()">
+    <p *ngIf="error()" class="text-red-400 text-sm">{{ error() }}</p>
+
+    <ng-container *ngIf="!loading() && !error()">
 
       <!-- ══════════════════════ STATS ══════════════════════ -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">

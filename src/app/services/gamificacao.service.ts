@@ -1,0 +1,124 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+
+// Formatos que o back devolve (conferidos nas rotas em 06/12)
+
+/** GET /niveis/jogador/{id}: cada trilha com o estado dela pro jogador */
+export interface TrilhaDoJogador {
+  id: number;
+  numeroNivel: number;
+  titulo: string;
+  descricao: string;
+  liberada: boolean;          // false = precisa concluir a trilha anterior
+  licoesConcluidas: number;
+  totalLicoes: number;
+}
+
+/** GET /progresso/jogador/{id} */
+export interface ProgressoLicao {
+  id: number;
+  jogadorId: number;
+  licaoId: number;
+  concluida: boolean;
+  pontuacao: number | null;
+  dataConclusao: string | null;
+}
+
+/** GET /jogadores/{id}/vidas (e as rotas /perder e /comprar) */
+export interface EstadoVidas {
+  vidas: number;
+  vidasMax: number;
+  precoVida: number;
+  proximaVidaEmSegundos: number | null;  // null quando as vidas estão cheias
+}
+
+/** POST /progresso/concluir: o que o jogador ganhou ao terminar a lição */
+export interface ResultadoLicao {
+  primeiraVez: boolean;       // refazer lição não paga XP nem moeda de novo
+  xpGanho: number;
+  moedasGanhas: number;
+  xpPlayer: number;
+  nivelAtual: number;
+  moedas: number;             // saldo depois de receber
+  ofensivaAtual: number;
+  trofeusNovos: string[];     // códigos (ex.: "primeira_licao")
+  missoesCumpridas: string[]; // títulos
+}
+
+/** GET /jogadores/{id}/ofensiva */
+export interface Ofensiva {
+  ofensivaAtual: number;
+  maiorOfensiva: number;
+  feitaHoje: boolean;
+  diasParaBonus: number;
+}
+
+/** GET /missoes/jogador/{id} */
+export interface MissaoDoJogador {
+  id: number;
+  titulo: string;
+  descricao: string;
+  periodo: 'DIARIA' | 'SEMANAL';
+  progresso: number;
+  meta: number;
+  concluida: boolean;
+  xpRecompensa: number;
+  moedaRecompensa: number;
+}
+
+/** GET /conquistas/catalogo/{id}: todos os troféus, marcando os que o jogador já tem */
+export interface TrofeuDoCatalogo {
+  codigo: string;
+  titulo: string;
+  descricao: string;
+  icone: string;              // estrela, livro, raio, alvo, moeda, fogo...
+  xpRecompensa: number;
+  obtido: boolean;
+  dataObtida: string | null;
+}
+
+/** Rotas de gamificação do back (trilhas, vidas, conclusão de lição, ofensiva, missões, troféus). */
+@Injectable({ providedIn: 'root' })
+export class GamificacaoService {
+  private http = inject(HttpClient);
+  private api = environment.apiUrl;
+
+  trilhas(jogadorId: number): Observable<TrilhaDoJogador[]> {
+    return this.http.get<TrilhaDoJogador[]>(`${this.api}/niveis/jogador/${jogadorId}`);
+  }
+
+  progresso(jogadorId: number): Observable<ProgressoLicao[]> {
+    return this.http.get<ProgressoLicao[]>(`${this.api}/progresso/jogador/${jogadorId}`);
+  }
+
+  vidas(jogadorId: number): Observable<EstadoVidas> {
+    return this.http.get<EstadoVidas>(`${this.api}/jogadores/${jogadorId}/vidas`);
+  }
+
+  perderVida(jogadorId: number): Observable<EstadoVidas> {
+    return this.http.post<EstadoVidas>(`${this.api}/jogadores/${jogadorId}/vidas/perder`, {});
+  }
+
+  comprarVida(jogadorId: number): Observable<EstadoVidas> {
+    return this.http.post<EstadoVidas>(`${this.api}/jogadores/${jogadorId}/vidas/comprar`, {});
+  }
+
+  /** pontuacao = número de acertos (todas certas conta pro troféu "sem erros") */
+  concluirLicao(jogadorId: number, licaoId: number, pontuacao: number): Observable<ResultadoLicao> {
+    return this.http.post<ResultadoLicao>(`${this.api}/progresso/concluir`, { jogadorId, licaoId, pontuacao });
+  }
+
+  ofensiva(jogadorId: number): Observable<Ofensiva> {
+    return this.http.get<Ofensiva>(`${this.api}/jogadores/${jogadorId}/ofensiva`);
+  }
+
+  missoes(jogadorId: number): Observable<MissaoDoJogador[]> {
+    return this.http.get<MissaoDoJogador[]>(`${this.api}/missoes/jogador/${jogadorId}`);
+  }
+
+  catalogoTrofeus(jogadorId: number): Observable<TrofeuDoCatalogo[]> {
+    return this.http.get<TrofeuDoCatalogo[]>(`${this.api}/conquistas/catalogo/${jogadorId}`);
+  }
+}

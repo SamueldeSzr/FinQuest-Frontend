@@ -12,13 +12,27 @@
 
     <!-- ══ LISTA DE NÍVEIS ══ -->
     <div *ngIf="!carregando() && !licaoAtiva()" class="space-y-6 lg:space-y-8 animate-fade-in">
-      <div>
-        <h2 class="text-xl lg:text-2xl font-bold text-white mb-1">Trilhas de Conhecimento</h2>
-        <p class="text-slate-400 text-sm">Completa as lições de cada nível para ganhar XP e moedas.</p>
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl lg:text-2xl font-bold text-white mb-1">Trilhas de Conhecimento</h2>
+          <p class="text-slate-400 text-sm">Conclua as lições de cada trilha para ganhar XP e moedas. A próxima trilha abre quando você termina a anterior.</p>
+        </div>
+        <div *ngIf="estadoVidas()" class="flex items-center gap-2 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-xl w-fit shrink-0">
+          <svg class="w-4 h-4 text-red-400" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span class="text-red-300 text-sm font-bold">{{ vidas() }}/{{ estadoVidas()!.vidasMax }}</span>
+          <span *ngIf="tempoProximaVida" class="text-[11px] text-slate-400">· +1 em {{ tempoProximaVida }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="aviso()" class="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm rounded-2xl px-4 py-3">
+        <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span class="flex-1">{{ aviso() }}</span>
+        <button (click)="aviso.set('')" class="text-amber-300 hover:text-white">✕</button>
       </div>
 
       <div *ngFor="let nivel of niveis()"
-           class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-8 shadow-xl relative overflow-hidden">
+           class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-8 shadow-xl relative overflow-hidden"
+           [class.opacity-60]="!nivel.liberada">
         <div class="absolute right-0 top-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl"></div>
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-5 lg:mb-6 border-b border-slate-700/50 pb-4 gap-2">
@@ -28,14 +42,19 @@
             </span>
             {{ nivel.titulo }}
           </h3>
-          <span class="text-xs font-medium text-slate-400 bg-slate-900/50 px-3 py-1 rounded-full border border-slate-700 w-fit">
-            Requer: {{ nivel.xpMinimo }} XP
+          <span *ngIf="nivel.liberada" class="text-xs font-medium px-3 py-1 rounded-full border w-fit bg-slate-900/50"
+                [ngClass]="nivel.total > 0 && nivel.concluidas >= nivel.total ? 'text-emerald-300 border-emerald-500/40' : 'text-slate-400 border-slate-700'">
+            {{ nivel.concluidas }}/{{ nivel.total }} lições concluídas
+          </span>
+          <span *ngIf="!nivel.liberada" class="text-xs font-medium text-amber-300 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30 w-fit flex items-center gap-1.5">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Conclua a trilha anterior
           </span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5 relative z-10">
           <div *ngFor="let licao of nivel.licoes"
-               (click)="iniciarLicao(licao, nivel.xpMinimo)"
+               (click)="iniciarLicao(licao, nivel)"
                class="bg-slate-900/50 border border-slate-700 rounded-2xl p-5 lg:p-6 hover:border-emerald-500/50 hover:bg-slate-800 transition-all cursor-pointer group flex flex-col">
             <div class="flex justify-between items-start mb-4">
               <div class="w-10 h-10 bg-slate-800 rounded-xl flex items-center justify-center text-emerald-400 shadow-inner group-hover:scale-110 transition-transform shrink-0">
@@ -52,7 +71,10 @@
                 </span>
               </div>
             </div>
-            <h4 class="text-base font-bold text-white mb-2">{{ licao.titulo }}</h4>
+            <h4 class="text-base font-bold text-white mb-2 flex items-center gap-2">
+              {{ licao.titulo }}
+              <span *ngIf="licao.concluida" class="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-2 py-0.5">✓ Concluída</span>
+            </h4>
             <p class="text-sm text-slate-400 line-clamp-2 mb-4 flex-1">{{ licao.conteudo }}</p>
             <div class="flex items-center justify-between mt-auto pt-3 border-t border-slate-700/50">
               <div class="flex items-center gap-3 text-xs text-slate-500 font-medium">
@@ -63,7 +85,7 @@
                 </span>
               </div>
               <span class="text-emerald-400 font-medium text-sm flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                Começar
+                {{ !nivel.liberada ? 'Bloqueada' : (licao.concluida ? 'Refazer' : 'Começar') }}
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               </span>
             </div>
@@ -210,6 +232,26 @@
             </div>
           </div>
 
+          <!-- Sem vidas: espera a recarga ou compra com moedas -->
+          <div *ngIf="semVidas()" class="text-center py-8">
+            <div class="w-14 h-14 mx-auto rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center mb-4">
+              <svg class="w-7 h-7 text-red-400" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Você ficou sem vidas</h3>
+            <p class="text-slate-400 text-sm mb-1">Uma vida volta a cada 30 minutos<span *ngIf="tempoProximaVida">: a próxima chega em {{ tempoProximaVida }}</span>.</p>
+            <p class="text-slate-400 text-sm mb-5">Ou troque {{ estadoVidas()?.precoVida }} moedas por 1 vida agora.</p>
+            <p *ngIf="erroVidas()" class="text-red-400 text-sm mb-4">{{ erroVidas() }}</p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+              <button (click)="comprarVida()" class="bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold py-3 px-6 rounded-xl transition-colors">
+                Comprar 1 vida ({{ estadoVidas()?.precoVida }} moedas)
+              </button>
+              <button (click)="sairLicao()" class="border border-slate-600 text-slate-300 hover:text-white hover:border-slate-500 font-medium py-3 px-6 rounded-xl transition-colors">
+                Voltar pras trilhas
+              </button>
+            </div>
+          </div>
+
+          <ng-container *ngIf="!semVidas()">
           <!-- Questão -->
           <h3 class="text-lg lg:text-xl font-bold text-white mb-5 leading-relaxed">{{ questaoAtual()?.enunciado }}</h3>
 
@@ -258,6 +300,7 @@
               <svg class="w-4 h-4 inline-block ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
           </div>
+          </ng-container>
         </div>
       </div>
 
@@ -269,18 +312,48 @@
               <svg class="w-8 h-8 lg:w-10 lg:h-10 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             </div>
             <h2 class="text-2xl lg:text-3xl font-bold text-white mb-2">Lição Concluída!</h2>
-            <p class="text-slate-400 mb-6">Ótimo trabalho, completaste o módulo com sucesso.</p>
+            <p class="text-slate-400 mb-6">Você acertou {{ acertos() }} de {{ licaoAtiva()?.questoes?.length }} questões.</p>
 
-            <div class="flex justify-center gap-4 mb-6">
-              <div class="bg-slate-900/50 border border-emerald-500/30 p-4 lg:p-5 rounded-2xl min-w-[100px]">
-                <p class="text-xs text-slate-400 uppercase font-bold mb-1">XP Ganho</p>
-                <p class="text-xl lg:text-2xl font-bold text-emerald-400">+{{ licaoAtiva()?.recompensaXP }}</p>
-              </div>
-              <div class="bg-slate-900/50 border border-yellow-500/30 p-4 lg:p-5 rounded-2xl min-w-[100px]">
-                <p class="text-xs text-slate-400 uppercase font-bold mb-1">Moedas</p>
-                <p class="text-xl lg:text-2xl font-bold text-yellow-500">+{{ licaoAtiva()?.recompensaCredito }}</p>
-              </div>
+            <p *ngIf="concluindo()" class="text-slate-400 text-sm mb-6">Salvando seu progresso...</p>
+
+            <div *ngIf="erroConclusao()" class="mb-6">
+              <p class="text-red-400 text-sm mb-3">{{ erroConclusao() }}</p>
+              <button (click)="tentarConcluirDeNovo()" class="text-emerald-400 hover:text-emerald-300 text-sm font-bold">Tentar de novo</button>
             </div>
+
+            <ng-container *ngIf="resultado() as r">
+              <p *ngIf="!r.primeiraVez" class="text-slate-400 text-sm mb-4">
+                Você já tinha concluído esta lição: refazer é treino e não paga XP nem moedas de novo.
+              </p>
+              <div class="flex justify-center gap-4 mb-6">
+                <div class="bg-slate-900/50 border border-emerald-500/30 p-4 lg:p-5 rounded-2xl min-w-[100px]">
+                  <p class="text-xs text-slate-400 uppercase font-bold mb-1">XP Ganho</p>
+                  <p class="text-xl lg:text-2xl font-bold text-emerald-400">+{{ r.xpGanho }}</p>
+                </div>
+                <div class="bg-slate-900/50 border border-yellow-500/30 p-4 lg:p-5 rounded-2xl min-w-[100px]">
+                  <p class="text-xs text-slate-400 uppercase font-bold mb-1">Moedas</p>
+                  <p class="text-xl lg:text-2xl font-bold text-yellow-500">+{{ r.moedasGanhas }}</p>
+                </div>
+                <div class="bg-slate-900/50 border border-orange-500/30 p-4 lg:p-5 rounded-2xl min-w-[100px]">
+                  <p class="text-xs text-slate-400 uppercase font-bold mb-1">Ofensiva</p>
+                  <p class="text-xl lg:text-2xl font-bold text-orange-400">{{ r.ofensivaAtual }} {{ r.ofensivaAtual === 1 ? 'dia' : 'dias' }}</p>
+                </div>
+              </div>
+
+              <div *ngIf="r.trofeusNovos.length" class="mb-4">
+                <p class="text-xs text-slate-400 uppercase font-bold mb-2">Troféus novos</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                  <span *ngFor="let t of r.trofeusNovos" class="text-sm font-bold text-purple-200 bg-purple-500/15 border border-purple-500/30 rounded-full px-3 py-1">🏆 {{ nomeTrofeu(t) }}</span>
+                </div>
+              </div>
+
+              <div *ngIf="r.missoesCumpridas.length" class="mb-6">
+                <p class="text-xs text-slate-400 uppercase font-bold mb-2">Missões cumpridas</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                  <span *ngFor="let m of r.missoesCumpridas" class="text-sm font-bold text-sky-200 bg-sky-500/15 border border-sky-500/30 rounded-full px-3 py-1">🎯 {{ m }}</span>
+                </div>
+              </div>
+            </ng-container>
 
             <button (click)="finalizarEvolucao()"
               class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-3.5 px-10 rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)]">
