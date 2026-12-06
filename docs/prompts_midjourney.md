@@ -198,6 +198,18 @@ pixel art landscape for a mobile app login screen, bright morning sky with puffy
 
 ---
 
+## Mentor IA: cofrinho professor
+
+Substitui o robozinho roxo do Mentor (cabeçalho, avatar das respostas e "digitando"). Recorte do fundo verde e da sombra verde escura: `public/pixel/mentor.png` (256 px de altura).
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game mascot, a friendly pink piggy bank teacher character, round chubby body with a coin slot on its back, small round glasses, holding an open book, gentle smile, big kind eyes, tiny arms and legs, simple dark outline, front view standing pose, full body centered with empty space around it, isolated sprite on a solid flat pure green chroma key background #00FF00, crisp pixels, no text --no signature, watermark, letters --ar 1:1 --raw --v 8.2
+```
+
+**✅ Mentor escolhido em 06/12:** `https://cdn.midjourney.com/7f89f11f-e358-41c4-9b63-e4088a33f84d/0_0.png`
+
+---
+
 ## Lista final pra baixar (salvar em `src/assets/pixel/` com estes nomes)
 
 | Arquivo | Link |
@@ -216,6 +228,7 @@ pixel art landscape for a mobile app login screen, bright morning sky with puffy
 | logo.png | https://cdn.midjourney.com/ac066594-04dc-483d-805d-ea5d3133a684/0_0.png |
 | login_celular.png | https://cdn.midjourney.com/2466ac66-52c0-4dd7-97d4-9fbdb371c39a/0_1.png |
 | login_pc.png | https://cdn.midjourney.com/506156d3-6406-43fb-94d0-970bb640c2b0/0_3.png |
+| mentor.png | https://cdn.midjourney.com/7f89f11f-e358-41c4-9b63-e4088a33f84d/0_0.png |
 
 ---
 

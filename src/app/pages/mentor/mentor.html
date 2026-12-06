@@ -3,9 +3,8 @@
 
     <!-- Intro -->
     <div class="mb-4 lg:mb-6 bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4 lg:p-5 flex items-start gap-3 lg:gap-4">
-      <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(168,85,247,0.2)]">
-        <svg class="w-5 h-5 lg:w-6 lg:h-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-      </div>
+      <!-- Mentor = cofrinho professor em pixel art (Midjourney, ver docs/prompts_midjourney.md) -->
+      <img src="/pixel/mentor.png" alt="" class="w-12 h-14 lg:w-14 lg:h-16 object-contain shrink-0 pixelado">
       <div class="min-w-0 flex-1">
         <p class="text-white font-semibold text-sm">Mentor IA do FinQuest</p>
         <!-- No celular o aviso encolhe pra uma linha: o texto longo empurrava o chat pra um vão pequeno -->
@@ -20,9 +19,7 @@
 
       <!-- Mensagem de boas-vindas -->
       <div class="flex items-start gap-3">
-        <div class="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500/30 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-        </div>
+        <img src="/pixel/mentor.png" alt="" class="w-8 h-9 object-contain shrink-0 pixelado">
         <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%]">
           <p class="text-slate-200 text-sm leading-relaxed">
             Olá, <span class="text-white font-semibold">{{ nome }}</span>! Sou o Mentor IA do FinQuest. O que você quer aprender sobre finanças hoje?
@@ -52,9 +49,7 @@
 
         <!-- Mensagem da IA -->
         <div *ngIf="msg.role === 'ai'" class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500/30 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-          </div>
+          <img src="/pixel/mentor.png" alt="" class="w-8 h-9 object-contain shrink-0 pixelado">
           <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%]">
             <p class="text-slate-200 text-sm leading-relaxed whitespace-pre-wrap">{{ msg.text }}</p>
           </div>
@@ -63,9 +58,7 @@
 
       <!-- Typing indicator -->
       <div *ngIf="isTyping()" class="flex items-start gap-3">
-        <div class="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500/30 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-        </div>
+        <img src="/pixel/mentor.png" alt="" class="w-8 h-9 object-contain shrink-0 pixelado">
         <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl rounded-tl-sm px-4 py-3">
           <div class="flex items-center gap-1.5">
             <span class="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style="animation-delay:0ms"></span>
