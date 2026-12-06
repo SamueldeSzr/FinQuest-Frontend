@@ -5,10 +5,11 @@ import { RouterModule } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { DashboardLayout } from '../../components/dashboard-layout/dashboard-layout';
+import { LogoAtivo } from '../../components/logo-ativo/logo-ativo';
 import { AuthService } from '../../services/auth.service';
 import { JogadorService } from '../../services/jogador.service';
 import {
-  SimuladorService, Ativo, CarteiraInvestimentos, PerfilInvestidor, Questionario, TipoAtivo, Posicao
+  SimuladorService, Ativo, CarteiraInvestimentos, PerfilInvestidor, Questionario, TipoAtivo, Posicao, Historico, Periodo
 } from '../../services/simulador.service';
 
 /** Janela de investir / resgatar */
@@ -27,7 +28,7 @@ interface Operacao {
 @Component({
   selector: 'app-simulador',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, DashboardLayout],
+  imports: [CommonModule, FormsModule, RouterModule, DashboardLayout, LogoAtivo],
   templateUrl: './simulador.html'
 })
 export class Simulador implements OnInit {
@@ -78,6 +79,112 @@ export class Simulador implements OnInit {
   enviandoPerfil = signal(false);
 
   ngOnInit() { this.carregar(); }
+
+  // ── Detalhe do ativo: gráfico de preço ──
+  readonly periodos: { valor: Periodo; nome: string; frase: string }[] = [
+    { valor: '5d', nome: '5 dias', frase: 'Nos últimos 5 dias' },
+    { valor: '1mo', nome: '1 mês', frase: 'No último mês' },
+    { valor: '3mo', nome: '3 meses', frase: 'Nos últimos 3 meses' },
+  ];
+  detalhe = signal<string | null>(null);            // código do ativo aberto
+  periodo = signal<Periodo>('1mo');
+  historico = signal<Historico | null>(null);
+  carregandoHist = signal(false);
+  erroHist = signal('');
+  apontado = signal<number | null>(null);           // ponto sob o dedo/mouse
+  private pedidoHist = 0;
+
+  ativoAberto = computed(() => this.ativos().find(a => a.codigo === this.detalhe()) ?? null);
+  posicaoAberta = computed(() => this.carteira()?.posicoes?.find(p => p.codigo === this.detalhe()) ?? null);
+
+  /** Preço médio pago = quanto ainda está aplicado / cotas. Acima dele no gráfico = lucro. */
+  precoMedio(p: Posicao | null): number | null {
+    return p && p.cotas > 0 ? p.investido / p.cotas : null;
+  }
+
+  logoDe(codigo: string) { return this.ativos().find(a => a.codigo === codigo)?.logoUrl ?? null; }
+
+  abrirDetalhe(codigo: string) {
+    this.detalhe.set(codigo);
+    this.apontado.set(null);
+    this.buscarHistorico();
+  }
+
+  fecharDetalhe() { this.detalhe.set(null); this.historico.set(null); }
+
+  trocarPeriodo(p: Periodo) {
+    if (p === this.periodo()) return;
+    this.periodo.set(p);
+    this.buscarHistorico();
+  }
+
+  private buscarHistorico() {
+    const codigo = this.detalhe();
+    if (!codigo) return;
+    const pedido = ++this.pedidoHist;
+    this.carregandoHist.set(true);
+    this.erroHist.set('');
+    this.simulador.historico(codigo, this.periodo()).subscribe({
+      next: h => { if (pedido !== this.pedidoHist) return; this.historico.set(h); this.carregandoHist.set(false); },
+      error: e => {
+        if (pedido !== this.pedidoHist) return;
+        this.historico.set(null);
+        this.carregandoHist.set(false);
+        this.erroHist.set(e?.error?.erro ?? 'Não deu pra buscar o histórico agora. Tente de novo em instantes.');
+      }
+    });
+  }
+
+  /** Desenho do gráfico num SVG 320x150: linha, área embaixo e a linha do preço médio */
+  grafico = computed(() => {
+    const h = this.historico();
+    if (!h || h.pontos.length < 2) return null;
+    const W = 320, H = 150, M = 8;
+    const precos = h.pontos.map(p => p.preco);
+    const medio = this.precoMedio(this.posicaoAberta());
+    const todos = medio ? [...precos, medio] : precos;
+    let min = Math.min(...todos), max = Math.max(...todos);
+    if (max - min < 1e-9) { max += 1; min -= 1; }
+    const folga = (max - min) * 0.08;
+    min -= folga; max += folga;
+    const x = (i: number) => M + (i * (W - 2 * M)) / (precos.length - 1);
+    const y = (v: number) => M + (1 - (v - min) / (max - min)) * (H - 2 * M);
+    const linha = precos.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const subiu = precos[precos.length - 1] >= precos[0];
+    return {
+      W, H, linha,
+      area: `${linha} L${x(precos.length - 1).toFixed(1)},${H - M} L${M},${H - M} Z`,
+      cor: subiu ? '#34d399' : '#fb7185',
+      subiu,
+      yMedio: medio ? y(medio) : null,
+      xs: precos.map((_, i) => x(i)),
+      ys: precos.map(v => y(v)),
+      minimo: Math.min(...precos),
+      maximo: Math.max(...precos),
+      inicio: precos[0],
+      fim: precos[precos.length - 1],
+    };
+  });
+
+  /** Dedo ou mouse em cima do gráfico: acha o dia mais perto */
+  apontar(ev: PointerEvent, svg: Element) {
+    const g = this.grafico();
+    if (!g) return;
+    const r = svg.getBoundingClientRect();
+    const xv = ((ev.clientX - r.left) / r.width) * g.W;
+    let melhor = 0;
+    g.xs.forEach((xi, i) => { if (Math.abs(xi - xv) < Math.abs(g.xs[melhor] - xv)) melhor = i; });
+    this.apontado.set(melhor);
+  }
+
+  fraseVariacao(): string {
+    const g = this.grafico();
+    const per = this.periodos.find(p => p.valor === this.periodo())!;
+    if (!g) return '';
+    const pct = g.inicio ? (g.fim / g.inicio - 1) * 100 : 0;
+    if (Math.abs(pct) < 0.05) return `${per.frase}, ficou praticamente igual.`;
+    return `${per.frase}, ${pct > 0 ? 'subiu' : 'caiu'} ${Math.abs(pct).toFixed(1).replace('.', ',')}%.`;
+  }
 
   carregar() {
     forkJoin({

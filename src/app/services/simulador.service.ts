@@ -17,6 +17,19 @@ export interface Ativo {
   variacaoDia: number | null;   // % do último pregão (renda fixa não tem)
   atualizadoEm: string | null;
   disponivel: boolean;      // false = ainda sem preço, não dá pra investir
+  logoUrl?: string | null;  // ações/FIIs/ETFs: brapi; cripto: imagem da moeda
+}
+
+export type Periodo = '5d' | '1mo' | '3mo';
+
+/** GET /simulador/historico/{codigo}?periodo= : preço de fechamento dia a dia */
+export interface Historico {
+  codigo: string;
+  nome: string;
+  tipo: TipoAtivo;
+  periodo: Periodo;
+  pontos: { data: string; preco: number }[];
+  variacaoPeriodo?: number;
 }
 
 export interface Posicao {
@@ -61,6 +74,10 @@ export interface PerfilInvestidor {
 export class SimuladorService {
   private http = inject(HttpClient);
   private api = `${environment.apiUrl}/simulador`;
+
+  historico(codigo: string, periodo: Periodo): Observable<Historico> {
+    return this.http.get<Historico>(`${this.api}/historico/${encodeURIComponent(codigo)}`, { params: { periodo } });
+  }
 
   ativos(): Observable<Ativo[]> {
     return this.http.get<Ativo[]>(`${this.api}/ativos`);
