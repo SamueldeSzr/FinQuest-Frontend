@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { AuthService, JogadorSessao } from '../../services/auth.service';
 import { JogadorService } from '../../services/jogador.service';
 import { environment } from '../../../environments/environment';
+import { progressoNivel } from '../../utils/nivel';
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -28,10 +29,10 @@ export class DashboardLayout implements OnInit, OnDestroy {
   sidebarAberta   = signal(false);
   perfilAberto    = signal(false);
 
-  get xpParaProximoNivel(): number { return (this.jogador.nivelAtual ?? 1) * 100; }
-  get xpPercentagem(): number {
-    return Math.min(Math.round(((this.jogador.xpPlayer ?? 0) / this.xpParaProximoNivel) * 100), 100);
-  }
+  // Curva de nível igual à do back (utils/nivel.ts)
+  get xpParaProximoNivel(): number { return progressoNivel(this.jogador.nivelAtual, this.jogador.xpPlayer).proximo; }
+  get xpFaltando(): number { return progressoNivel(this.jogador.nivelAtual, this.jogador.xpPlayer).faltam; }
+  get xpPercentagem(): number { return progressoNivel(this.jogador.nivelAtual, this.jogador.xpPlayer).percentual; }
 
   ngOnInit() {
     const sessao = this.authService.getJogadorAtual();

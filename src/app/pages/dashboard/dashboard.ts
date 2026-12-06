@@ -6,6 +6,7 @@ import { AuthService } from '../../services/auth.service';
 import { MentorService } from '../../services/mentor.service';
 import { JogadorService } from '../../services/jogador.service';
 import { DashboardLayout } from '../../components/dashboard-layout/dashboard-layout';
+import { progressoNivel } from '../../utils/nivel';
 
 interface Achievement { id: number; title: string; description: string; iconColor: string; date: string; }
 interface ChatMessage { role: 'user' | 'ai'; text: string; }
@@ -33,11 +34,10 @@ export class DashboardComponent implements AfterViewChecked, OnInit {
 
   // Dados do jogador (lidos do serviço reativo)
   get jogador() { return this.authService.getJogadorAtual(); }
-  get xpNextLevel() { return (this.jogador?.nivelAtual ?? 1) * 100; }
-  get xpPercentage() {
-    const xp = this.jogador?.xpPlayer ?? 0;
-    return Math.min(Math.round((xp / this.xpNextLevel) * 100), 100);
-  }
+  // Curva de nível igual à do back (utils/nivel.ts)
+  get xpNextLevel() { return progressoNivel(this.jogador?.nivelAtual, this.jogador?.xpPlayer).proximo; }
+  get xpFaltando() { return progressoNivel(this.jogador?.nivelAtual, this.jogador?.xpPlayer).faltam; }
+  get xpPercentage() { return progressoNivel(this.jogador?.nivelAtual, this.jogador?.xpPlayer).percentual; }
 
   ngOnInit() {
     this.jogadorService.buscarPorId(this.authService.getJogadorId()).subscribe({

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { AuthService, JogadorSessao } from '../../services/auth.service';
 import { JogadorService } from '../../services/jogador.service';
+import { progressoNivel } from '../../utils/nivel';
 
 @Component({
   selector: 'app-header',
@@ -26,13 +27,13 @@ export class Header implements OnInit, OnDestroy {
     vidasJogador: 3
   };
 
+  // Curva de nível igual à do back (utils/nivel.ts)
   get xpParaProximoNivel(): number {
-    return (this.jogador.nivelAtual ?? 1) * 100;
+    return progressoNivel(this.jogador.nivelAtual, this.jogador.xpPlayer).proximo;
   }
 
   get xpPercentagem(): number {
-    const xp = this.jogador.xpPlayer ?? 0;
-    return Math.min(Math.round((xp / this.xpParaProximoNivel) * 100), 100);
+    return progressoNivel(this.jogador.nivelAtual, this.jogador.xpPlayer).percentual;
   }
 
   ngOnInit() {
