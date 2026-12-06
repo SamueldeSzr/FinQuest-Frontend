@@ -1,0 +1,200 @@
+<app-dashboard-layout title="Simulador de Investimentos">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 lg:space-y-8">
+
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+      <div>
+        <h2 class="text-xl lg:text-2xl font-bold text-white mb-1">Simulador de Investimentos</h2>
+        <p class="text-slate-400 text-sm">Invista suas moedas do jogo em ativos reais. Os preços acompanham o mercado de verdade.</p>
+      </div>
+      <a routerLink="/ranking" class="text-sm text-emerald-400 font-medium hover:text-emerald-300 w-fit">Ver ranking &rarr;</a>
+    </div>
+
+    <!-- Aviso educativo (obrigatório: nada aqui é recomendação) -->
+    <div class="flex items-start gap-3 bg-sky-500/10 border border-sky-500/30 text-sky-200 text-xs sm:text-sm rounded-2xl px-4 py-3">
+      <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>{{ carteira()?.aviso || 'O FinQuest é um jogo educativo. Nada aqui é recomendação de investimento.' }}</span>
+    </div>
+
+    <div *ngIf="mensagem()" class="flex items-start gap-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-sm rounded-2xl px-4 py-3">
+      <span class="flex-1">✓ {{ mensagem() }}</span>
+      <button (click)="mensagem.set('')" class="text-emerald-300 hover:text-white">✕</button>
+    </div>
+
+    <p *ngIf="carregando()" class="text-slate-400 text-sm">Carregando o simulador...</p>
+    <p *ngIf="erro()" class="text-red-400 text-sm">{{ erro() }}</p>
+
+    <ng-container *ngIf="!carregando() && !erro()">
+
+      <!-- Resumo da carteira -->
+      <div *ngIf="carteira() as c" class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 lg:p-5">
+          <p class="text-xs text-slate-400 mb-1">Moedas livres</p>
+          <p class="text-xl lg:text-2xl font-bold text-yellow-400">{{ c.moedasLivres | number:'1.0-2' }}</p>
+        </div>
+        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 lg:p-5">
+          <p class="text-xs text-slate-400 mb-1">Investido (vale hoje)</p>
+          <p class="text-xl lg:text-2xl font-bold text-white">{{ c.valorAtualInvestido | number:'1.0-2' }}</p>
+          <p class="text-[11px] text-slate-500">você colocou {{ c.totalInvestido | number:'1.0-2' }}</p>
+        </div>
+        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 lg:p-5">
+          <p class="text-xs text-slate-400 mb-1">Lucro / prejuízo</p>
+          <p class="text-xl lg:text-2xl font-bold" [ngClass]="c.lucroTotal > 0 ? 'text-emerald-400' : c.lucroTotal < 0 ? 'text-rose-400' : 'text-slate-300'">
+            {{ c.lucroTotal > 0 ? '+' : '' }}{{ c.lucroTotal | number:'1.0-2' }}
+          </p>
+        </div>
+        <div class="bg-slate-800/60 border border-emerald-500/30 rounded-2xl p-4 lg:p-5">
+          <p class="text-xs text-slate-400 mb-1">Patrimônio</p>
+          <p class="text-xl lg:text-2xl font-bold text-emerald-300">{{ c.patrimonio | number:'1.0-2' }}</p>
+          <p class="text-[11px] text-slate-500">é o que conta no ranking</p>
+        </div>
+      </div>
+
+      <!-- Perfil de investidor -->
+      <div class="bg-slate-800/60 border border-slate-700 rounded-3xl p-5 lg:p-6">
+        <div *ngIf="!questionario()" class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="flex-1">
+            <p class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-1">Seu perfil de investidor</p>
+            <ng-container *ngIf="perfil()?.perfil; else semPerfil">
+              <p class="text-lg font-bold text-white">{{ nomePerfil(perfil()?.perfil) }}</p>
+              <p class="text-sm text-slate-400 mt-1">{{ perfil()?.descricao }}</p>
+            </ng-container>
+            <ng-template #semPerfil>
+              <p class="text-sm text-slate-300">Responda 5 perguntas rápidas pra descobrir como você lida com risco.</p>
+            </ng-template>
+          </div>
+          <button (click)="abrirQuestionario()"
+                  class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-bold py-2.5 px-5 rounded-xl transition-colors shrink-0">
+            {{ perfil()?.perfil ? 'Refazer questionário' : 'Descobrir meu perfil' }}
+          </button>
+        </div>
+
+        <div *ngIf="questionario() as q" class="space-y-5">
+          <div class="flex items-center justify-between">
+            <p class="text-base font-bold text-white">Questionário de perfil</p>
+            <button (click)="questionario.set(null)" class="text-slate-400 hover:text-white text-sm">Cancelar</button>
+          </div>
+          <div *ngFor="let p of q.perguntas; let i = index">
+            <p class="text-sm font-medium text-slate-200 mb-2">{{ p.numero }}. {{ p.texto }}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button *ngFor="let alt of p.alternativas; let j = index" type="button"
+                      (click)="respostas[i] = j + 1"
+                      class="text-left text-xs sm:text-sm p-3 rounded-xl border transition-colors"
+                      [ngClass]="respostas[i] === j + 1 ? 'border-emerald-500 bg-emerald-500/10 text-white' : 'border-slate-700 bg-slate-900/40 text-slate-300 hover:border-slate-500'">
+                {{ alt }}
+              </button>
+            </div>
+          </div>
+          <button (click)="enviarPerfil()" [disabled]="!questionarioCompleto || enviandoPerfil()"
+                  class="bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-900 font-bold py-3 px-8 rounded-xl transition-colors">
+            {{ enviandoPerfil() ? 'Enviando...' : 'Ver meu perfil' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Minha carteira -->
+      <div class="bg-slate-800/60 border border-slate-700 rounded-3xl p-5 lg:p-6">
+        <h3 class="text-base font-bold text-white mb-4">💼 Minha carteira</h3>
+        <p *ngIf="!carteira()?.posicoes?.length" class="text-slate-500 text-sm">Você ainda não investiu. Escolha um ativo na lista abaixo.</p>
+        <div class="divide-y divide-slate-700/50">
+          <div *ngFor="let p of carteira()?.posicoes" class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 py-3">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold text-white">{{ p.codigo }} <span class="text-slate-400 font-normal">· {{ p.nome }}</span></p>
+              <p class="text-[11px] text-slate-500">{{ nomeTipo[p.tipo] }} · {{ p.cotas | number:'1.0-6' }} cotas a {{ p.precoAtual | number:formatoPreco(p) }}</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <p class="text-sm text-white font-bold">{{ p.valorAtual | number:'1.0-2' }} <span class="text-[11px] text-slate-500 font-normal">de {{ p.investido | number:'1.0-2' }}</span></p>
+              <p class="text-[11px] font-bold" [ngClass]="p.lucro > 0 ? 'text-emerald-400' : p.lucro < 0 ? 'text-rose-400' : 'text-slate-400'">
+                {{ p.lucro > 0 ? '+' : '' }}{{ p.lucro | number:'1.0-2' }} ({{ p.lucroPercentual > 0 ? '+' : '' }}{{ p.lucroPercentual | number:'1.0-2' }}%)
+              </p>
+            </div>
+            <button (click)="abrirResgatar(p)" class="text-sm font-bold text-amber-300 hover:text-amber-200 border border-amber-500/30 hover:border-amber-400 rounded-xl px-4 py-2 transition-colors w-fit">
+              Resgatar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ativos -->
+      <div class="space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
+          <h3 class="text-base font-bold text-white">📈 Onde investir</h3>
+          <input [ngModel]="busca()" (ngModelChange)="busca.set($event)" placeholder="Buscar por código ou nome"
+                 class="bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 w-full lg:w-64">
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button *ngFor="let f of filtros" (click)="filtro.set(f.tipo)"
+                  class="text-xs font-bold px-3 py-1.5 rounded-full border transition-colors"
+                  [ngClass]="filtro() === f.tipo ? 'bg-emerald-500 text-slate-900 border-emerald-500' : 'border-slate-700 text-slate-400 hover:text-white'">
+            {{ f.nome }}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+          <div *ngFor="let a of ativosFiltrados()" class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-white">{{ a.codigo }}</p>
+                <p class="text-xs text-slate-400 truncate">{{ a.nome }}</p>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400 bg-slate-900/60 border border-slate-700 rounded-full px-2 py-0.5 shrink-0">{{ nomeTipo[a.tipo] }}</span>
+            </div>
+            <div class="flex items-end justify-between">
+              <div>
+                <p class="text-lg font-bold text-white" *ngIf="a.disponivel && a.precoAtual">{{ a.precoAtual | number:formatoPreco(a) }}</p>
+                <p class="text-xs text-slate-500" *ngIf="!a.disponivel">Sem preço no momento</p>
+                <p class="text-[10px] text-slate-500" *ngIf="a.tipo === 'RENDA_FIXA'">índice que rende todo dia útil</p>
+              </div>
+              <span *ngIf="a.variacaoDia !== null && a.tipo !== 'RENDA_FIXA'" class="text-xs font-bold"
+                    [ngClass]="a.variacaoDia > 0 ? 'text-emerald-400' : a.variacaoDia < 0 ? 'text-rose-400' : 'text-slate-400'">
+                {{ a.variacaoDia > 0 ? '+' : '' }}{{ a.variacaoDia | number:'1.0-2' }}% hoje
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed line-clamp-3">{{ a.descricao }}</p>
+            <button (click)="abrirInvestir(a)" [disabled]="!a.disponivel || !a.precoAtual"
+                    class="mt-auto bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-900 text-sm font-bold py-2 rounded-xl transition-colors">
+              Investir
+            </button>
+          </div>
+        </div>
+        <p *ngIf="ativosFiltrados().length === 0" class="text-slate-500 text-sm">Nenhum ativo encontrado.</p>
+      </div>
+
+    </ng-container>
+  </div>
+
+  <!-- Janela de investir / resgatar -->
+  <div *ngIf="operacao() as op" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" (click)="fecharOperacao()">
+    <div class="bg-slate-800 border border-slate-600 rounded-3xl p-6 w-full max-w-md shadow-2xl" (click)="$event.stopPropagation()">
+      <h3 class="text-lg font-bold text-white mb-1">{{ op.tipo === 'investir' ? 'Investir em' : 'Resgatar de' }} {{ op.codigo }}</h3>
+      <p class="text-sm text-slate-400 mb-5">{{ op.nome }}</p>
+
+      <label *ngIf="op.tipo === 'resgatar'" class="flex items-center gap-2 text-sm text-slate-300 mb-3 cursor-pointer">
+        <input type="checkbox" [(ngModel)]="resgatarTudo" class="accent-emerald-500"> Resgatar tudo ({{ op.maximo | number:'1.0-2' }} moedas)
+      </label>
+
+      <div *ngIf="!(op.tipo === 'resgatar' && resgatarTudo)">
+        <label class="text-xs text-slate-400 font-bold uppercase tracking-wider">Quantas moedas?</label>
+        <div class="flex gap-2 mt-1.5">
+          <input type="number" min="0" [max]="op.maximo" step="any" [(ngModel)]="valor"
+                 class="flex-1 bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+          <button (click)="valor = +op.maximo.toFixed(2)" class="text-xs font-bold text-slate-300 border border-slate-600 hover:border-slate-500 rounded-xl px-3">Máx.</button>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1.5">
+          {{ op.tipo === 'investir' ? 'Disponível' : 'Valor atual da posição' }}: {{ op.maximo | number:'1.0-2' }} moedas
+          <span *ngIf="cotasEstimadas"> · ≈ {{ cotasEstimadas | number:'1.0-6' }} cotas</span>
+        </p>
+        <p *ngIf="valor && valor > op.maximo" class="text-xs text-rose-400 mt-1">Mais do que {{ op.tipo === 'investir' ? 'você tem livre' : 'a posição vale' }}.</p>
+      </div>
+
+      <p *ngIf="erroOperacao()" class="text-sm text-rose-400 mt-3">{{ erroOperacao() }}</p>
+
+      <div class="flex gap-3 mt-6">
+        <button (click)="fecharOperacao()" class="flex-1 border border-slate-600 text-slate-300 hover:text-white font-medium py-3 rounded-xl">Cancelar</button>
+        <button (click)="confirmarOperacao()" [disabled]="!valorValido || enviando()"
+                class="flex-1 bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-900 font-bold py-3 rounded-xl">
+          {{ enviando() ? 'Enviando...' : 'Confirmar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</app-dashboard-layout>

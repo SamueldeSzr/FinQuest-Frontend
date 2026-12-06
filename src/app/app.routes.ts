@@ -8,6 +8,9 @@ import { Objetivos } from './pages/objetivos/objetivos';
 import { Mentor } from './pages/mentor/mentor';
 import { Simulados } from './pages/simulados/simulados';
 import { Privacidade } from './pages/privacidade/privacidade';
+import { Ranking } from './pages/ranking/ranking';
+import { Missoes } from './pages/missoes/missoes';
+import { Simulador } from './pages/simulador/simulador';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -20,6 +23,9 @@ export const routes: Routes = [
   { path: 'objetivos', component: Objetivos,          canActivate: [authGuard] },
   { path: 'mentor',    component: Mentor,             canActivate: [authGuard] },
   { path: 'simulados/:licaoId', component: Simulados, canActivate: [authGuard] },
+  { path: 'missoes',   component: Missoes,            canActivate: [authGuard] },
+  { path: 'simulador', component: Simulador,          canActivate: [authGuard] },
+  { path: 'ranking',   component: Ranking,            canActivate: [authGuard] },
   { path: '',          redirectTo: 'login', pathMatch: 'full' },
   { path: '**',        redirectTo: 'login' }
 ];

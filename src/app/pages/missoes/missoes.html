@@ -1,0 +1,80 @@
+<app-dashboard-layout title="Missões e Moedas">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6 lg:space-y-8">
+
+    <div>
+      <h2 class="text-xl lg:text-2xl font-bold text-white mb-1">Missões e Moedas</h2>
+      <p class="text-slate-400 text-sm">As missões diárias zeram todo dia e as semanais toda segunda. Cada uma paga uma vez por período.</p>
+    </div>
+
+    <p *ngIf="carregando()" class="text-slate-400 text-sm">Carregando...</p>
+
+    <ng-container *ngIf="!carregando()">
+
+      <!-- Resumo -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-5">
+          <p class="text-xs text-slate-400 mb-1">Saldo</p>
+          <p class="text-2xl font-bold text-yellow-400">{{ saldo() !== null ? (saldo() | number:'1.0-0') : '-' }} <span class="text-sm text-slate-400 font-medium">moedas</span></p>
+        </div>
+        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-5">
+          <p class="text-xs text-slate-400 mb-1">Ofensiva</p>
+          <p class="text-2xl font-bold text-white">🔥 {{ ofensiva()?.ofensivaAtual ?? 0 }} <span class="text-sm text-slate-400 font-medium">{{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'dia' : 'dias' }}</span></p>
+          <p class="text-[11px] text-slate-500 mt-1">Bônus de 50 moedas em {{ ofensiva()?.diasParaBonus ?? 7 }} {{ (ofensiva()?.diasParaBonus ?? 7) === 1 ? 'dia' : 'dias' }} · recorde {{ ofensiva()?.maiorOfensiva ?? 0 }}</p>
+        </div>
+        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-5">
+          <p class="text-xs text-slate-400 mb-1">Movimentação</p>
+          <p class="text-sm text-emerald-400 font-bold">+{{ totalGanho() | number:'1.0-0' }} entrou</p>
+          <p class="text-sm text-rose-400 font-bold">-{{ totalSaiu() | number:'1.0-0' }} saiu</p>
+        </div>
+      </div>
+
+      <!-- Missões -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+        <div *ngFor="let grupo of [{ nome: 'Missões de hoje', lista: diarias() }, { nome: 'Missões da semana', lista: semanais() }]"
+             class="bg-slate-800/60 border border-slate-700 rounded-3xl p-5 lg:p-6">
+          <h3 class="text-base font-bold text-white mb-4">🎯 {{ grupo.nome }}</h3>
+          <p *ngIf="grupo.lista.length === 0" class="text-slate-500 text-sm">Nenhuma missão ativa.</p>
+          <div class="space-y-4">
+            <div *ngFor="let m of grupo.lista" class="rounded-2xl border p-4"
+                 [ngClass]="m.concluida ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-slate-700 bg-slate-900/40'">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <div class="min-w-0">
+                  <p class="font-bold text-sm" [ngClass]="m.concluida ? 'text-emerald-300' : 'text-white'">{{ m.concluida ? '✓ ' : '' }}{{ m.titulo }}</p>
+                  <p class="text-xs text-slate-400 mt-0.5">{{ m.descricao }}</p>
+                </div>
+                <div class="text-right text-[11px] font-bold shrink-0">
+                  <p class="text-emerald-400">+{{ m.xpRecompensa }} XP</p>
+                  <p class="text-yellow-500">+{{ m.moedaRecompensa }} moedas</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="flex-1 h-2 bg-slate-900/80 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-700" [ngClass]="m.concluida ? 'bg-emerald-500' : 'bg-sky-500'" [style.width.%]="percentual(m)"></div>
+                </div>
+                <span class="text-xs text-slate-400 shrink-0">{{ m.progresso }}/{{ m.meta }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extrato -->
+      <div class="bg-slate-800/60 border border-slate-700 rounded-3xl p-5 lg:p-6">
+        <h3 class="text-base font-bold text-white mb-4">🧾 Extrato de moedas</h3>
+        <p *ngIf="extrato().length === 0" class="text-slate-500 text-sm">Nenhuma movimentação ainda. Conclua uma lição pra ganhar as primeiras moedas.</p>
+        <div class="divide-y divide-slate-700/50">
+          <div *ngFor="let t of extratoOrdenado()" class="flex items-center justify-between gap-3 py-3">
+            <div class="min-w-0">
+              <p class="text-sm text-slate-200 truncate">{{ t.descricao }}</p>
+              <p class="text-[11px] text-slate-500">{{ rotulo(t) }} · {{ t.data | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+            <span class="text-sm font-bold shrink-0" [ngClass]="entra(t) ? 'text-emerald-400' : 'text-rose-400'">
+              {{ entra(t) ? '+' : '-' }}{{ t.valor | number:'1.0-2' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+  </div>
+</app-dashboard-layout>

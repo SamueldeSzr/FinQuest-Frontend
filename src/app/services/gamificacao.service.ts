@@ -79,6 +79,27 @@ export interface TrofeuDoCatalogo {
   dataObtida: string | null;
 }
 
+/** GET /ranking e /ranking/jogador/{id}: ordenado por patrimônio (moedas livres + valor investido) */
+export interface LinhaRanking {
+  jogadorId: number;
+  nomePlayer: string;
+  nivelAtual: number;
+  moedas: number;
+  investido: number;
+  patrimonio: number;
+  posicao: number;
+  totalJogadores?: number;   // só vem em /ranking/jogador/{id}
+}
+
+/** GET /transacoes/{id}: extrato de moedas */
+export interface Transacao {
+  id: number;
+  valor: number;
+  tipo: 'GANHO' | 'GASTO' | 'INVESTIMENTO' | 'RESGATE';
+  descricao: string;
+  data: string;
+}
+
 /** Rotas de gamificação do back (trilhas, vidas, conclusão de lição, ofensiva, missões, troféus). */
 @Injectable({ providedIn: 'root' })
 export class GamificacaoService {
@@ -116,6 +137,18 @@ export class GamificacaoService {
 
   missoes(jogadorId: number): Observable<MissaoDoJogador[]> {
     return this.http.get<MissaoDoJogador[]>(`${this.api}/missoes/jogador/${jogadorId}`);
+  }
+
+  ranking(limite = 20): Observable<LinhaRanking[]> {
+    return this.http.get<LinhaRanking[]>(`${this.api}/ranking?limite=${limite}`);
+  }
+
+  minhaPosicao(jogadorId: number): Observable<LinhaRanking> {
+    return this.http.get<LinhaRanking>(`${this.api}/ranking/jogador/${jogadorId}`);
+  }
+
+  extrato(jogadorId: number): Observable<Transacao[]> {
+    return this.http.get<Transacao[]>(`${this.api}/transacoes/${jogadorId}`);
   }
 
   catalogoTrofeus(jogadorId: number): Observable<TrofeuDoCatalogo[]> {
