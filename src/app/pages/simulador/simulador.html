@@ -4,7 +4,7 @@
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
       <div>
         <h2 class="text-xl lg:text-2xl font-bold text-white mb-1">Simulador de Investimentos</h2>
-        <p class="text-slate-400 text-sm">Invista suas moedas do jogo em ativos reais. Os preços acompanham o mercado de verdade.</p>
+        <p class="text-slate-400 text-sm">Invista suas moedas em ativos reais (1 moeda = R$ 1,00). Os preços acompanham o mercado de verdade.</p>
       </div>
       <a routerLink="/ranking" class="text-sm text-emerald-400 font-medium hover:text-emerald-300 w-fit">Ver ranking &rarr;</a>
     </div>
@@ -17,7 +17,7 @@
 
     <div *ngIf="mensagem()" class="flex items-start gap-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-sm rounded-2xl px-4 py-3">
       <span class="flex-1">✓ {{ mensagem() }}</span>
-      <button (click)="mensagem.set('')" class="text-emerald-300 hover:text-white">✕</button>
+      <button (click)="mensagem.set('')" class="text-emerald-300 hover:text-white w-11 h-11 -m-2" aria-label="Fechar aviso">✕</button>
     </div>
 
     <p *ngIf="carregando()" class="text-slate-400 text-sm">Carregando o simulador...</p>
@@ -29,22 +29,22 @@
       <div *ngIf="carteira() as c" class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
         <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 lg:p-5">
           <p class="text-xs text-slate-400 mb-1">Moedas livres</p>
-          <p class="text-xl lg:text-2xl font-bold text-yellow-400">{{ c.moedasLivres | number:'1.0-2' }}</p>
+          <p class="text-xl lg:text-2xl font-bold text-yellow-400">{{ c.moedasLivres | currency:'BRL' }}</p>
         </div>
         <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 lg:p-5">
           <p class="text-xs text-slate-400 mb-1">Investido (vale hoje)</p>
-          <p class="text-xl lg:text-2xl font-bold text-white">{{ c.valorAtualInvestido | number:'1.0-2' }}</p>
-          <p class="text-[11px] text-slate-500">você colocou {{ c.totalInvestido | number:'1.0-2' }}</p>
+          <p class="text-xl lg:text-2xl font-bold text-white">{{ c.valorAtualInvestido | currency:'BRL' }}</p>
+          <p class="text-[11px] text-slate-500">você colocou {{ c.totalInvestido | currency:'BRL' }}</p>
         </div>
         <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 lg:p-5">
           <p class="text-xs text-slate-400 mb-1">Lucro / prejuízo</p>
           <p class="text-xl lg:text-2xl font-bold" [ngClass]="c.lucroTotal > 0 ? 'text-emerald-400' : c.lucroTotal < 0 ? 'text-rose-400' : 'text-slate-300'">
-            {{ c.lucroTotal > 0 ? '+' : '' }}{{ c.lucroTotal | number:'1.0-2' }}
+            {{ c.lucroTotal > 0 ? '+' : '' }}{{ c.lucroTotal | currency:'BRL' }}
           </p>
         </div>
         <div class="bg-slate-800/60 border border-emerald-500/30 rounded-2xl p-4 lg:p-5">
           <p class="text-xs text-slate-400 mb-1">Patrimônio</p>
-          <p class="text-xl lg:text-2xl font-bold text-emerald-300">{{ c.patrimonio | number:'1.0-2' }}</p>
+          <p class="text-xl lg:text-2xl font-bold text-emerald-300">{{ c.patrimonio | currency:'BRL' }}</p>
           <p class="text-[11px] text-slate-500">é o que conta no ranking</p>
         </div>
       </div>
@@ -102,12 +102,12 @@
               <p class="text-[11px] text-slate-500">{{ nomeTipo[p.tipo] }} · {{ p.cotas | number:'1.0-6' }} cotas a {{ p.precoAtual | number:formatoPreco(p) }}</p>
             </div>
             <div class="text-left sm:text-right">
-              <p class="text-sm text-white font-bold">{{ p.valorAtual | number:'1.0-2' }} <span class="text-[11px] text-slate-500 font-normal">de {{ p.investido | number:'1.0-2' }}</span></p>
+              <p class="text-sm text-white font-bold">{{ p.valorAtual | currency:'BRL' }} <span class="text-[11px] text-slate-500 font-normal">de {{ p.investido | currency:'BRL' }}</span></p>
               <p class="text-[11px] font-bold" [ngClass]="p.lucro > 0 ? 'text-emerald-400' : p.lucro < 0 ? 'text-rose-400' : 'text-slate-400'">
-                {{ p.lucro > 0 ? '+' : '' }}{{ p.lucro | number:'1.0-2' }} ({{ p.lucroPercentual > 0 ? '+' : '' }}{{ p.lucroPercentual | number:'1.0-2' }}%)
+                {{ p.lucro > 0 ? '+' : '' }}{{ p.lucro | currency:'BRL' }} ({{ p.lucroPercentual > 0 ? '+' : '' }}{{ p.lucroPercentual | number:'1.0-2' }}%)
               </p>
             </div>
-            <button (click)="abrirResgatar(p)" class="text-sm font-bold text-amber-300 hover:text-amber-200 border border-amber-500/30 hover:border-amber-400 rounded-xl px-4 py-2 transition-colors w-fit">
+            <button (click)="abrirResgatar(p)" class="text-sm font-bold text-amber-300 hover:text-amber-200 border border-amber-500/30 hover:border-amber-400 rounded-xl px-4 min-h-[44px] transition-colors w-fit">
               Resgatar
             </button>
           </div>
@@ -163,8 +163,8 @@
   </div>
 
   <!-- Janela de investir / resgatar -->
-  <div *ngIf="operacao() as op" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" (click)="fecharOperacao()">
-    <div class="bg-slate-800 border border-slate-600 rounded-3xl p-6 w-full max-w-md shadow-2xl" (click)="$event.stopPropagation()">
+  <div *ngIf="operacao() as op" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" (click)="fecharOperacao()">
+    <div class="bg-slate-800 border border-slate-600 rounded-t-3xl sm:rounded-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 w-full sm:max-w-md shadow-2xl" (click)="$event.stopPropagation()">
       <h3 class="text-lg font-bold text-white mb-1">{{ op.tipo === 'investir' ? 'Investir em' : 'Resgatar de' }} {{ op.codigo }}</h3>
       <p class="text-sm text-slate-400 mb-5">{{ op.nome }}</p>
 
@@ -173,7 +173,7 @@
       </label>
 
       <div *ngIf="!(op.tipo === 'resgatar' && resgatarTudo)">
-        <label class="text-xs text-slate-400 font-bold uppercase tracking-wider">Quantas moedas?</label>
+        <label class="text-xs text-slate-400 font-bold uppercase tracking-wider">Quantas moedas? (1 moeda = R$ 1,00)</label>
         <div class="flex gap-2 mt-1.5">
           <input type="number" min="0" [max]="op.maximo" step="any" [(ngModel)]="valor"
                  class="flex-1 bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
@@ -189,7 +189,7 @@
       <p *ngIf="erroOperacao()" class="text-sm text-rose-400 mt-3">{{ erroOperacao() }}</p>
 
       <div class="flex gap-3 mt-6">
-        <button (click)="fecharOperacao()" class="flex-1 border border-slate-600 text-slate-300 hover:text-white font-medium py-3 rounded-xl">Cancelar</button>
+        <button (click)="fecharOperacao()" class="flex-1 min-h-[48px] border border-slate-600 text-slate-300 hover:text-white font-medium py-3 rounded-xl">Cancelar</button>
         <button (click)="confirmarOperacao()" [disabled]="!valorValido || enviando()"
                 class="flex-1 bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-900 font-bold py-3 rounded-xl">
           {{ enviando() ? 'Enviando...' : 'Confirmar' }}

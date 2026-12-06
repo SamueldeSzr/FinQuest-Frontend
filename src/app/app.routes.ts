@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { Router, Routes } from '@angular/router';
+import { inject } from '@angular/core';
 import { Login } from './pages/login/login';
 import { Cadastro } from './pages/cadastro/cadastro';
 import { DashboardComponent } from './pages/dashboard/dashboard';
@@ -6,7 +7,6 @@ import { Trilhas } from './pages/trilhas/trilhas';
 import { Conquistas } from './pages/conquistas/conquistas';
 import { Objetivos } from './pages/objetivos/objetivos';
 import { Mentor } from './pages/mentor/mentor';
-import { Simulados } from './pages/simulados/simulados';
 import { Privacidade } from './pages/privacidade/privacidade';
 import { Ranking } from './pages/ranking/ranking';
 import { Missoes } from './pages/missoes/missoes';
@@ -22,7 +22,9 @@ export const routes: Routes = [
   { path: 'conquistas',component: Conquistas,         canActivate: [authGuard] },
   { path: 'objetivos', component: Objetivos,          canActivate: [authGuard] },
   { path: 'mentor',    component: Mentor,             canActivate: [authGuard] },
-  { path: 'simulados/:licaoId', component: Simulados, canActivate: [authGuard] },
+  // O quiz é um só (o da lição, no mapa): o antigo "simulados" tinha outra mecânica e outro resultado (heurística 4).
+  // Link velho continua funcionando: cai direto na lição pedida.
+  { path: 'simulados/:licaoId', redirectTo: r => inject(Router).createUrlTree(['/trilhas'], { queryParams: { licao: r.params['licaoId'] } }) },
   { path: 'missoes',   component: Missoes,            canActivate: [authGuard] },
   { path: 'simulador', component: Simulador,          canActivate: [authGuard] },
   { path: 'ranking',   component: Ranking,            canActivate: [authGuard] },

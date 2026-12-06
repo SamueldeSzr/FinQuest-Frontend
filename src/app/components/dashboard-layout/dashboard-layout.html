@@ -14,14 +14,12 @@
     <!-- Logo -->
     <div class="h-16 lg:h-20 flex items-center px-6 border-b border-slate-700/50">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.3)]">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </div>
+        <app-logo-signo [tamanho]="40"></app-logo-signo>
         <h1 class="text-xl font-bold tracking-tight text-white">Fin<span class="text-emerald-400">Quest</span></h1>
       </div>
       <!-- Botão fechar (só mobile) -->
       <button (click)="fecharSidebar()"
-              class="ml-auto lg:hidden w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white rounded-xl hover:bg-slate-700/60 transition-all">
+              aria-label="Fechar menu" class="ml-auto lg:hidden w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white rounded-xl hover:bg-slate-700/60 transition-all">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -102,7 +100,7 @@
       <button (click)="logout()"
         class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-slate-700/50 transition-all text-xs font-medium">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        Sair da Conta
+        Sair da conta
       </button>
     </div>
   </aside>
@@ -115,11 +113,10 @@
 
     <!-- HEADER -->
     <header class="h-16 lg:h-20 px-4 lg:px-8 flex items-center justify-between z-10 border-b border-slate-800/50 bg-slate-900/50 backdrop-blur-md shrink-0 gap-3">
-      <!-- Hamburger (só mobile) -->
-      <button (click)="toggleSidebar()"
-              class="lg:hidden w-9 h-9 flex items-center justify-center text-slate-400 hover:text-white rounded-xl hover:bg-slate-700/60 transition-all shrink-0">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
+      <!-- Logo (só celular; no PC ele fica na barra lateral) -->
+      <a routerLink="/dashboard" class="lg:hidden shrink-0" aria-label="FinQuest, ir para o início">
+        <app-logo-signo [tamanho]="36"></app-logo-signo>
+      </a>
 
       <div class="min-w-0 flex-1">
         <h2 class="text-base lg:text-xl font-bold text-white tracking-tight truncate">{{ title }}</h2>
@@ -130,7 +127,13 @@
       </div>
 
       <!-- User info -->
-      <div class="flex items-center gap-3 lg:gap-6 shrink-0">
+      <div class="flex items-center gap-2 lg:gap-6 shrink-0">
+        <a routerLink="/missoes" class="flex items-center gap-1.5 min-h-[40px] bg-yellow-500/10 border border-yellow-500/25 hover:border-yellow-400/60 rounded-xl px-2.5 transition-colors"
+           [attr.aria-label]="'Saldo: ' + moedas() + ' moedas, igual a ' + (moedas() | currency:'BRL') + '. Ver extrato'"
+           [title]="'1 moeda = R$ 1,00. Saldo em reais: ' + (moedas() | currency:'BRL')">
+          <span class="w-5 h-5 rounded-full bg-yellow-400 border-2 border-yellow-600 text-[7px] font-black text-yellow-800 flex items-center justify-center" aria-hidden="true">R$</span>
+          <span class="text-sm font-bold text-yellow-300">{{ moedas() | number:'1.0-0' }}</span>
+        </a>
         <!-- Barra XP (só desktop) -->
         <div class="text-right hidden md:block">
           <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Nível {{ jogador.nivelAtual || 1 }}</p>
@@ -138,13 +141,13 @@
             <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-700 shadow-[0_0_8px_rgba(16,185,129,0.5)]"
                  [style.width.%]="xpPercentagem"></div>
           </div>
-          <p class="text-[10px] text-slate-500 mt-0.5 font-medium">{{ jogador.xpPlayer || 0 }} / {{ xpParaProximoNivel }} XP</p>
+          <p class="text-[10px] text-slate-500 mt-0.5 font-medium">⚡ {{ jogador.xpPlayer || 0 }} / {{ xpParaProximoNivel }} XP</p>
         </div>
 
         <!-- Avatar clicável -->
         <div class="relative">
-          <button (click)="togglePerfil()"
-                  class="relative focus:outline-none group">
+          <button (click)="togglePerfil()" aria-label="Abrir meu perfil" [attr.aria-expanded]="perfilAberto()"
+                  class="relative group w-11 h-11 flex items-center justify-center rounded-full">
             <img [src]="'https://api.dicebear.com/9.x/avataaars/svg?seed=' + (jogador.nomePlayer || 'User')"
                  alt="Avatar"
                  class="w-9 h-9 lg:w-10 lg:h-10 rounded-full border-2 border-slate-700 group-hover:border-emerald-500/60 object-cover shadow-lg bg-slate-800 transition-colors">
@@ -197,8 +200,8 @@
                 <svg class="w-4 h-4 text-yellow-400" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
               </div>
               <div>
-                <p class="text-white font-bold text-sm leading-none">{{ moedas() }}</p>
-                <p class="text-slate-500 text-[10px] mt-0.5">Moedas</p>
+                <p class="text-white font-bold text-sm leading-none">{{ moedas() | number:'1.0-0' }}</p>
+                <p class="text-slate-500 text-[10px] mt-0.5">moedas = {{ moedas() | currency:'BRL' }}</p>
               </div>
             </div>
             <div class="bg-slate-900/50 rounded-xl p-3 flex items-center gap-2">
@@ -216,7 +219,7 @@
           <button (click)="logout()"
             class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            Sair da Conta
+            Sair da conta
           </button>
 
           <!-- Excluir conta -->
@@ -231,9 +234,9 @@
     <!-- Confirmação de exclusão de conta -->
     <div *ngIf="excluindoConta()" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4" (click)="fecharExclusao()">
       <div class="w-full max-w-sm bg-slate-900 border border-red-500/30 rounded-2xl p-6 space-y-4" (click)="$event.stopPropagation()">
-        <h3 class="text-lg font-bold text-white">Excluir a sua conta?</h3>
+        <h3 class="text-lg font-bold text-white">Excluir sua conta?</h3>
         <p class="text-sm text-slate-400">
-          Isso apaga a sua conta e todo o seu progresso: XP, moedas, conquistas, metas e investimentos do simulador.
+          Isso apaga sua conta e todo o seu progresso: XP, moedas, conquistas, metas e investimentos do simulador.
           <span class="text-red-400 font-semibold">Não dá pra desfazer.</span>
         </p>
         <label class="block text-xs text-slate-400">Para confirmar, digite <b class="text-white">EXCLUIR</b>:</label>
@@ -253,9 +256,31 @@
     </div>
 
     <!-- CONTEÚDO -->
-    <div class="flex-1 overflow-y-auto z-10 scrollbar-hide">
+    <div class="flex-1 overflow-y-auto scrollbar-hide pb-nav">
       <ng-content></ng-content>
     </div>
   </main>
+
+  <!-- ══════════ BARRA DE BAIXO (CELULAR) ══════════ -->
+  <nav class="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-slate-900/95 backdrop-blur-xl border-t border-slate-700/60 pb-[env(safe-area-inset-bottom)]"
+       aria-label="Navegação principal">
+    <ul class="grid grid-cols-5">
+      <li *ngFor="let item of abas">
+        <a [routerLink]="item.rota" routerLinkActive="aba-ativa" [routerLinkActiveOptions]="{ exact: item.rota === '/dashboard' }"
+           ariaCurrentWhenActive="page"
+           class="aba relative flex flex-col items-center justify-center gap-0.5 min-h-[60px] text-slate-400 text-[11px] font-medium">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" [innerHTML]="item.icone"></svg>
+          {{ item.nome }}
+        </a>
+      </li>
+      <li>
+        <button (click)="toggleSidebar()" [attr.aria-expanded]="sidebarAberta()"
+                class="w-full flex flex-col items-center justify-center gap-0.5 min-h-[60px] text-slate-400 text-[11px] font-medium">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+          Mais
+        </button>
+      </li>
+    </ul>
+  </nav>
 
 </div>

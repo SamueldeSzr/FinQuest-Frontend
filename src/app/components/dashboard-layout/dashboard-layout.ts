@@ -1,6 +1,8 @@
 import { Component, Input, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { LogoSigno } from '../logo-signo/logo-signo';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { AuthService, JogadorSessao } from '../../services/auth.service';
@@ -11,7 +13,7 @@ import { progressoNivel } from '../../utils/nivel';
 @Component({
   selector: 'app-dashboard-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, LogoSigno],
   templateUrl: './dashboard-layout.html',
   styleUrl: './dashboard-layout.css',
 })
@@ -23,6 +25,15 @@ export class DashboardLayout implements OnInit, OnDestroy {
   private jogadorService = inject(JogadorService);
   private http          = inject(HttpClient);
   private sub = new Subscription();
+  private sanitizer     = inject(DomSanitizer);
+
+  /** Abas da barra de baixo no celular: as 4 telas mais usadas + "Mais" (abre o menu completo) */
+  readonly abas: { nome: string; rota: string; icone: SafeHtml }[] = [
+    { nome: 'Início',    rota: '/dashboard', icone: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>' },
+    { nome: 'Mapa',      rota: '/trilhas',   icone: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>' },
+    { nome: 'Objetivos', rota: '/objetivos', icone: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>' },
+    { nome: 'Investir',  rota: '/simulador', icone: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>' },
+  ].map(a => ({ ...a, icone: this.sanitizer.bypassSecurityTrustHtml(a.icone) }));
 
   jogador: Partial<JogadorSessao> = { nomePlayer: '', nivelAtual: 1, xpPlayer: 0 };
   moedas          = signal(0);

@@ -1,17 +1,17 @@
-<app-dashboard-layout>
-  <div class="p-6 lg:p-8 space-y-8 max-w-6xl mx-auto">
+<app-dashboard-layout title="Objetivos">
+  <div class="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8 max-w-6xl mx-auto">
 
     <!-- ═══════════════════ CABEÇALHO ═══════════════════ -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h1 class="text-2xl lg:text-3xl font-bold text-white tracking-tight">Os meus Objetivos</h1>
-        <p class="text-slate-400 text-sm mt-1">Define metas financeiras e acompanha o teu progresso.</p>
+        <h1 class="text-2xl lg:text-3xl font-bold text-white tracking-tight">Meus objetivos</h1>
+        <p class="text-slate-400 text-sm mt-1">Defina metas em reais e acompanhe quanto já guardou. Cada moeda do jogo vale R$ 1,00.</p>
       </div>
       <button
         (click)="abrirModal()"
-        class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold px-5 py-2.5 rounded-xl transition-all duration-200 shadow-[0_0_20px_rgba(16,185,129,0.25)] hover:shadow-[0_0_30px_rgba(16,185,129,0.4)] text-sm w-fit">
+        class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold px-5 min-h-[48px] rounded-xl text-sm w-full sm:w-fit justify-center btn-3d">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Novo Objetivo
+        Novo objetivo
       </button>
     </div>
 
@@ -21,15 +21,15 @@
         <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
         <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
       </svg>
-      <p class="text-slate-400 text-sm">A carregar objetivos...</p>
+      <p class="text-slate-400 text-sm">Carregando objetivos...</p>
     </div>
 
     <ng-container *ngIf="!loading()">
 
       <!-- ═══════════════════ STATS ═══════════════════ -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 flex items-center gap-4">
-          <div class="w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center shrink-0">
+      <div class="grid grid-cols-3 gap-2 sm:gap-4">
+        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-3 sm:p-5 flex items-center gap-4">
+          <div class="hidden sm:flex w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center shrink-0">
             <svg class="w-6 h-6 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           </div>
           <div>
@@ -38,8 +38,8 @@
           </div>
         </div>
 
-        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 flex items-center gap-4">
-          <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-3 sm:p-5 flex items-center gap-4">
+          <div class="hidden sm:flex w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
             <svg class="w-6 h-6 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </div>
           <div>
@@ -48,13 +48,13 @@
           </div>
         </div>
 
-        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 flex items-center gap-4">
-          <div class="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-3 sm:p-5 flex items-center gap-4">
+          <div class="hidden sm:flex w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
           </div>
           <div>
             <p class="text-2xl font-bold text-white">{{ objetivos().length }}</p>
-            <p class="text-slate-400 text-xs">Total de objetivos</p>
+            <p class="text-slate-400 text-xs">No total</p>
           </div>
         </div>
       </div>
@@ -64,22 +64,22 @@
         <button
           (click)="filtro.set('todos')"
           [class]="filtro() === 'todos'
-            ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 text-slate-900 transition-all'
-            : 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-white hover:border-slate-600 transition-all'">
+            ? 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-emerald-500 text-slate-900 transition-all'
+            : 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-white hover:border-slate-600 transition-all'">
           Todos
         </button>
         <button
           (click)="filtro.set('em_progresso')"
           [class]="filtro() === 'em_progresso'
-            ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-blue-500 text-white transition-all'
-            : 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-white hover:border-slate-600 transition-all'">
-          Em Progresso
+            ? 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-blue-500 text-white transition-all'
+            : 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-white hover:border-slate-600 transition-all'">
+          Em progresso
         </button>
         <button
           (click)="filtro.set('concluidos')"
           [class]="filtro() === 'concluidos'
-            ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-500 text-white transition-all'
-            : 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-white hover:border-slate-600 transition-all'">
+            ? 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-slate-500 text-white transition-all'
+            : 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-white hover:border-slate-600 transition-all'">
           Concluídos
         </button>
       </div>
@@ -94,7 +94,7 @@
           {{ filtro() === 'todos' ? 'Ainda sem objetivos' : 'Nenhum objetivo nesta categoria' }}
         </p>
         <p class="text-slate-400 text-sm mb-5">
-          {{ filtro() === 'todos' ? 'Cria o teu primeiro objetivo financeiro e começa a poupar com propósito.' : 'Experimenta outro filtro ou cria um novo objetivo.' }}
+          {{ filtro() === 'todos' ? 'Crie seu primeiro objetivo e comece a guardar dinheiro com propósito.' : 'Tente outro filtro ou crie um novo objetivo.' }}
         </p>
         <button *ngIf="filtro() === 'todos'"
           (click)="abrirModal()"
@@ -108,8 +108,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5" *ngIf="objetivosFiltrados().length > 0">
         <div
           *ngFor="let obj of objetivosFiltrados()"
-          [class]="'relative bg-slate-800/60 border rounded-2xl p-6 flex flex-col gap-4 transition-all duration-300 group '
-            + (obj.concluido ? 'border-emerald-700/40 bg-emerald-950/20' : 'border-slate-700/50 hover:border-slate-600')">
+          [class]="'relative bg-slate-800/60 border rounded-2xl p-5 sm:p-6 flex flex-col gap-4 '
+            + (obj.concluido ? 'border-emerald-700/40 bg-emerald-950/20' : 'border-slate-700/50')">
 
           <!-- Tag concluído -->
           <div *ngIf="obj.concluido"
@@ -139,24 +139,25 @@
                 [style.width.%]="percentagem(obj)">
               </div>
             </div>
-            <div class="flex items-center justify-between text-xs text-slate-400">
+            <p *ngIf="!obj.concluido" class="text-xs text-slate-300">Faltam <b class="text-white">{{ ((obj.valorMeta - obj.valorAtual) > 0 ? (obj.valorMeta - obj.valorAtual) : 0) | currency:'BRL' }}</b></p>
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-slate-400">
               <span>
-                <span class="text-white font-semibold">{{ obj.valorAtual | number:'1.0-2' }} €</span>
+                <span class="text-white font-semibold">{{ obj.valorAtual | currency:'BRL' }}</span>
                 &nbsp;de&nbsp;
-                <span class="text-white font-semibold">{{ obj.valorMeta | number:'1.0-2' }} €</span>
+                <span class="text-white font-semibold">{{ obj.valorMeta | currency:'BRL' }}</span>
               </span>
               <span *ngIf="obj.prazo">
-                <!-- Prazo ultrapassado -->
+                <!-- Prazo vencido -->
                 <span *ngIf="!obj.concluido && prazoUltrapassado(obj.prazo)"
                       class="text-red-400 font-medium flex items-center gap-1">
                   <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                  Prazo ultrapassado
+                  Prazo vencido
                 </span>
                 <!-- Prazo próximo -->
                 <span *ngIf="!obj.concluido && prazoProximo(obj.prazo) && !prazoUltrapassado(obj.prazo)"
                       class="text-yellow-400 font-medium flex items-center gap-1">
                   <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  Prazo a {{ formatarData(obj.prazo) }}
+                  Vence em {{ formatarData(obj.prazo) }}
                 </span>
                 <!-- Prazo normal -->
                 <span *ngIf="obj.concluido || (!prazoProximo(obj.prazo) && !prazoUltrapassado(obj.prazo))"
@@ -171,14 +172,14 @@
           <div class="flex items-center gap-2 pt-1 border-t border-slate-700/50" *ngIf="!obj.concluido">
             <button
               (click)="abrirProgresso(obj)"
-              class="flex-1 flex items-center justify-center gap-1.5 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 hover:border-blue-500/50 text-blue-400 text-xs font-semibold py-2 rounded-xl transition-all">
+              class="flex-1 flex items-center justify-center gap-1.5 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 hover:border-blue-500/50 text-blue-300 text-sm font-semibold min-h-[44px] rounded-xl transition-all">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              Atualizar Progresso
+              Atualizar progresso
             </button>
             <button
-              (click)="deletarObjetivo(obj.id!)"
-              class="flex items-center justify-center w-9 h-9 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 rounded-xl transition-all">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              (click)="pedirExclusao(obj)" [attr.aria-label]="'Apagar o objetivo ' + obj.titulo"
+              class="flex items-center justify-center w-11 h-11 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 rounded-xl transition-all">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
             </button>
           </div>
 
@@ -186,9 +187,9 @@
           <div class="flex items-center justify-between pt-1 border-t border-emerald-700/30" *ngIf="obj.concluido">
             <span class="text-xs text-slate-500">Concluído em {{ formatarData(obj.dataConclusao) }}</span>
             <button
-              (click)="deletarObjetivo(obj.id!)"
-              class="flex items-center justify-center w-8 h-8 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 rounded-xl transition-all">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              (click)="pedirExclusao(obj)" [attr.aria-label]="'Apagar o objetivo ' + obj.titulo"
+              class="flex items-center justify-center w-11 h-11 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 rounded-xl transition-all">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
             </button>
           </div>
 
@@ -199,23 +200,23 @@
 
   <!-- ═══════════════════ MODAL CRIAR OBJETIVO ═══════════════════ -->
   <div *ngIf="mostrarModal()"
-       class="fixed inset-0 z-50 flex items-center justify-center p-4"
+       class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
        (click)="fecharModal()">
     <!-- Overlay -->
     <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
 
     <!-- Card do modal -->
-    <div class="relative w-full max-w-md bg-slate-800 border border-slate-700/60 rounded-3xl p-8 shadow-2xl z-10"
+    <div class="relative w-full max-w-md bg-slate-800 border border-slate-700/60 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-8 shadow-2xl z-10 max-h-[92vh] overflow-y-auto"
          (click)="$event.stopPropagation()">
 
       <!-- Fechar -->
       <button (click)="fecharModal()"
-              class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white rounded-xl hover:bg-slate-700/60 transition-all">
+              aria-label="Fechar" class="absolute top-3 right-3 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white rounded-xl hover:bg-slate-700/60 transition-all">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
 
-      <h2 class="text-xl font-bold text-white mb-1">Novo Objetivo</h2>
-      <p class="text-slate-400 text-sm mb-6">Define uma meta financeira e começa a poupar com propósito.</p>
+      <h2 class="text-xl font-bold text-white mb-1">Novo objetivo</h2>
+      <p class="text-slate-400 text-sm mb-6">Defina uma meta em reais e comece a guardar com propósito.</p>
 
       <!-- Erro -->
       <div *ngIf="erroModal()"
@@ -252,9 +253,11 @@
         <!-- Valor Meta + Prazo -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Valor Meta (€) *</label>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Valor da meta (R$) *</label>
             <input
               type="number"
+            inputmode="decimal"
+            step="0.01"
               formControlName="valorMeta"
               placeholder="1000"
               min="1"
@@ -290,29 +293,31 @@
 
   <!-- ═══════════════════ MODAL ATUALIZAR PROGRESSO ═══════════════════ -->
   <div *ngIf="objetivoEditando()"
-       class="fixed inset-0 z-50 flex items-center justify-center p-4"
+       class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
        (click)="fecharProgresso()">
     <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
 
-    <div class="relative w-full max-w-sm bg-slate-800 border border-slate-700/60 rounded-3xl p-8 shadow-2xl z-10"
+    <div class="relative w-full max-w-sm bg-slate-800 border border-slate-700/60 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-8 shadow-2xl z-10 max-h-[92vh] overflow-y-auto"
          (click)="$event.stopPropagation()">
 
       <button (click)="fecharProgresso()"
-              class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white rounded-xl hover:bg-slate-700/60 transition-all">
+              aria-label="Fechar" class="absolute top-3 right-3 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white rounded-xl hover:bg-slate-700/60 transition-all">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
 
-      <h2 class="text-xl font-bold text-white mb-1">Atualizar Progresso</h2>
+      <h2 class="text-xl font-bold text-white mb-1">Atualizar progresso</h2>
       <p class="text-slate-400 text-sm mb-1">{{ objetivoEditando()?.titulo }}</p>
       <p class="text-slate-500 text-xs mb-6">
-        Meta: <span class="text-white font-semibold">{{ objetivoEditando()?.valorMeta | number:'1.0-2' }} €</span>
+        Meta: <span class="text-white font-semibold">{{ objetivoEditando()?.valorMeta | currency:'BRL' }}</span>
       </p>
 
       <form [formGroup]="formProgresso" (ngSubmit)="salvarProgresso()" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">Valor atual poupado (€)</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Quanto você já guardou (R$)</label>
           <input
             type="number"
+            inputmode="decimal"
+            step="0.01"
             formControlName="valorAtual"
             placeholder="0"
             min="0"
@@ -327,10 +332,23 @@
           <button type="submit" [disabled]="atualizando()"
             class="flex-1 py-3 rounded-xl bg-blue-500 hover:bg-blue-400 disabled:bg-slate-700 disabled:text-slate-500 text-white font-bold text-sm transition-all flex items-center justify-center gap-2">
             <svg *ngIf="atualizando()" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
-            {{ atualizando() ? 'A guardar...' : 'Guardar' }}
+            {{ atualizando() ? 'Salvando...' : 'Salvar' }}
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Confirmar exclusão (prevenção de erro: apagar não tem volta) -->
+  <div *ngIf="objetivoApagando() as alvo" class="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center sm:p-4" (click)="objetivoApagando.set(null)">
+    <div role="alertdialog" aria-modal="true" aria-labelledby="titulo-apagar" (click)="$event.stopPropagation()"
+         class="w-full sm:max-w-sm bg-slate-800 border border-slate-600 rounded-t-3xl sm:rounded-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl">
+      <h3 id="titulo-apagar" class="text-lg font-bold text-white mb-2">Apagar "{{ alvo.titulo }}"?</h3>
+      <p class="text-sm text-slate-400 mb-5">O objetivo e o valor guardado nele ({{ alvo.valorAtual | currency:'BRL' }}) somem da lista. Não dá pra desfazer.</p>
+      <div class="flex flex-col gap-3">
+        <button (click)="objetivoApagando.set(null)" class="btn-3d min-h-[48px] bg-slate-200 hover:bg-white text-slate-900 font-bold rounded-xl">Manter objetivo</button>
+        <button (click)="confirmarExclusao()" class="min-h-[48px] border border-red-500/40 text-red-300 hover:bg-red-500/10 font-bold rounded-xl">Apagar</button>
+      </div>
     </div>
   </div>
 

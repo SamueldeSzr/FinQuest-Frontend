@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, NgZone, ViewChild, inject, signal
 import { Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { LogoSigno } from '../../components/logo-signo/logo-signo';
 import { AuthService } from '../../services/auth.service';
 import { environment } from '../../../environments/environment';
 
@@ -11,7 +12,7 @@ declare const google: any;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, RouterModule],
+  imports: [ReactiveFormsModule, CommonModule, RouterModule, LogoSigno],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -27,12 +28,14 @@ export class Login implements AfterViewInit {
 
   loginForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    senha: ['', [Validators.required, Validators.minLength(4)]]
+    senha: ['', [Validators.required]]
   });
 
   carregando = signal(false);
   erro = signal('');
   sucesso = signal('');
+  verSenha = signal(false);     // affordance: olho pra mostrar a senha digitada
+  ajudaSenha = signal(false);   // "Esqueci minha senha" explica o caminho que existe hoje
 
   onLogin() {
     if (this.loginForm.invalid) {
@@ -53,9 +56,9 @@ export class Login implements AfterViewInit {
       error: (err) => {
         this.carregando.set(false);
         if (err.status === 401 || err.status === 403) {
-          this.erro.set('E-mail ou palavra-passe incorretos.');
+          this.erro.set('E-mail ou senha incorretos. Confira e tente de novo.');
         } else if (err.status === 0) {
-          this.erro.set('Não foi possível ligar ao servidor. Verifique se o backend está ativo.');
+          this.erro.set('Não conseguimos falar com o servidor. Ele pode estar acordando: espere uns 30 segundos e tente de novo.');
         } else {
           this.erro.set('Ocorreu um erro inesperado. Tente novamente.');
         }
@@ -95,7 +98,7 @@ export class Login implements AfterViewInit {
       error: (err) => {
         this.carregando.set(false);
         if (err.status === 0) {
-          this.erro.set('Não foi possível ligar ao servidor. Verifique se o backend está ativo.');
+          this.erro.set('Não conseguimos falar com o servidor. Ele pode estar acordando: espere uns 30 segundos e tente de novo.');
         } else if (err.status === 503) {
           this.erro.set('O login com Google ainda não está configurado no servidor.');
         } else {

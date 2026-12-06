@@ -23,6 +23,18 @@ export class Mentor implements AfterViewChecked {
   chatHistory = signal<ChatMessage[]>([]);
   isTyping = signal(false);
 
+  readonly sugestoes = [
+    'O que é reserva de emergência?',
+    'Tesouro Selic ou CDB: qual a diferença?',
+    'Como montar um orçamento simples?',
+    'O que é o CDI?',
+  ];
+
+  perguntarSugestao(texto: string) {
+    this.chatInput = texto;
+    this.askMentor();
+  }
+
   get nivel() { return this.authService.getJogadorAtual()?.nivelAtual ?? 1; }
   get nome()  { return this.authService.getJogadorAtual()?.nomePlayer ?? 'Jogador'; }
 

@@ -3,3 +3,35 @@
 @tailwind utilities;
 
 /* You can add global styles to this file, and also import other style files */
+
+/* ─── IHC: padrões globais ─────────────────────────────────────────────
+   Affordance de botão "apertável": sombra embaixo que some quando aperta.
+   Foco visível pra quem navega por teclado (WCAG 2.4.7).
+   Quem pede menos movimento no sistema não vê animação (WCAG 2.3.3). */
+.btn-3d {
+  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.35);
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 150ms ease;
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.35);
+}
+.btn-3d:disabled { box-shadow: none; cursor: not-allowed; }
+
+:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* Espaço pra barra de navegação do celular não cobrir o conteúdo */
+.pb-nav { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .pb-nav { padding-bottom: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* "?" de ajuda (details/summary): some o triângulo padrão do navegador */
+details.ajuda > summary::-webkit-details-marker { display: none; }
+details.ajuda[open] > summary { color: #fff; border-color: #38bdf8; }

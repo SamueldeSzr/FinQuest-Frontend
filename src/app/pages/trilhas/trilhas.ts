@@ -1,4 +1,5 @@
-import { Component, signal, computed, OnInit, inject } from '@angular/core';
+import { Component, signal, computed, OnInit, OnDestroy, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
@@ -17,6 +18,23 @@ interface Nivel    { numNivel: number; titulo: string; liberada: boolean; conclu
 
 type Fase = 'aula' | 'quiz' | 'concluida';
 
+// ── Mapa de lições ──
+// Tudo é desenhado num SVG de 320 de largura (escala sozinho no celular e no PC).
+// Semiótica: bandeira verde = lição feita, círculo com ▶ = dá pra jogar, cadeado = trancada.
+// O personagem (uma moeda de R$, o mesmo signo do logo) anda pelo caminho até a lição tocada.
+type EstadoPonto = 'feita' | 'atual' | 'aberta' | 'trancada';
+interface PontoMapa {
+  indice: number; licao: Licao; nivel: Nivel; ordem: number;
+  x: number; y: number; estado: EstadoPonto; rotulo: string;
+}
+interface FaixaMapa { nivel: Nivel; y: number; altura: number; cor: string; titulo: string; }
+interface TrechoMapa { d: string; feito: boolean; }
+interface EnfeiteMapa { x: number; y: number; tipo: 'arvore' | 'moedas' | 'pedra'; }
+
+const LARGURA_MAPA = 320;
+const COLUNAS = [160, 240, 160, 80];          // zigue-zague do caminho
+const CORES_TRILHA = ['#10b981', '#0ea5e9', '#f59e0b', '#a855f7', '#f43f5e', '#14b8a6'];
+
 @Component({
   selector: 'app-trilhas',
   standalone: true,
@@ -24,12 +42,16 @@ type Fase = 'aula' | 'quiz' | 'concluida';
   templateUrl: './trilhas.html',
   styleUrls: ['./trilhas.css']
 })
-export class Trilhas implements OnInit {
+export class Trilhas implements OnInit, OnDestroy {
   private http           = inject(HttpClient);
   private authService    = inject(AuthService);
   private jogadorService = inject(JogadorService);
   private gamificacao    = inject(GamificacaoService);
   private apiUrl         = environment.apiUrl;
+  private route          = inject(ActivatedRoute);
+  private router         = inject(Router);
+
+  readonly larguraMapa = LARGURA_MAPA;
 
   niveis         = signal<Nivel[]>([]);
   carregando     = signal(true);
@@ -57,6 +79,56 @@ export class Trilhas implements OnInit {
   // Aviso de trilha bloqueada
   aviso          = signal('');
 
+  // Saída com confirmação (heurística 3: controle e liberdade, sem perder progresso por engano)
+  confirmarSaida = signal(false);
+
+  // ── Mapa ──
+  posicao        = signal(0);                       // índice do ponto onde o personagem está
+  personagem     = signal({ x: COLUNAS[0], y: 0 });
+  direcao        = signal<1 | -1>(1);               // pra onde ele olha
+  andando        = signal(false);
+  selecionado    = signal<PontoMapa | null>(null);  // ficha da lição tocada
+  private ultimaFeita: number | null = null;        // lição que acabou de fazer (pra ele andar até a próxima)
+  private licaoPedida: number | null = null;        // ?licao=ID vindo do Dashboard
+  private quadro = 0;
+
+  mapa = computed(() => {
+    const pontos: PontoMapa[] = [];
+    const faixas: FaixaMapa[] = [];
+    const enfeites: EnfeiteMapa[] = [];
+    let y = 24;
+    let atualMarcado = false;
+    this.niveis().forEach((nivel, n) => {
+      const inicio = y;
+      y += 142;                                       // letreiro da trilha + espaço pro personagem em cima da 1ª lição
+      nivel.licoes.forEach((licao, ordem) => {
+        const i = pontos.length;
+        const x = COLUNAS[i % COLUNAS.length];
+        let estado: EstadoPonto = !nivel.liberada ? 'trancada' : licao.concluida ? 'feita' : 'aberta';
+        if (estado === 'aberta' && !atualMarcado) { estado = 'atual'; atualMarcado = true; }
+        const curto = licao.titulo.length > 24 ? licao.titulo.slice(0, 23).trimEnd() + '…' : licao.titulo;
+        pontos.push({ indice: i, licao, nivel, ordem, x, y, estado, rotulo: curto });
+        enfeites.push({ x: x <= 160 ? 282 - (i % 3) * 8 : 38 + (i % 3) * 8, y: y + 10,
+                        tipo: (['arvore', 'moedas', 'arvore', 'pedra'] as const)[i % 4] });
+        y += 104;
+      });
+      y += 8;
+      faixas.push({ nivel, y: inicio, altura: y - inicio - 16, cor: CORES_TRILHA[n % CORES_TRILHA.length],
+                    titulo: nivel.titulo.length > 26 ? nivel.titulo.slice(0, 25).trimEnd() + '…' : nivel.titulo });
+    });
+    const trechos: TrechoMapa[] = [];
+    for (let i = 1; i < pontos.length; i++) {
+      const a = pontos[i - 1], b = pontos[i];
+      const k = (b.y - a.y) / 2;
+      trechos.push({ d: `M${a.x},${a.y} C${a.x},${a.y + k} ${b.x},${b.y - k} ${b.x},${b.y}`,
+                     feito: a.estado === 'feita' && b.estado !== 'trancada' });
+    }
+    return { pontos, faixas, trechos, enfeites, altura: y + 10 };
+  });
+
+  totalLicoes  = computed(() => this.mapa().pontos.length);
+  totalFeitas  = computed(() => this.mapa().pontos.filter(p => p.estado === 'feita').length);
+
   // Aula state
   termoAtivo     = signal<number>(0);
 
@@ -70,7 +142,13 @@ export class Trilhas implements OnInit {
     return l ? (this.questaoIndex() / l.questoes.length) * 100 : 0;
   });
 
-  ngOnInit() { this.carregarDados(); }
+  ngOnInit() {
+    const pedida = Number(this.route.snapshot.queryParamMap.get('licao'));
+    this.licaoPedida = pedida > 0 ? pedida : null;
+    this.carregarDados();
+  }
+
+  ngOnDestroy() { cancelAnimationFrame(this.quadro); }
 
   carregarDados() {
     const jogadorId = this.authService.getJogadorId();
@@ -148,6 +226,124 @@ export class Trilhas implements OnInit {
     niveis.sort((a, b) => a.numNivel - b.numNivel);
     this.niveis.set(niveis);
     this.carregando.set(false);
+    this.posicionarPersonagem();
+  }
+
+  // ── Mapa: personagem ─────────────────────────────────────────────────────
+  /** Coloca o personagem na lição da vez. Se acabou de fazer uma, começa nela e anda até a próxima. */
+  private posicionarPersonagem() {
+    const pontos = this.mapa().pontos;
+    if (!pontos.length) return;
+    let alvo = pontos.findIndex(p => p.estado === 'atual');
+    if (alvo < 0) {                                           // tudo feito (ou tudo trancado)
+      const feitas = pontos.filter(p => p.estado === 'feita');
+      alvo = feitas.length ? feitas[feitas.length - 1].indice : 0;
+    }
+    const pedida = this.licaoPedida !== null ? pontos.find(p => p.licao.idLicao === this.licaoPedida) : undefined;
+    this.licaoPedida = null;
+    if (pedida && pedida.estado !== 'trancada') {
+      this.colocarEm(pedida.indice);
+      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      this.iniciarLicao(pedida.licao, pedida.nivel);
+      return;
+    }
+    const origem = this.ultimaFeita !== null ? pontos.findIndex(p => p.licao.idLicao === this.ultimaFeita) : -1;
+    this.ultimaFeita = null;
+    this.colocarEm(origem >= 0 ? origem : alvo);
+    this.rolarAtePersonagem();
+    if (origem >= 0 && origem !== alvo) setTimeout(() => this.andarAte(alvo), 450);
+  }
+
+  private colocarEm(i: number) {
+    const p = this.mapa().pontos[i];
+    if (!p) return;
+    this.posicao.set(i);
+    this.personagem.set({ x: p.x, y: p.y });
+  }
+
+  private rolarAtePersonagem() {
+    setTimeout(() => document.getElementById('personagem-mapa')
+      ?.scrollIntoView({ block: 'center', behavior: this.menosMovimento() ? 'auto' : 'smooth' }), 80);
+  }
+
+  private menosMovimento(): boolean {
+    return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  /** Ponto na curva entre duas lições (mesma curva desenhada no caminho) */
+  private naCurva(a: PontoMapa, b: PontoMapa, t: number) {
+    const k = (b.y - a.y) / 2, u = 1 - t;
+    const c1 = { x: a.x, y: a.y + k }, c2 = { x: b.x, y: b.y - k };
+    return {
+      x: u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x,
+      y: u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y
+    };
+  }
+
+  /** Anda de lição em lição pelo caminho até o destino (não pula: passa por cada uma) */
+  private andarAte(destino: number, aoChegar?: () => void) {
+    const pontos = this.mapa().pontos;
+    const origem = this.posicao();
+    if (origem === destino || this.menosMovimento()) {
+      this.colocarEm(destino); aoChegar?.(); return;
+    }
+    const passo = destino > origem ? 1 : -1;
+    const duracao = Math.max(140, Math.min(420, 2400 / Math.abs(destino - origem)));
+    this.andando.set(true);
+    const seguir = (de: number) => {
+      if (de === destino) { this.andando.set(false); aoChegar?.(); return; }
+      const para = de + passo;
+      const a = pontos[Math.min(de, para)], b = pontos[Math.max(de, para)];
+      const xDestino = pontos[para].x, xOrigem = pontos[de].x;
+      if (xDestino !== xOrigem) this.direcao.set(xDestino > xOrigem ? 1 : -1);
+      const t0 = performance.now();
+      const animar = (agora: number) => {
+        const t = Math.min((agora - t0) / duracao, 1);
+        this.personagem.set(this.naCurva(a, b, passo > 0 ? t : 1 - t));
+        if (t < 1) this.quadro = requestAnimationFrame(animar);
+        else { this.posicao.set(para); seguir(para); }
+      };
+      this.quadro = requestAnimationFrame(animar);
+    };
+    seguir(origem);
+  }
+
+  /** Tocou numa lição do mapa: trancada só explica; aberta faz o personagem andar até lá e abre a ficha */
+  tocarPonto(p: PontoMapa) {
+    if (this.andando()) return;
+    this.aviso.set('');
+    if (p.estado === 'trancada') { this.selecionado.set(p); return; }
+    this.selecionado.set(null);
+    this.andarAte(p.indice, () => this.selecionado.set(p));
+  }
+
+  /** Teclado: setas andam pro ponto vizinho (padrão de mapa de jogo) */
+  teclaMapa(e: KeyboardEvent) {
+    const pontos = this.mapa().pontos;
+    if ((e.key === 'Enter' || e.key === ' ') && !this.andando()) {
+      e.preventDefault();
+      const aqui = pontos[this.posicao()];
+      if (aqui) this.selecionado.set(aqui);
+      return;
+    }
+    const passo = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+    if (!passo || this.andando()) return;
+    const prox = pontos[this.posicao() + passo];
+    if (!prox) return;
+    e.preventDefault();
+    if (prox.estado !== 'trancada') this.tocarPonto(prox);
+  }
+
+  comecarSelecionada() {
+    const p = this.selecionado();
+    if (!p) return;
+    this.selecionado.set(null);
+    this.iniciarLicao(p.licao, p.nivel);
+  }
+
+  descricaoPonto(p: PontoMapa): string {
+    const estado = { feita: 'concluída', atual: 'próxima lição', aberta: 'disponível', trancada: 'trancada' }[p.estado];
+    return `Lição ${p.ordem + 1} da trilha ${p.nivel.numNivel}: ${p.licao.titulo}, ${estado}`;
   }
 
   // ── Iniciar ──────────────────────────────────────────────────────────────
@@ -171,7 +367,18 @@ export class Trilhas implements OnInit {
     if (!temAula) this.iniciarQuiz();
   }
 
-  sairLicao() { this.licaoAtiva.set(null); this.semVidas.set(false); }
+  /** Sair pela seta: se já respondeu alguma questão, pergunta antes (o progresso da lição não fica salvo) */
+  pedirSaida() {
+    const comecou = this.fase() === 'quiz' && !this.semVidas() && (this.questaoIndex() > 0 || this.feedback() !== null);
+    if (comecou) this.confirmarSaida.set(true); else this.sairLicao();
+  }
+
+  sairLicao() {
+    this.confirmarSaida.set(false);
+    this.licaoAtiva.set(null);
+    this.semVidas.set(false);
+    this.rolarAtePersonagem();
+  }
 
   // ── Aula ─────────────────────────────────────────────────────────────────
   avancarTermo() {
@@ -297,7 +504,33 @@ export class Trilhas implements OnInit {
     return this.nomesTrofeus[codigo] ?? codigo;
   }
 
+  /** Cores da alternativa. Semiótica fixa no app inteiro: azul = escolhida, verde = certa, vermelho = errada */
+  classeAlternativa(i: number): string {
+    const fb = this.feedback(), sel = this.resposta(), certa = this.questaoAtual()?.respostaCorreta;
+    if (fb === null) return sel === i ? 'border-sky-400 bg-sky-500/15' : 'border-slate-600 bg-slate-900/50 hover:border-sky-400/60';
+    if (i === certa) return 'border-emerald-500 bg-emerald-500/10';
+    if (fb === 'incorreta' && i === sel) return 'border-red-500 bg-red-500/15';
+    return 'border-slate-700 bg-slate-900/30 opacity-50';
+  }
+
+  classeLetra(i: number): string {
+    const fb = this.feedback(), sel = this.resposta(), certa = this.questaoAtual()?.respostaCorreta;
+    if (fb === null) return sel === i ? 'bg-sky-400 text-slate-900' : 'bg-slate-800 text-slate-400';
+    if (i === certa) return 'bg-emerald-500 text-slate-900';
+    if (fb === 'incorreta' && i === sel) return 'bg-red-500 text-white';
+    return 'bg-slate-800 text-slate-500';
+  }
+
+  /** Resultado honesto: comemoração proporcional aos acertos (não pinta de verde quem errou tudo) */
+  get desempenho(): 'otimo' | 'bom' | 'revisar' {
+    const total = this.licaoAtiva()?.questoes.length ?? 0;
+    if (!total) return 'bom';
+    const taxa = this.acertos() / total;
+    return taxa === 1 ? 'otimo' : taxa >= 0.5 ? 'bom' : 'revisar';
+  }
+
   finalizarEvolucao() {
+    this.ultimaFeita = this.licaoAtiva()?.idLicao ?? null;
     this.sairLicao();
     this.carregarDados();   // atualiza lições concluídas e trilhas liberadas
   }
@@ -309,11 +542,11 @@ export class Trilhas implements OnInit {
       licoes: [
         {
           idLicao: 101, titulo: 'O Valor do Dinheiro', concluida: false, recompensaXP: 100, recompensaCredito: 25,
-          conteudo: 'Dinheiro é um meio de troca aceite por todos numa economia. Entender o seu valor é o primeiro passo para gerir bem as finanças pessoais.',
+          conteudo: 'Dinheiro é um meio de troca aceito por todos em uma economia. Entender o seu valor é o primeiro passo para gerir bem as finanças pessoais.',
           termos: [
-            { id: 1, nome: 'Reserva de Emergência', definicao: 'Valor poupado para cobrir gastos imprevistos, como problemas de saúde ou perda de emprego.', exemplo: 'Poupar 3 a 6 meses de despesas mensais numa conta separada.', ordem: 0 },
-            { id: 2, nome: 'Liquidez', definicao: 'Facilidade com que um ativo pode ser convertido em dinheiro sem perda de valor.', exemplo: 'Dinheiro em conta à ordem tem alta liquidez; um imóvel tem baixa liquidez.', ordem: 1 },
-            { id: 3, nome: 'Orçamento Pessoal', definicao: 'Plano que organiza receitas e despesas para um período, ajudando a controlar o dinheiro.', exemplo: 'Registar salário, renda, alimentação e separar o restante para poupança.', ordem: 2 }
+            { id: 1, nome: 'Reserva de Emergência', definicao: 'Valor poupado para cobrir gastos imprevistos, como problemas de saúde ou perda de emprego.', exemplo: 'Poupar 3 a 6 meses de despesas mensais em uma conta separada.', ordem: 0 },
+            { id: 2, nome: 'Liquidez', definicao: 'Facilidade com que um ativo pode ser convertido em dinheiro sem perda de valor.', exemplo: 'Dinheiro em conta corrente tem alta liquidez; um imóvel tem baixa liquidez.', ordem: 1 },
+            { id: 3, nome: 'Orçamento Pessoal', definicao: 'Plano que organiza receitas e despesas para um período, ajudando a controlar o dinheiro.', exemplo: 'Anotar salário, aluguel, alimentação e separar o restante para poupança.', ordem: 2 }
           ],
           questoes: [{ idQuestao: 1, enunciado: 'O que representa o conceito de "Reserva de Emergência"?', alternativas: ['Dinheiro para viagens.','Valor poupado para gastos imprevistos.','Limite do cartão de crédito.','Montante na bolsa de valores.'], respostaCorreta: 1 }]
         }

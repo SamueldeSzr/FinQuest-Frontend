@@ -16,7 +16,7 @@ import {
 } from '../../services/gamificacao.service';
 
 /** Próxima lição a fazer: a 1ª não concluída da 1ª trilha liberada que ainda tem lição pendente */
-interface ProximaLicao { trilha: string; numeroTrilha: number; titulo: string; conteudo: string; xp: number; moedas: number; }
+interface ProximaLicao { id: number; trilha: string; numeroTrilha: number; titulo: string; conteudo: string; xp: number; moedas: number; }
 interface ChatMessage { role: 'user' | 'ai'; text: string; }
 
 @Component({
@@ -100,7 +100,7 @@ export class DashboardComponent implements AfterViewChecked, OnInit {
         .sort((a, b) => (a.ordemNoNivel ?? 0) - (b.ordemNoNivel ?? 0))[0];
       if (pendente) {
         this.proximaLicao.set({
-          trilha: t.titulo, numeroTrilha: t.numeroNivel, titulo: pendente.titulo,
+          id: pendente.id, trilha: t.titulo, numeroTrilha: t.numeroNivel, titulo: pendente.titulo,
           conteudo: pendente.conteudo ?? '', xp: pendente.xpRecompensa ?? 100, moedas: pendente.moedaRecompensa ?? 25
         });
         return;

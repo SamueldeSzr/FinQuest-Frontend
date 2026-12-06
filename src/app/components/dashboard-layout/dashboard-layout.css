@@ -1,2 +1,9 @@
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Aba ativa da barra de baixo: cor + traço em cima + negrito (WCAG 1.4.1: não depender só de cor) */
+.aba-ativa { color: #34d399 !important; font-weight: 700 !important; }
+.aba-ativa::before {
+  content: ''; position: absolute; top: 0; left: 28%; right: 28%;
+  height: 3px; border-radius: 0 0 3px 3px; background: #34d399;
+}

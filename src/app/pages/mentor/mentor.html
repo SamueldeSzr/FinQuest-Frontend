@@ -7,8 +7,8 @@
         <svg class="w-5 h-5 lg:w-6 lg:h-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
       </div>
       <div class="min-w-0 flex-1">
-        <p class="text-white font-semibold text-sm">Mentor IA — FinQuest</p>
-        <p class="text-slate-400 text-xs mt-0.5 leading-relaxed">Faz qualquer pergunta sobre finanças pessoais, investimentos ou conceitos económicos. Estou aqui para te ajudar a aprender!</p>
+        <p class="text-white font-semibold text-sm">Mentor IA do FinQuest</p>
+        <p class="text-slate-400 text-xs mt-0.5 leading-relaxed">Pergunte o que quiser sobre finanças pessoais, investimentos ou economia. As respostas são geradas por IA e podem errar: confira o que for importante.</p>
       </div>
       <span class="shrink-0 text-[10px] font-bold text-purple-400 bg-purple-500/10 border border-purple-500/20 rounded-full px-2.5 py-1">BETA</span>
     </div>
@@ -23,14 +23,22 @@
         </div>
         <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%]">
           <p class="text-slate-200 text-sm leading-relaxed">
-            Olá, <span class="text-white font-semibold">{{ nome }}</span>! Sou o Mentor IA do FinQuest. O que queres aprender sobre finanças hoje?
+            Olá, <span class="text-white font-semibold">{{ nome }}</span>! Sou o Mentor IA do FinQuest. O que você quer aprender sobre finanças hoje?
           </p>
         </div>
       </div>
 
+      <!-- Sugestões de pergunta (somem depois da primeira) -->
+      <div *ngIf="chatHistory().length === 0" class="pl-11 flex flex-wrap gap-2" aria-label="Sugestões de pergunta">
+        <button *ngFor="let s of sugestoes" (click)="perguntarSugestao(s)"
+                class="text-left text-sm text-purple-200 bg-purple-500/10 border border-purple-500/30 hover:bg-purple-500/20 rounded-full px-3.5 min-h-[40px]">
+          {{ s }}
+        </button>
+      </div>
+
       <!-- Histórico -->
       <ng-container *ngFor="let msg of chatHistory()">
-        <!-- Mensagem do utilizador -->
+        <!-- Mensagem do usuário -->
         <div *ngIf="msg.role === 'user'" class="flex items-start gap-3 flex-row-reverse">
           <div class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
             <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
@@ -73,12 +81,15 @@
         [(ngModel)]="chatInput"
         (keyup.enter)="askMentor()"
         [disabled]="isTyping()"
-        placeholder="Faz uma pergunta sobre finanças..."
-        class="flex-1 bg-transparent text-slate-200 placeholder-slate-500 text-sm outline-none px-2 min-w-0">
+        placeholder="Escreva sua pergunta..."
+        aria-label="Sua pergunta para o Mentor"
+        enterkeyhint="send"
+        class="flex-1 bg-transparent text-slate-200 placeholder-slate-500 text-base sm:text-sm outline-none px-2 min-w-0 min-h-[44px]">
       <button
         (click)="askMentor()"
         [disabled]="!chatInput.trim() || isTyping()"
-        class="w-10 h-10 bg-purple-500 hover:bg-purple-400 disabled:bg-slate-700 disabled:text-slate-500 text-white rounded-xl flex items-center justify-center transition-all shrink-0">
+        aria-label="Enviar pergunta"
+        class="w-11 h-11 bg-purple-500 hover:bg-purple-400 disabled:bg-slate-700 disabled:text-slate-500 text-white rounded-xl flex items-center justify-center transition-all shrink-0">
         <svg *ngIf="!isTyping()" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         <svg *ngIf="isTyping()" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
       </button>

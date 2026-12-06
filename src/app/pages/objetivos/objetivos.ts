@@ -111,7 +111,7 @@ export class Objetivos implements OnInit {
         this.fecharModal();
       },
       error: () => {
-        this.erroModal.set('Erro ao criar objetivo. Tenta novamente.');
+        this.erroModal.set('Erro ao criar objetivo. Tente novamente.');
         this.criando.set(false);
       }
     });
@@ -147,6 +147,15 @@ export class Objetivos implements OnInit {
     });
   }
 
+  // Apagar pede confirmação antes
+  objetivoApagando = signal<Objetivo | null>(null);
+  pedirExclusao(obj: Objetivo) { this.objetivoApagando.set(obj); }
+  confirmarExclusao() {
+    const alvo = this.objetivoApagando();
+    this.objetivoApagando.set(null);
+    if (alvo?.id != null) this.deletarObjetivo(alvo.id);
+  }
+
   deletarObjetivo(id: number) {
     this.objetivoService.deletar(id).subscribe({
       next: () => this.objetivos.update(lista => lista.filter(o => o.id !== id)),
@@ -162,7 +171,7 @@ export class Objetivos implements OnInit {
   formatarData(data?: string): string {
     if (!data) return '';
     try {
-      return new Date(data).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' });
+      return new Date(data).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
     } catch { return data; }
   }
 

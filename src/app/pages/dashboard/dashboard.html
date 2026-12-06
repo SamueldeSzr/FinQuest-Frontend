@@ -1,19 +1,19 @@
-<app-dashboard-layout title="Visão Geral">
+<app-dashboard-layout title="Início">
 
-  <div class="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 lg:space-y-8">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto flex flex-col gap-6 lg:gap-8">
 
     <!-- GRID DE ESTATÍSTICAS -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6">
 
-      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden group hover:border-emerald-500/30 transition-colors">
-        <div class="absolute -right-6 -top-6 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-colors"></div>
+      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl"></div>
         <div class="flex items-start justify-between">
           <div>
-            <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1">XP Total Acumulado</p>
+            <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1 relative">XP total<details class="ajuda inline-block align-middle ml-1"><summary class="list-none w-6 h-6 inline-flex items-center justify-center rounded-full border border-slate-600 text-[11px] text-slate-400 cursor-pointer hover:text-white" aria-label="O que é isto?">?</summary><p class="absolute z-20 mt-2 w-60 text-xs font-normal text-slate-200 bg-slate-900 border border-slate-600 rounded-xl p-3 shadow-2xl">XP (pontos de experiência) mede o quanto você já estudou. Você ganha 100 XP na primeira vez que conclui cada lição, e mais XP com missões e troféus. Juntar XP faz você subir de nível. XP não é dinheiro: dinheiro são as moedas.</p></details></p>
             <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">{{ jogador?.xpPlayer || 0 }}</h3>
           </div>
           <div class="w-10 h-10 lg:w-12 lg:h-12 bg-slate-900/50 rounded-2xl flex items-center justify-center text-emerald-400 shadow-inner shrink-0">
-            <svg class="w-5 h-5 lg:w-6 lg:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <svg class="w-5 h-5 lg:w-6 lg:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           </div>
         </div>
         <div class="mt-4 lg:mt-6 flex items-center gap-2 text-xs font-medium text-emerald-400 bg-emerald-400/10 w-fit px-3 py-1.5 rounded-lg">
@@ -22,15 +22,15 @@
         </div>
       </div>
 
-      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden group hover:border-orange-500/30 transition-colors">
-        <div class="absolute -right-6 -top-6 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl group-hover:bg-orange-500/20 transition-colors"></div>
+      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl"></div>
         <div class="flex items-start justify-between">
           <div>
-            <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1">XP para Próximo Nível</p>
-            <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">{{ xpFaltando }}</h3>
+            <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1">Falta pro próximo nível</p>
+            <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">{{ xpFaltando }} <span class="text-lg text-slate-500 font-medium">XP</span></h3>
           </div>
           <div class="w-10 h-10 lg:w-12 lg:h-12 bg-slate-900/50 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner shrink-0">
-            <svg class="w-5 h-5 lg:w-6 lg:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <svg class="w-5 h-5 lg:w-6 lg:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/><path d="m6 21 6-6 6 6" opacity="0.5"/></svg>
           </div>
         </div>
         <div class="mt-4">
@@ -41,11 +41,11 @@
         </div>
       </div>
 
-      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden group hover:border-purple-500/30 transition-colors">
-        <div class="absolute -right-6 -top-6 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-colors"></div>
+      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl"></div>
         <div class="flex items-start justify-between">
           <div>
-            <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1">Vidas Restantes</p>
+            <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1 relative">Vidas<details class="ajuda inline-block align-middle ml-1"><summary class="list-none w-6 h-6 inline-flex items-center justify-center rounded-full border border-slate-600 text-[11px] text-slate-400 cursor-pointer hover:text-white" aria-label="O que é isto?">?</summary><p class="absolute z-20 mt-2 w-60 text-xs font-normal text-slate-200 bg-slate-900 border border-slate-600 rounded-xl p-3 shadow-2xl">Cada erro num quiz gasta 1 vida. Sem vidas, o quiz para. Uma vida volta sozinha a cada 30 minutos, ou você troca 50 moedas por 1 vida.</p></details></p>
             <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">{{ qtdVidas }}<span class="text-lg text-slate-500 font-medium">/{{ maxVidas }}</span></h3>
           </div>
           <div class="w-10 h-10 lg:w-12 lg:h-12 bg-slate-900/50 rounded-2xl flex items-center justify-center text-red-400 shadow-inner shrink-0">
@@ -68,7 +68,7 @@
       <!-- Ofensiva: dias seguidos com pelo menos 1 lição -->
       <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden">
         <div class="absolute -right-6 -top-6 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl"></div>
-        <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1">Ofensiva</p>
+        <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1 relative">Ofensiva<details class="ajuda inline-block align-middle ml-1"><summary class="list-none w-6 h-6 inline-flex items-center justify-center rounded-full border border-slate-600 text-[11px] text-slate-400 cursor-pointer hover:text-white" aria-label="O que é isto?">?</summary><p class="absolute z-20 mt-2 w-60 text-xs font-normal text-slate-200 bg-slate-900 border border-slate-600 rounded-xl p-3 shadow-2xl">Ofensiva é quantos dias seguidos você concluiu pelo menos 1 lição. A cada 7 dias seguidos você ganha 50 moedas. Ficar um dia sem lição zera a contagem.</p></details></p>
         <div class="flex items-end gap-2">
           <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">🔥 {{ ofensiva()?.ofensivaAtual ?? 0 }}</h3>
           <span class="text-slate-400 text-sm mb-1">{{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'dia seguido' : 'dias seguidos' }}</span>
@@ -84,7 +84,10 @@
 
       <!-- Missões do dia e da semana -->
       <div class="lg:col-span-2 bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl">
-        <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">🎯 Missões</h3>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">🎯 Missões</h3>
+          <a routerLink="/missoes" class="text-sm text-sky-400 font-medium hover:text-sky-300 min-h-[44px] flex items-center">Ver missões &rsaquo;</a>
+        </div>
         <p *ngIf="!carregandoPainel() && missoes().length === 0" class="text-slate-500 text-sm">Nenhuma missão ativa agora.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
           <ng-container *ngFor="let grupo of [{ nome: 'Hoje', lista: missoesDiarias() }, { nome: 'Esta semana', lista: missoesSemanais() }]">
@@ -110,15 +113,15 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-      <!-- Continuar Jornada -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 order-first lg:order-none">
+      <!-- Continuar de onde parou -->
       <div class="lg:col-span-2 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-base lg:text-lg font-bold text-white flex items-center gap-2">
             <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg>
-            Continuar Jornada
+            Continuar de onde parou
           </h3>
-          <a routerLink="/trilhas" class="text-sm text-emerald-400 font-medium hover:text-emerald-300 transition-colors">Ver trilha &rarr;</a>
+          <a routerLink="/trilhas" class="text-sm text-emerald-400 font-medium hover:text-emerald-300 transition-colors">Ver mapa &rsaquo;</a>
         </div>
 
         <div class="relative bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 rounded-3xl p-6 lg:p-8 overflow-hidden shadow-2xl">
@@ -138,17 +141,17 @@
             </ng-container>
             <p *ngIf="carregandoPainel()" class="text-slate-400 text-sm mb-5">Carregando sua próxima lição...</p>
             <div class="flex flex-wrap items-center gap-3">
-              <a routerLink="/trilhas"
-                 class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-2.5 lg:py-3 px-5 lg:px-6 rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:-translate-y-0.5 text-sm">
+              <a routerLink="/trilhas" [queryParams]="proximaLicao() ? { licao: proximaLicao()!.id } : {}"
+                 class="btn-3d inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold min-h-[44px] py-2.5 lg:py-3 px-5 lg:px-6 rounded-xl text-sm">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                Ir para as Trilhas
+                {{ proximaLicao() ? 'Começar esta lição' : 'Ir para o mapa' }}
               </a>
               <div *ngIf="proximaLicao() as p" class="flex items-center gap-2 text-sm font-medium">
                 <span class="text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
                   <span class="text-emerald-400">+{{ p.xp }}</span> XP
                 </span>
                 <span class="text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                  <span class="text-yellow-500">+{{ p.moedas }}</span> Moedas
+                  <span class="text-yellow-500">+{{ p.moedas }}</span> moedas
                 </span>
               </div>
             </div>
@@ -163,7 +166,7 @@
             <svg class="w-5 h-5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
             Conquistas
           </h3>
-          <a routerLink="/conquistas" class="text-xs text-purple-400 font-medium hover:text-purple-300 transition-colors">Ver todas &rarr;</a>
+          <a routerLink="/conquistas" class="text-xs text-purple-400 font-medium hover:text-purple-300 transition-colors">Ver todas &rsaquo;</a>
         </div>
 
         <div class="bg-slate-800/50 border border-slate-700 rounded-3xl p-5 flex flex-col gap-3">
@@ -171,8 +174,8 @@
             Nenhum troféu ainda. Conclua sua primeira lição pra ganhar o primeiro.
           </p>
           <p *ngIf="trofeus().length" class="text-[11px] text-slate-500 px-1">{{ totalObtidos() }} de {{ trofeus().length }} troféus</p>
-          <div *ngFor="let achiev of trofeusRecentes()"
-               class="flex items-center gap-3 p-2.5 hover:bg-slate-700/30 rounded-xl transition-colors cursor-pointer border border-transparent hover:border-slate-600/50">
+          <a *ngFor="let achiev of trofeusRecentes()" routerLink="/conquistas"
+               class="flex items-center gap-3 p-2.5 min-h-[56px] hover:bg-slate-700/30 rounded-xl transition-colors border border-transparent hover:border-slate-600/50">
             <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center shadow-inner shrink-0 bg-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.5)] border-2 border-purple-400">
               <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
             </div>
@@ -181,7 +184,8 @@
               <p class="text-slate-400 text-xs mt-0.5 line-clamp-1">{{ achiev.descricao }}</p>
               <span class="text-[10px] text-slate-500 mt-0.5 block font-medium">{{ quando(achiev.dataObtida) }} · +{{ achiev.xpRecompensa }} XP</span>
             </div>
-          </div>
+            <svg class="w-4 h-4 text-slate-500 ml-auto shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
           <a routerLink="/conquistas"
              class="flex items-center justify-center gap-1.5 py-2 text-xs font-medium text-slate-400 hover:text-white border border-slate-700 hover:border-slate-600 rounded-xl transition-all mt-1">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
