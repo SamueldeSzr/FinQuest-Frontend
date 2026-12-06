@@ -28,8 +28,14 @@
 .pb-nav { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .pb-nav { padding-bottom: 0; } }
 
+/* Antes era animation-duration: 1ms, que com "infinite" vira um pisca-pisca frenético.
+   Pra quem pede menos movimento, a animação para de vez. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* "?" de ajuda (details/summary): some o triângulo padrão do navegador */

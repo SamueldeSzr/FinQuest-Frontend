@@ -9,8 +9,9 @@
 .no-mapa .tampa { transition: transform 90ms ease; }
 .no-mapa:active .tampa { transform: translateY(4px); }
 .no-mapa:hover:not(.no-mapa--trancado) .tampa { filter: brightness(1.15); }
-.pulso { transform-box: fill-box; transform-origin: center; animation: pulso 1.6s ease-out infinite; }
-@keyframes pulso { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.25); opacity: 0; } }
+/* Pulso calmo (2,4 s, vai e volta suave), sem sumir e reaparecer de uma vez */
+.pulso { transform-box: fill-box; transform-origin: center; animation: pulso 2.4s ease-in-out infinite; opacity: 0.5; }
+@keyframes pulso { 0%, 100% { transform: scale(0.95); opacity: 0.55; } 50% { transform: scale(1.12); opacity: 0.15; } }
 /* personagem: quica e mexe os pés enquanto anda */
 .andando .corpo { animation: quica 0.32s ease-in-out infinite; }
 .andando .pe-a { animation: passo 0.32s ease-in-out infinite; }
