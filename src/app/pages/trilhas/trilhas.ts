@@ -32,6 +32,7 @@ interface TrechoMapa { d: string; feito: boolean; }
 interface EnfeiteMapa { x: number; y: number; tipo: 'arvore' | 'moedas' | 'pedra'; }
 
 const LARGURA_MAPA = 320;
+const LARGURA_LARGA = 900;          // menor que a tela: o SVG escala e tudo fica maior
 const COLUNAS = [160, 240, 160, 80];          // zigue-zague do caminho
 const CORES_TRILHA = ['#10b981', '#0ea5e9', '#f59e0b', '#a855f7', '#f43f5e', '#14b8a6'];
 
@@ -51,7 +52,6 @@ export class Trilhas implements OnInit, OnDestroy {
   private route          = inject(ActivatedRoute);
   private router         = inject(Router);
 
-  readonly larguraMapa = LARGURA_MAPA;
 
   niveis         = signal<Nivel[]>([]);
   carregando     = signal(true);
@@ -92,39 +92,102 @@ export class Trilhas implements OnInit, OnDestroy {
   private licaoPedida: number | null = null;        // ?licao=ID vindo do Dashboard
   private quadro = 0;
 
-  mapa = computed(() => {
+  // PC (tela larga): o caminho corre na horizontal, cobrindo a largura toda, e cada trilha vira uma faixa.
+  // Celular: o caminho desce em zigue-zague numa coluna de 320.
+  largo = signal(typeof matchMedia !== 'undefined' && matchMedia('(min-width: 1024px)').matches);
+
+  mapa = computed(() => this.largo() ? this.montarLargo() : this.montarEstreito());
+
+  private estadoDe(nivel: Nivel, licao: Licao, marcado: { atual: boolean }): EstadoPonto {
+    let estado: EstadoPonto = !nivel.liberada ? 'trancada' : licao.concluida ? 'feita' : 'aberta';
+    if (estado === 'aberta' && !marcado.atual) { estado = 'atual'; marcado.atual = true; }
+    return estado;
+  }
+
+  private encurtar(t: string, max: number) { return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t; }
+
+  private trechosDe(pontos: PontoMapa[]): TrechoMapa[] {
+    const trechos: TrechoMapa[] = [];
+    for (let i = 1; i < pontos.length; i++) {
+      const a = pontos[i - 1], b = pontos[i];
+      const [c1, c2] = this.controles(a, b);
+      trechos.push({ d: `M${a.x},${a.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${b.x},${b.y}`,
+                     feito: a.estado === 'feita' && b.estado !== 'trancada' });
+    }
+    return trechos;
+  }
+
+  /** Pontos de controle da curva: seguem o eixo em que o caminho mais anda (vertical no celular, horizontal no PC) */
+  private controles(a: { x: number; y: number }, b: { x: number; y: number }) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    return Math.abs(dx) > Math.abs(dy)
+      ? [{ x: a.x + dx / 2, y: a.y }, { x: b.x - dx / 2, y: b.y }]
+      : [{ x: a.x, y: a.y + dy / 2 }, { x: b.x, y: b.y - dy / 2 }];
+  }
+
+  private montarEstreito() {
     const pontos: PontoMapa[] = [];
     const faixas: FaixaMapa[] = [];
     const enfeites: EnfeiteMapa[] = [];
+    const marcado = { atual: false };
     let y = 24;
-    let atualMarcado = false;
     this.niveis().forEach((nivel, n) => {
       const inicio = y;
       y += 142;                                       // letreiro da trilha + espaço pro personagem em cima da 1ª lição
       nivel.licoes.forEach((licao, ordem) => {
         const i = pontos.length;
         const x = COLUNAS[i % COLUNAS.length];
-        let estado: EstadoPonto = !nivel.liberada ? 'trancada' : licao.concluida ? 'feita' : 'aberta';
-        if (estado === 'aberta' && !atualMarcado) { estado = 'atual'; atualMarcado = true; }
-        const curto = licao.titulo.length > 24 ? licao.titulo.slice(0, 23).trimEnd() + '…' : licao.titulo;
-        pontos.push({ indice: i, licao, nivel, ordem, x, y, estado, rotulo: curto });
+        pontos.push({ indice: i, licao, nivel, ordem, x, y, estado: this.estadoDe(nivel, licao, marcado), rotulo: this.encurtar(licao.titulo, 24) });
         enfeites.push({ x: x <= 160 ? 282 - (i % 3) * 8 : 38 + (i % 3) * 8, y: y + 10,
                         tipo: (['arvore', 'moedas', 'arvore', 'pedra'] as const)[i % 4] });
         y += 104;
       });
       y += 8;
       faixas.push({ nivel, y: inicio, altura: y - inicio - 16, cor: CORES_TRILHA[n % CORES_TRILHA.length],
-                    titulo: nivel.titulo.length > 26 ? nivel.titulo.slice(0, 25).trimEnd() + '…' : nivel.titulo });
+                    titulo: this.encurtar(nivel.titulo, 26) });
     });
-    const trechos: TrechoMapa[] = [];
-    for (let i = 1; i < pontos.length; i++) {
-      const a = pontos[i - 1], b = pontos[i];
-      const k = (b.y - a.y) / 2;
-      trechos.push({ d: `M${a.x},${a.y} C${a.x},${a.y + k} ${b.x},${b.y - k} ${b.x},${b.y}`,
-                     feito: a.estado === 'feita' && b.estado !== 'trancada' });
-    }
-    return { pontos, faixas, trechos, enfeites, altura: y + 10 };
-  });
+    return { largura: LARGURA_MAPA, pontos, faixas, trechos: this.trechosDe(pontos), enfeites, altura: y + 10 };
+  }
+
+  /** PC: cada trilha é uma faixa larga; as lições se espalham pela largura, em onda, e a direção alterna (vai e volta) */
+  private montarLargo() {
+    const W = LARGURA_LARGA, MARGEM = 110, POR_LINHA = 5;
+    const pontos: PontoMapa[] = [];
+    const faixas: FaixaMapa[] = [];
+    const enfeites: EnfeiteMapa[] = [];
+    const marcado = { atual: false };
+    let y = 24;
+    let linhaGlobal = 0;
+    this.niveis().forEach((nivel, n) => {
+      const inicio = y;
+      y += 150;                                       // letreiro + espaço pro personagem
+      for (let ini = 0; ini < nivel.licoes.length; ini += POR_LINHA) {
+        const linha = nivel.licoes.slice(ini, ini + POR_LINHA);
+        const passo = linha.length > 1 ? (W - 2 * MARGEM) / (Math.max(linha.length, 3) - 1) : 0;
+        const largura = passo * (linha.length - 1);
+        const esquerda = (W - largura) / 2;
+        const praDireita = linhaGlobal % 2 === 0;
+        linha.forEach((licao, j) => {
+          const i = pontos.length;
+          const x = praDireita ? esquerda + j * passo : W - esquerda - j * passo;
+          const yOnda = y + (j % 2 === 0 ? -22 : 22);
+          pontos.push({ indice: i, licao, nivel, ordem: ini + j, x, y: yOnda, estado: this.estadoDe(nivel, licao, marcado),
+                        rotulo: this.encurtar(licao.titulo, 30) });
+          if (j < linha.length - 1) {
+            const xm = x + (praDireita ? passo / 2 : -passo / 2);
+            enfeites.push({ x: xm, y: yOnda + (j % 2 === 0 ? 78 : -74), tipo: (['arvore', 'moedas', 'pedra', 'arvore'] as const)[i % 4] });
+          }
+        });
+        enfeites.push({ x: praDireita ? 56 : W - 56, y: y + 40, tipo: 'arvore' });
+        y += 170;
+        linhaGlobal++;
+      }
+      faixas.push({ nivel, y: inicio, altura: y - inicio - 40, cor: CORES_TRILHA[n % CORES_TRILHA.length],
+                    titulo: this.encurtar(nivel.titulo, 26) });
+      y += 10;
+    });
+    return { largura: W, pontos, faixas, trechos: this.trechosDe(pontos), enfeites, altura: y };
+  }
 
   totalLicoes  = computed(() => this.mapa().pontos.length);
   totalFeitas  = computed(() => this.mapa().pontos.filter(p => p.estado === 'feita').length);
@@ -145,10 +208,23 @@ export class Trilhas implements OnInit, OnDestroy {
   ngOnInit() {
     const pedida = Number(this.route.snapshot.queryParamMap.get('licao'));
     this.licaoPedida = pedida > 0 ? pedida : null;
+    this.telaLarga?.addEventListener('change', this.aoMudarTela);
     this.carregarDados();
   }
 
-  ngOnDestroy() { cancelAnimationFrame(this.quadro); }
+  // Girou o tablet ou redimensionou a janela: troca o desenho do mapa e recoloca o personagem
+  private telaLarga = typeof matchMedia !== 'undefined' ? matchMedia('(min-width: 1024px)') : null;
+  private aoMudarTela = (e: MediaQueryListEvent) => {
+    cancelAnimationFrame(this.quadro);
+    this.andando.set(false);
+    this.largo.set(e.matches);
+    this.colocarEm(this.posicao());
+  };
+
+  ngOnDestroy() {
+    cancelAnimationFrame(this.quadro);
+    this.telaLarga?.removeEventListener('change', this.aoMudarTela);
+  }
 
   carregarDados() {
     const jogadorId = this.authService.getJogadorId();
@@ -272,8 +348,8 @@ export class Trilhas implements OnInit, OnDestroy {
 
   /** Ponto na curva entre duas lições (mesma curva desenhada no caminho) */
   private naCurva(a: PontoMapa, b: PontoMapa, t: number) {
-    const k = (b.y - a.y) / 2, u = 1 - t;
-    const c1 = { x: a.x, y: a.y + k }, c2 = { x: b.x, y: b.y - k };
+    const u = 1 - t;
+    const [c1, c2] = this.controles(a, b);
     return {
       x: u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x,
       y: u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y

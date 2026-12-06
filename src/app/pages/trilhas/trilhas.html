@@ -1,5 +1,5 @@
 <app-dashboard-layout title="Mapa das trilhas">
-  <div class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-5xl lg:max-w-none mx-auto">
 
     <!-- Loading -->
     <div *ngIf="carregando()" class="flex flex-col items-center justify-center py-24 gap-4">
@@ -51,14 +51,14 @@
       <p *ngIf="totalLicoes() === 0" class="text-slate-400 text-sm text-center py-10">Nenhuma lição cadastrada ainda.</p>
 
       <!-- O mapa -->
-      <svg *ngIf="totalLicoes() > 0" [attr.viewBox]="'0 0 ' + larguraMapa + ' ' + mapa().altura"
-           class="mapa w-full max-w-md mx-auto block select-none" role="group" tabindex="0"
+      <svg *ngIf="totalLicoes() > 0" [attr.viewBox]="'0 0 ' + mapa().largura + ' ' + mapa().altura"
+           class="mapa w-full max-w-md lg:max-w-none mx-auto block select-none" role="group" tabindex="0"
            aria-label="Mapa de lições. Use as setas pra andar entre as lições e Enter pra abrir."
            (keydown)="teclaMapa($event)">
 
         <!-- Regiões de cada trilha -->
         <g *ngFor="let f of mapa().faixas">
-          <rect x="8" [attr.y]="f.y" width="304" [attr.height]="f.altura" rx="28"
+          <rect x="8" [attr.y]="f.y" [attr.width]="mapa().largura - 16" [attr.height]="f.altura" rx="28"
                 [attr.fill]="f.cor" fill-opacity="0.07" [attr.stroke]="f.cor" stroke-opacity="0.25" stroke-dasharray="6 6"/>
         </g>
 
