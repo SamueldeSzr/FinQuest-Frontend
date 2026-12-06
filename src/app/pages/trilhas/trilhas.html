@@ -112,7 +112,7 @@
         </g>
 
         <!-- Personagem: a moeda de R$ (pixel art). Não espelha (o cifrão ficaria ao contrário): inclina pro lado que anda -->
-        <g id="personagem-mapa" [attr.transform]="'translate(' + personagem().x + ',' + (personagem().y - 34 * esc()) + ') scale(' + esc() + ')'"
+        <g id="personagem-mapa" [attr.transform]="'translate(' + personagem().x + ',' + (personagem().y - 17 * esc()) + ') scale(' + esc() + ')'"
            [class.andando]="andando()" pointer-events="none" aria-hidden="true">
           <g [attr.transform]="'rotate(' + (andando() ? direcao() * 6 : 0) + ')'">
             <image class="corpo" href="/pixel/personagem.png" x="-24" y="-56" width="48" height="61"/>

@@ -144,7 +144,7 @@ export class Trilhas implements OnInit, OnDestroy {
     let y = 24;
     this.niveis().forEach((nivel, n) => {
       const inicio = y;
-      y += 142;                                       // letreiro da trilha + espaço pro personagem em cima da 1ª lição
+      y += 150;                                       // letreiro da trilha + espaço pro personagem em pé na 1ª lição (a cabeça dele fica 11px abaixo do letreiro)
       nivel.licoes.forEach((licao, ordem) => {
         const i = pontos.length;
         const x = COLUNAS[i % COLUNAS.length];
