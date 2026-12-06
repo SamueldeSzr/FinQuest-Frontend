@@ -15,7 +15,7 @@ import { Component, Input } from '@angular/core';
   template: `
     <span class="inline-flex items-center justify-center rounded-xl bg-slate-900 border border-slate-800 shrink-0"
           [style.width.px]="tamanho" [style.height.px]="tamanho">
-      <img src="/pixel/logo.png" alt="FinQuest" class="pixelado" [style.width.px]="tamanho * 0.86">
+      <img src="/pixel/logo.png" alt="FinQuest" class="pixelado" [style.width.px]="tamanho * 0.92">
     </span>`
 })
 export class LogoSigno {
