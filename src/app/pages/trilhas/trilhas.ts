@@ -27,9 +27,12 @@ interface PontoMapa {
   indice: number; licao: Licao; nivel: Nivel; ordem: number;
   x: number; y: number; estado: EstadoPonto; rotulo: string;
 }
-interface FaixaMapa { nivel: Nivel; y: number; altura: number; cor: string; titulo: string; }
+interface FaixaMapa { nivel: Nivel; y: number; altura: number; cor: string; titulo: string; chao: number; }
 interface TrechoMapa { d: string; feito: boolean; }
-interface EnfeiteMapa { x: number; y: number; tipo: 'arvore' | 'moedas' | 'pedra'; }
+interface EnfeiteMapa { x: number; y: number; tipo: string; }
+
+/** Peças pixel art (public/pixel/enfeite_*.png): o cenário fala de dinheiro sem precisar de texto */
+const ENFEITES = ['arvore', 'cofrinho', 'moita', 'banco', 'moedas', 'casa', 'placa', 'casa_moeda', 'bau'];
 
 const LARGURA_MAPA = 320;
 const LARGURA_LARGA = 900;          // menor que a tela: o SVG escala e tudo fica maior
@@ -106,6 +109,12 @@ export class Trilhas implements OnInit, OnDestroy {
 
   private encurtar(t: string, max: number) { return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t; }
 
+  /** Botão pixel art de cada estado da lição (public/pixel/no_*.png) */
+  imagemPonto(estado: string): string {
+    const nome = ({ feita: 'concluido', trancada: 'bloqueado', atual: 'atual' } as Record<string, string>)[estado] ?? 'disponivel';
+    return '/pixel/no_' + nome + '.png';
+  }
+
   private trechosDe(pontos: PontoMapa[]): TrechoMapa[] {
     const trechos: TrechoMapa[] = [];
     for (let i = 1; i < pontos.length; i++) {
@@ -139,12 +148,12 @@ export class Trilhas implements OnInit, OnDestroy {
         const x = COLUNAS[i % COLUNAS.length];
         pontos.push({ indice: i, licao, nivel, ordem, x, y, estado: this.estadoDe(nivel, licao, marcado), rotulo: this.encurtar(licao.titulo, 24) });
         enfeites.push({ x: x <= 160 ? 282 - (i % 3) * 8 : 38 + (i % 3) * 8, y: y + 10,
-                        tipo: (['arvore', 'moedas', 'arvore', 'pedra'] as const)[i % 4] });
+                        tipo: ENFEITES[i % ENFEITES.length] });
         y += 104;
       });
       y += 8;
       faixas.push({ nivel, y: inicio, altura: y - inicio - 16, cor: CORES_TRILHA[n % CORES_TRILHA.length],
-                    titulo: this.encurtar(nivel.titulo, 26) });
+                    titulo: this.encurtar(nivel.titulo, 26), chao: n % 6 + 1 });
     });
     return { largura: LARGURA_MAPA, pontos, faixas, trechos: this.trechosDe(pontos), enfeites, altura: y + 10 };
   }
@@ -175,15 +184,15 @@ export class Trilhas implements OnInit, OnDestroy {
                         rotulo: this.encurtar(licao.titulo, 30) });
           if (j < linha.length - 1) {
             const xm = x + (praDireita ? passo / 2 : -passo / 2);
-            enfeites.push({ x: xm, y: yOnda + (j % 2 === 0 ? 78 : -74), tipo: (['arvore', 'moedas', 'pedra', 'arvore'] as const)[i % 4] });
+            enfeites.push({ x: xm, y: yOnda + (j % 2 === 0 ? 78 : -74), tipo: ENFEITES[i % ENFEITES.length] });
           }
         });
-        enfeites.push({ x: praDireita ? 56 : W - 56, y: y + 40, tipo: 'arvore' });
+        enfeites.push({ x: praDireita ? 56 : W - 56, y: y + 40, tipo: linhaGlobal % 2 ? 'moita' : 'arvore' });
         y += 170;
         linhaGlobal++;
       }
       faixas.push({ nivel, y: inicio, altura: y - inicio - 40, cor: CORES_TRILHA[n % CORES_TRILHA.length],
-                    titulo: this.encurtar(nivel.titulo, 26) });
+                    titulo: this.encurtar(nivel.titulo, 26), chao: n % 6 + 1 });
       y += 10;
     });
     return { largura: W, pontos, faixas, trechos: this.trechosDe(pontos), enfeites, altura: y };

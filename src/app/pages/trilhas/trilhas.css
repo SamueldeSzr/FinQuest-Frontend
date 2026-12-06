@@ -12,9 +12,9 @@
 /* Pulso calmo (2,4 s, vai e volta suave), sem sumir e reaparecer de uma vez */
 .pulso { transform-box: fill-box; transform-origin: center; animation: pulso 2.4s ease-in-out infinite; opacity: 0.5; }
 @keyframes pulso { 0%, 100% { transform: scale(0.95); opacity: 0.55; } 50% { transform: scale(1.12); opacity: 0.15; } }
-/* personagem: quica e mexe os pés enquanto anda */
-.andando .corpo { animation: quica 0.32s ease-in-out infinite; }
-.andando .pe-a { animation: passo 0.32s ease-in-out infinite; }
-.andando .pe-b { animation: passo 0.32s ease-in-out infinite reverse; }
-@keyframes quica { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes passo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+/* personagem: dá pulinhos enquanto anda */
+.andando .corpo { animation: quica 0.34s ease-in-out infinite; }
+@keyframes quica { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+/* pixel art nítido, sem borrar ao aumentar */
+.mapa image { image-rendering: pixelated; }
+.no-mapa .tampa { transform-box: fill-box; transform-origin: center; }

@@ -83,7 +83,9 @@ export class Login implements AfterViewInit {
       callback: (resp: { credential: string }) => this.zone.run(() => this.onGoogle(resp.credential))
     });
     google.accounts.id.renderButton(this.googleBtn!.nativeElement, {
-      theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'pt-BR', width: 320
+      theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'pt-BR',
+      // largura do espaço que sobra (no celular estreito 320 px estourava a tela)
+      width: Math.max(200, Math.min(320, window.innerWidth - 120))
     });
   }
 

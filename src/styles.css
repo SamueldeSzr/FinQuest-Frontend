@@ -43,3 +43,6 @@
 /* "?" de ajuda (details/summary): some o triângulo padrão do navegador */
 details.ajuda > summary::-webkit-details-marker { display: none; }
 details.ajuda[open] > summary { color: #fff; border-color: #38bdf8; }
+
+/* pixel art: aumenta sem borrar */
+.pixelado { image-rendering: pixelated; }

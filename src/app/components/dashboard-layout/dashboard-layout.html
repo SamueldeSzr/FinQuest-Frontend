@@ -131,7 +131,7 @@
         <a routerLink="/missoes" class="flex items-center gap-1.5 min-h-[40px] bg-yellow-500/10 border border-yellow-500/25 hover:border-yellow-400/60 rounded-xl px-2.5 transition-colors"
            [attr.aria-label]="'Saldo: ' + moedas() + ' moedas, igual a ' + (moedas() | currency:'BRL') + '. Ver extrato'"
            [title]="'1 moeda = R$ 1,00. Saldo em reais: ' + (moedas() | currency:'BRL')">
-          <span class="w-5 h-5 rounded-full bg-yellow-400 border-2 border-yellow-600 text-[7px] font-black text-yellow-800 flex items-center justify-center" aria-hidden="true">R$</span>
+          <img src="/pixel/icone_moeda.png" alt="" class="w-5 h-5 pixelado" aria-hidden="true">
           <span class="text-sm font-bold text-yellow-300">{{ moedas() | number:'1.0-0' }}</span>
         </a>
         <!-- Barra XP (só desktop) -->
@@ -197,7 +197,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div class="bg-slate-900/50 rounded-xl p-3 flex items-center gap-2">
               <div class="w-7 h-7 rounded-lg bg-yellow-500/15 flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-yellow-400" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+                <img src="/pixel/icone_moeda.png" alt="" class="w-4 h-4 pixelado" aria-hidden="true">
               </div>
               <div>
                 <p class="text-white font-bold text-sm leading-none">{{ moedas() | number:'1.0-0' }}</p>

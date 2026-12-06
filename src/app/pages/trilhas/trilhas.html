@@ -34,12 +34,11 @@
         <div class="h-2 bg-slate-900 rounded-full overflow-hidden">
           <div class="h-full bg-emerald-500 rounded-full transition-all duration-700" [style.width.%]="totalLicoes() ? totalFeitas() / totalLicoes() * 100 : 0"></div>
         </div>
-        <ul class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-400" aria-label="Legenda do mapa">
-          <li class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-900 flex items-center justify-center text-[11px] font-black">✓</span> Concluída</li>
-          <li class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-full border-2 border-emerald-400 bg-slate-900 text-emerald-300 flex items-center justify-center text-[9px]">▶</span> Próxima</li>
-          <li class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-full border-2 border-slate-500 bg-slate-800 text-slate-300 flex items-center justify-center text-[9px]">▶</span> Disponível</li>
-          <li class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-full bg-slate-700 text-slate-400 flex items-center justify-center">
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span> Trancada</li>
+        <ul class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-300" aria-label="Legenda do mapa">
+          <li class="flex items-center gap-1.5"><img src="/pixel/no_concluido.png" alt="" class="w-6 h-6 pixelado"> Concluída</li>
+          <li class="flex items-center gap-1.5"><img src="/pixel/no_atual.png" alt="" class="w-6 h-6 pixelado"> Próxima</li>
+          <li class="flex items-center gap-1.5"><img src="/pixel/no_disponivel.png" alt="" class="w-6 h-6 pixelado"> Disponível</li>
+          <li class="flex items-center gap-1.5"><img src="/pixel/no_bloqueado.png" alt="" class="w-6 h-6 pixelado"> Trancada</li>
         </ul>
       </div>
 
@@ -56,34 +55,34 @@
            aria-label="Mapa de lições. Use as setas pra andar entre as lições e Enter pra abrir."
            (keydown)="teclaMapa($event)">
 
-        <!-- Regiões de cada trilha -->
+        <defs>
+          <!-- Chão de cada trilha e terra do caminho: texturas pixel art que repetem sem costura -->
+          <pattern *ngFor="let k of [1,2,3,4,5,6]" [attr.id]="'chao-' + k" patternUnits="userSpaceOnUse" width="128" height="128">
+            <image [attr.href]="'/pixel/chao_' + k + '.webp'" width="128" height="128" style="image-rendering: pixelated"/>
+          </pattern>
+          <pattern id="terra" patternUnits="userSpaceOnUse" width="64" height="64">
+            <image href="/pixel/caminho.webp" width="64" height="64" style="image-rendering: pixelated"/>
+          </pattern>
+        </defs>
+
+        <!-- Regiões de cada trilha: cada uma com seu chão, contorno na cor da trilha -->
         <g *ngFor="let f of mapa().faixas">
           <rect x="8" [attr.y]="f.y" [attr.width]="mapa().largura - 16" [attr.height]="f.altura" rx="28"
-                [attr.fill]="f.cor" fill-opacity="0.07" [attr.stroke]="f.cor" stroke-opacity="0.25" stroke-dasharray="6 6"/>
+                [attr.fill]="'url(#chao-' + f.chao + ')'" [attr.stroke]="f.cor" stroke-width="4"/>
+          <!-- trilha trancada fica apagada: dá pra ver que existe, mas não chama -->
+          <rect *ngIf="!f.nivel.liberada" x="8" [attr.y]="f.y" [attr.width]="mapa().largura - 16" [attr.height]="f.altura" rx="28"
+                fill="#0f172a" fill-opacity="0.55"/>
         </g>
 
-        <!-- Enfeites (cenário) -->
-        <g *ngFor="let e of mapa().enfeites" [attr.transform]="'translate(' + e.x + ',' + e.y + ')'" aria-hidden="true" opacity="0.8">
-          <ng-container *ngIf="e.tipo === 'arvore'">
-            <rect x="-2" y="-4" width="4" height="9" rx="1" fill="#78350f"/>
-            <circle cx="0" cy="-12" r="10" fill="#065f46"/>
-            <circle cx="-4" cy="-15" r="4" fill="#047857"/>
-          </ng-container>
-          <ng-container *ngIf="e.tipo === 'moedas'">
-            <ellipse cx="0" cy="2" rx="9" ry="3.5" fill="#a16207"/>
-            <ellipse cx="0" cy="-2" rx="9" ry="3.5" fill="#ca8a04"/>
-            <ellipse cx="0" cy="-6" rx="9" ry="3.5" fill="#facc15"/>
-          </ng-container>
-          <ng-container *ngIf="e.tipo === 'pedra'">
-            <ellipse cx="0" cy="0" rx="11" ry="6" fill="#475569"/>
-            <ellipse cx="-3" cy="-2" rx="5" ry="2.5" fill="#64748b"/>
-          </ng-container>
-        </g>
+        <!-- Enfeites (cenário): árvore de moedas, cofrinho, banco central, casa da moeda... -->
+        <image *ngFor="let e of mapa().enfeites" [attr.href]="'/pixel/enfeite_' + e.tipo + '.png'"
+               [attr.x]="e.x - 24" [attr.y]="e.y - 40" width="48" height="48" aria-hidden="true"/>
 
-        <!-- Caminho: trilho largo + pegadas (cheias onde você já passou) -->
-        <path *ngFor="let t of mapa().trechos" [attr.d]="t.d" fill="none" stroke="#334155" stroke-width="16" stroke-linecap="round" opacity="0.7"/>
+        <!-- Caminho: borda escura + terra batida + pegadas (verdes onde você já passou) -->
+        <path *ngFor="let t of mapa().trechos" [attr.d]="t.d" fill="none" stroke="#5b3a1e" stroke-width="24" stroke-linecap="round"/>
+        <path *ngFor="let t of mapa().trechos" [attr.d]="t.d" fill="none" stroke="url(#terra)" stroke-width="18" stroke-linecap="round"/>
         <path *ngFor="let t of mapa().trechos" [attr.d]="t.d" fill="none"
-              [attr.stroke]="t.feito ? '#34d399' : '#64748b'" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11"/>
+              [attr.stroke]="t.feito ? '#15803d' : '#8a6a48'" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11"/>
 
         <!-- Letreiro de cada trilha -->
         <g *ngFor="let f of mapa().faixas">
@@ -104,46 +103,19 @@
            role="button" tabindex="-1" [attr.aria-label]="descricaoPonto(p)"
            [class.no-mapa--trancado]="p.estado === 'trancada'"
            (click)="tocarPonto(p)">
-          <circle *ngIf="p.estado === 'atual'" r="34" fill="none" stroke="#34d399" stroke-width="3" class="pulso"/>
-          <!-- base escura embaixo = botão "apertável" (affordance) -->
-          <circle cy="5" r="26" [attr.fill]="p.estado === 'feita' ? '#047857' : p.estado === 'trancada' ? '#1e293b' : '#0b1220'"/>
-          <circle class="tampa" r="26"
-                  [attr.fill]="p.estado === 'feita' ? '#10b981' : p.estado === 'trancada' ? '#334155' : p.estado === 'atual' ? '#0f172a' : '#1e293b'"
-                  [attr.stroke]="p.estado === 'atual' ? '#34d399' : p.estado === 'aberta' ? '#64748b' : 'rgba(255,255,255,0.12)'"
-                  [attr.stroke-width]="p.estado === 'atual' || p.estado === 'aberta' ? 3 : 1.5"/>
-          <path *ngIf="p.estado === 'feita'" class="tampa" d="M-9 0 l6 6 l12 -13" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <path *ngIf="p.estado === 'atual' || p.estado === 'aberta'" class="tampa" d="M-5 -9 L9 0 L-5 9 Z"
-                [attr.fill]="p.estado === 'atual' ? '#34d399' : '#cbd5e1'"/>
-          <g *ngIf="p.estado === 'trancada'" class="tampa" fill="none" stroke="#94a3b8" stroke-width="2.5">
-            <rect x="-8" y="-3" width="16" height="12" rx="2.5" fill="#94a3b8" stroke="none"/>
-            <path d="M-5 -3 v-4 a5 5 0 0 1 10 0 v4"/>
-          </g>
-          <!-- bandeira verde com estrela = feita (mesmo signo do logo) -->
-          <g *ngIf="p.estado === 'feita'" transform="translate(16,-22)" aria-hidden="true">
-            <line x1="0" y1="0" x2="0" y2="-20" stroke="#e2e8f0" stroke-width="2"/>
-            <path d="M0 -20 L16 -15 L0 -10 Z" fill="#22c55e"/>
-          </g>
-          <text y="46" text-anchor="middle" font-size="10.5" font-weight="600"
-                [attr.fill]="p.estado === 'trancada' ? '#64748b' : '#e2e8f0'">{{ p.rotulo }}</text>
+          <circle *ngIf="p.estado === 'atual'" r="36" fill="none" stroke="#fde047" stroke-width="4" class="pulso"/>
+          <!-- botão pixel art: pedra com cadeado, verde, âmbar ou dourado com check (estado não depende só da cor) -->
+          <image class="tampa" [attr.href]="imagemPonto(p.estado)" x="-30" y="-30" width="60" height="60"/>
+          <text y="46" text-anchor="middle" font-size="10.5" font-weight="700" paint-order="stroke"
+                stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"
+                [attr.fill]="p.estado === 'trancada' ? '#cbd5e1' : '#ffffff'">{{ p.rotulo }}</text>
         </g>
 
-        <!-- Personagem: uma moedinha de R$ que anda pelo caminho -->
-        <g id="personagem-mapa" [attr.transform]="'translate(' + personagem().x + ',' + (personagem().y - 24) + ')'"
+        <!-- Personagem: a moeda de R$ (pixel art). Não espelha (o cifrão ficaria ao contrário): inclina pro lado que anda -->
+        <g id="personagem-mapa" [attr.transform]="'translate(' + personagem().x + ',' + (personagem().y - 34) + ')'"
            [class.andando]="andando()" pointer-events="none" aria-hidden="true">
-          <ellipse cx="0" cy="0" rx="12" ry="3.5" fill="#000" opacity="0.35"/>
-          <g [attr.transform]="'scale(' + direcao() + ',1)'">
-            <g class="corpo">
-              <rect class="pe pe-a" x="-8" y="-6" width="6" height="6" rx="2" fill="#1e293b"/>
-              <rect class="pe pe-b" x="2" y="-6" width="6" height="6" rx="2" fill="#1e293b"/>
-              <line x1="-12" y1="-22" x2="-12" y2="-46" stroke="#e2e8f0" stroke-width="2"/>
-              <path d="M-12 -46 L4 -41 L-12 -36 Z" fill="#22c55e"/>
-              <circle cx="0" cy="-20" r="14" fill="#facc15" stroke="#a16207" stroke-width="2.5"/>
-              <circle cx="0" cy="-20" r="9.5" fill="none" stroke="#eab308" stroke-width="1.5"/>
-              <circle cx="3" cy="-23" r="1.8" fill="#1e293b"/>
-              <circle cx="8" cy="-23" r="1.8" fill="#1e293b"/>
-              <path d="M2 -17 q3.5 3 7 0" fill="none" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
-              <text x="-4" y="-15" text-anchor="middle" font-size="7" font-weight="900" fill="#a16207">R$</text>
-            </g>
+          <g [attr.transform]="'rotate(' + (andando() ? direcao() * 6 : 0) + ')'">
+            <image class="corpo" href="/pixel/personagem.png" x="-24" y="-56" width="48" height="61"/>
           </g>
         </g>
       </svg>

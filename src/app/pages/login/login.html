@@ -1,14 +1,14 @@
 <div class="min-h-screen bg-slate-900 text-slate-100 flex font-sans overflow-hidden">
 
-  <!-- Fundo decorativo -->
-  <div class="absolute inset-0 pointer-events-none overflow-hidden">
-    <div class="absolute -top-40 -left-40 w-[600px] h-[600px] bg-emerald-600/10 rounded-full blur-[120px]"></div>
-    <div class="absolute -bottom-40 -right-40 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[120px]"></div>
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-emerald-900/5 rounded-full blur-[100px]"></div>
+  <!-- Fundo: paisagem pixel art (morros, caminho e a cidade com a casa da moeda e o banco central) -->
+  <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <img src="/pixel/login_celular.webp" alt="" class="absolute inset-0 w-full h-full object-cover lg:hidden pixelado">
+    <img src="/pixel/login_pc.webp" alt="" class="absolute inset-0 w-full h-full object-cover hidden lg:block pixelado">
+    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/10 via-slate-950/20 to-slate-950/60"></div>
   </div>
 
   <!-- Painel Esquerdo (Branding) -->
-  <div class="hidden lg:flex w-2/5 flex-col justify-between p-12 relative border-r border-slate-800/50">
+  <div class="hidden lg:flex w-2/5 flex-col justify-between p-12 relative bg-slate-950/75 backdrop-blur-sm">
 
     <!-- Logo -->
     <div class="flex items-center gap-3">
@@ -64,8 +64,8 @@
   </div>
 
   <!-- Painel Direito (Formulário) -->
-  <div class="flex-1 flex items-center justify-center p-6 lg:p-12 relative z-10">
-    <div class="w-full max-w-md animate-fade-in">
+  <div class="flex-1 flex items-center justify-center p-3 sm:p-6 lg:p-12 relative z-10">
+    <div class="w-full max-w-md animate-fade-in bg-slate-950/80 backdrop-blur-md border border-slate-700/60 rounded-3xl p-4 sm:p-7 shadow-2xl">
 
       <!-- Logo mobile -->
       <div class="flex items-center gap-3 mb-10 lg:hidden">
