@@ -36,6 +36,8 @@
     transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
+  /* Exceção: o "carregando" é status, não enfeite. Sem ele parece travado, então gira devagar. */
+  .animate-spin { animation: spin 1.5s linear infinite !important; }
 }
 
 /* "?" de ajuda (details/summary): some o triângulo padrão do navegador */
