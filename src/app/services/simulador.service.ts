@@ -32,6 +32,16 @@ export interface Historico {
   variacaoPeriodo?: number;
 }
 
+/** GET /simulador/evolucao/{id}?periodo=&codigo= : quanto a carteira valia em cada dia */
+export interface Evolucao {
+  periodo: Periodo;
+  codigo: string | null;    // null = todos os ativos juntos
+  pontos: { data: string; valor: number; investido: number; agora?: boolean }[];
+  operacoes: { data: string; codigo: string; tipo: 'INVESTIMENTO' | 'RESGATE'; moedas: number; indice: number }[];
+  ganhoPeriodo?: number;    // quanto o mercado mexeu no dinheiro no período (sem contar o que entrou/saiu)
+  aviso: string;
+}
+
 export interface Posicao {
   codigo: string;
   nome: string;
@@ -77,6 +87,12 @@ export class SimuladorService {
 
   historico(codigo: string, periodo: Periodo): Observable<Historico> {
     return this.http.get<Historico>(`${this.api}/historico/${encodeURIComponent(codigo)}`, { params: { periodo } });
+  }
+
+  evolucao(jogadorId: number, periodo: Periodo, codigo?: string | null): Observable<Evolucao> {
+    const params: Record<string, string> = { periodo };
+    if (codigo) params['codigo'] = codigo;
+    return this.http.get<Evolucao>(`${this.api}/evolucao/${jogadorId}`, { params });
   }
 
   ativos(): Observable<Ativo[]> {
