@@ -18,12 +18,12 @@ colors:
   pontilhado: "#8f7a82"
 typography:
   headline:
-    fontFamily: "Pixelify Sans, Atkinson Hyperlegible, sans-serif"
+    fontFamily: "Jersey 15, Atkinson Hyperlegible, sans-serif"
     fontSize: "1.875rem"
     fontWeight: 700
     lineHeight: 1.25
   title:
-    fontFamily: "Pixelify Sans, Atkinson Hyperlegible, sans-serif"
+    fontFamily: "Jersey 15, Atkinson Hyperlegible, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1.4
@@ -130,7 +130,7 @@ components:
 
 O FinQuest é um jogo de pixel art pastel com cara de lápis de cor. O fundo é céu pastel dentro de uma moldura de grama, as áreas de leitura são páginas de papel com contorno grosso de tinta, e o progresso aparece como coisa que se coleciona: lição feita é figurinha colada, a próxima lição é o espaço pontilhado que falta colar. Toda a arte vem do Midjourney (peças em `public/pixel/`, prompts registrados em `docs/prompts_midjourney.md`), e o código imita a mesma gramática: cores em poucos degraus fixos, contorno escuro de 2 a 4 px, cantos retos, nada de degradê.
 
-A densidade é de app de celular: blocos grandes, alvos de toque de 44 a 60 px, texto curto. A leitura vem antes do enfeite. Os títulos falam a língua do jogo em Pixelify Sans; tudo que precisa ser lido com precisão (frases, números, saldo) fica em Atkinson Hyperlegible, feita para leitura fácil.
+A densidade é de app de celular: blocos grandes, alvos de toque de 44 a 60 px, texto curto. A leitura vem antes do enfeite. Os títulos falam a língua do jogo em Jersey 15; tudo que precisa ser lido com precisão (frases, números, saldo) fica em Atkinson Hyperlegible, feita para leitura fácil.
 
 O mundo recusa o painel escuro de cartões de número com brilho e degradê roxo que o app usava antes.
 
@@ -139,7 +139,7 @@ O mundo recusa o painel escuro de cartões de número com brilho e degradê roxo
 - Cantos retos em tudo; contorno de tinta de 2 a 4 px.
 - Cores chapadas em degraus fixos, sem degradê.
 - Progresso em blocos de pixel, figurinhas e espaços pontilhados.
-- Títulos em Pixelify Sans, números e texto corrido em Atkinson Hyperlegible.
+- Títulos em Jersey 15, números e texto corrido em Atkinson Hyperlegible.
 - Movimento curto, uma vez só, e nenhum quando o sistema pede menos movimento.
 
 ## Colors
@@ -177,23 +177,23 @@ Paleta pastel tirada das próprias peças do Midjourney: verdes de gramado, pape
 
 ## Typography
 
-**Display Font:** Pixelify Sans (com Atkinson Hyperlegible e sans-serif como reserva)
+**Display Font:** Jersey 15 (com Atkinson Hyperlegible e sans-serif como reserva). Trocou a Pixelify Sans em dez/2026: no tamanho de botão o C da Pixelify virava O e o j parecia J. A Jersey só tem um peso e é servida com `size-adjust: 118%`, então os tamanhos das telas continuam os mesmos.
 **Body Font:** Atkinson Hyperlegible (com a pilha sans do sistema)
 
-**Character:** Pixelify dá a voz de jogo de 8 bits aos títulos e rótulos curtos; Atkinson, desenhada para baixa visão, carrega tudo que precisa ser lido sem engano. As duas fontes são servidas pelo próprio site (`public/fonts`, woff2 com `font-display: swap`).
+**Character:** Jersey 15 dá a voz de jogo de 8 bits aos títulos e rótulos curtos; Atkinson, desenhada para baixa visão, carrega tudo que precisa ser lido sem engano. As duas fontes são servidas pelo próprio site (`public/fonts`, woff2 com `font-display: swap`).
 
 ### Hierarchy
-- **Headline** (Pixelify 700, 1.5rem no celular e 1.875rem no PC, 1.25): título da página do álbum e de modais.
-- **Title** (Pixelify 700, 1.25rem): título do cabeçalho, título de seção (Missões), nome da próxima lição. Rótulos da faixa de progresso (Nível, Vidas, Ofensiva) usam 1rem a 1.25rem.
+- **Headline** (Jersey 15, 1.5rem no celular e 1.875rem no PC, 1.25): título da página do álbum e de modais.
+- **Title** (Jersey 15, 1.25rem): título do cabeçalho, título de seção (Missões), nome da próxima lição. Rótulos da faixa de progresso (Nível, Vidas, Ofensiva) usam 1rem a 1.25rem.
 - **Numeral Display** (Atkinson 700, 2.25rem no celular e 3rem no PC, 1): número da próxima lição.
 - **Numeral** (Atkinson 700, 1.125rem a 1.25rem, 1, algarismos tabulares): nível, vidas, ofensiva, saldo, ordem das figurinhas.
 - **Body** (Atkinson 400, 0.875rem): frases de apoio, ajudas, contagem de figurinhas.
 - **Label** (Atkinson 700, 0.75rem): recompensas, nome das abas, títulos curtos de figurinha (13px no tablet), itens de menu em 15px.
 
 ### Named Rules
-**The Número Não É Pixel Rule.** Todo algarismo usa Atkinson Hyperlegible, mesmo dentro de um título em Pixelify (como em "Nível 3", onde o 3 vai em `font-sans`). No Pixelify o 5 parece S e outros dígitos se confundem; em app de dinheiro isso não pode acontecer.
+**The Número Não É Pixel Rule.** Todo algarismo usa Atkinson Hyperlegible, mesmo dentro de um título em Jersey 15 (como em "Nível 3", onde o 3 vai em `font-sans`). Em fonte pixel os dígitos se confundem (na antiga Pixelify o 5 parecia S); em app de dinheiro isso não pode acontecer.
 
-**The Pixel Só Para Curto Rule.** Pixelify vai em títulos e rótulos de poucas palavras. Texto de botão vai em Atkinson negrito: o C maiúsculo da Pixelify é quase fechado e "Começar" virava "Oomeçar". As ligaduras da Pixelify ficam desligadas (`.font-pixel`), porque "fi" quebrava. Frase corrida, ajuda e qualquer coisa com mais de uma linha de leitura vai em Atkinson.
+**The Pixel Só Para Curto Rule.** Jersey 15 vai em títulos e rótulos de poucas palavras. Texto de botão vai em Atkinson negrito, a ação tem que ser lida sem esforço. As ligaduras da Jersey 15 ficam desligadas (`.font-pixel`), porque "fi" quebrava. Frase corrida, ajuda e qualquer coisa com mais de uma linha de leitura vai em Atkinson.
 
 ## Layout
 
@@ -244,14 +244,14 @@ Apertáveis e sólidos, como botão de fliperama.
 ### Navigation
 - **Menu lateral (PC e gaveta no celular):** fundo grama da moldura, divisórias de tinta de 3 px. Itens em Atkinson negrito 15px com ícone pixel PNG de 24 px (`public/pixel/icone_*.png`, recortados da folha "Ícones da interface 2"); hover em grama; item ativo vira um retângulo de papel com contorno de tinta de 3 px. No rodapé, cartão de papel do Mentor IA com o cofrinho professor.
 - **Barra de baixo (celular):** papel com contorno superior de tinta, 5 abas (Início, Mapa, Objetivos, Investir, Mais) com ícone pixel PNG de 28 px e rótulo de 0.75rem. "Mais" são três quadradinhos de tinta. Inativa em tinta suave; ativa em grama funda com um traço de 5 px no topo, para não depender só da cor.
-- **Cabeçalho:** grama da moldura, título em Pixelify, saudação em Atkinson, chip de saldo (moeda pixel e número em papel com contorno, leva ao extrato) e avatar quadrado com selo do nível em moeda.
+- **Cabeçalho:** grama da moldura, título em Jersey 15, saudação em Atkinson, chip de saldo (moeda pixel e número em papel com contorno, leva ao extrato) e avatar quadrado com selo do nível em moeda.
 
 ### Faixa de Progresso
 Uma página de papel dividida em três colunas por linhas de tinta: Nível (barra de 10 blocos moeda e XP com raio pixel), Vidas (corações pixel; vazios em cinza translúcido) e Ofensiva (foguinho pixel 8x8 e "Hoje feito" em grama funda). Cada coluna tem um botão "?" quadrado de 2 px que abre uma ajuda em papel.
 
 ### Página do Álbum (componente assinatura)
 - **Figurinha colada:** fundo pastel em rodízio (céu, pêssego, moeda, grama), borda branca de 4 px, contorno de tinta de 3 px, giro leve, número no canto, bandeira pixel, desenho pixel do Midjourney e título curto. Ao abrir a página, cada figurinha assenta uma vez (420 ms, `cubic-bezier(0.16, 1, 0.3, 1)`, 50 ms de atraso entre elas).
-- **Espaço da próxima lição:** fundo creme, borda tracejada rosa ameixa de 3 px, número grande rosa ameixa, título em Pixelify, prêmio em XP e moedas com ícones pixel, fantasma da figurinha a 25% em cinza, botão principal Começar embaixo.
+- **Espaço da próxima lição:** fundo creme, borda tracejada rosa ameixa de 3 px, número grande rosa ameixa, título em Jersey 15, prêmio em XP e moedas com ícones pixel, fantasma da figurinha a 25% em cinza, botão principal Começar embaixo.
 - **Espaço vazio:** só borda tracejada pontilhado de 3 px, número e título em tinta suave.
 - **Carregando:** esqueleto no formato da página com listras de 8 px em dois tons de papel, nunca a palavra "Carregando".
 
@@ -261,7 +261,7 @@ Progresso nunca é barra lisa: uma fileira de blocos com contorno de tinta de 2 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usar Atkinson Hyperlegible em todo algarismo, inclusive dentro de títulos em Pixelify.
+- **Do** usar Atkinson Hyperlegible em todo algarismo, inclusive dentro de títulos em Jersey 15.
 - **Do** contornar toda superfície com tinta (#452835) de 3 px, ou 2 px em elementos pequenos, com cantos retos.
 - **Do** tirar imagens do Midjourney no estilo pixel art lápis de cor pastel e registrar o prompt em `docs/prompts_midjourney.md`.
 - **Do** mostrar progresso em blocos, figurinhas e espaços tracejados.
@@ -272,7 +272,7 @@ Progresso nunca é barra lisa: uma fileira de blocos com contorno de tinta de 2 
 ### Don't:
 - **Don't** usar degradê, brilho ou desfoque de fundo; cada cor é um tom chapado.
 - **Don't** arredondar cantos de cartões, botões, campos ou foco no mundo novo.
-- **Don't** escrever números em Pixelify Sans; o 5 vira S.
+- **Don't** escrever números na fonte pixel; dígito pixel se confunde (na antiga Pixelify o 5 virava S).
 - **Don't** usar preto ou cinza neutro para texto e contorno; use a tinta ameixa.
 - **Don't** dar o degrau sólido de botão a algo que não se aperta.
 - **Don't** voltar ao painel escuro de cartões de número com degradê roxo, nem copiar estilo das telas ainda não migradas.

@@ -30,7 +30,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ['"Atkinson Hyperlegible"', ...defaultTheme.fontFamily.sans],
-        pixel: ['"Pixelify Sans"', '"Atkinson Hyperlegible"', 'sans-serif'],
+        pixel: ['"Jersey 15"', '"Atkinson Hyperlegible"', 'sans-serif'],
       },
     },
   },

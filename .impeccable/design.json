@@ -20,9 +20,9 @@
       "pontilhado": { "role": "neutral", "displayName": "Pontilhado", "canonical": "#8f7a82", "tonalRamp": ["#3d2e35", "#54444b", "#6c5a61", "#816d75", "#8f7a82", "#b6a9ae", "#d2cacd", "#eeebec"] }
     },
     "typographyMeta": {
-      "headline": { "displayName": "Headline", "purpose": "Título da página do álbum e de modais, em Pixelify Sans. 1.5rem no celular, 1.875rem no PC." },
+      "headline": { "displayName": "Headline", "purpose": "Título da página do álbum e de modais, em Jersey 15. 1.5rem no celular, 1.875rem no PC." },
       "title": { "displayName": "Title", "purpose": "Título do cabeçalho, títulos de seção, texto do botão principal, nome da próxima lição." },
-      "numeral-display": { "displayName": "Numeral Display", "purpose": "Número grande da próxima lição. Sempre Atkinson: no Pixelify o 5 parece S." },
+      "numeral-display": { "displayName": "Numeral Display", "purpose": "Número grande da próxima lição. Sempre Atkinson: em fonte pixel os dígitos se confundem." },
       "numeral": { "displayName": "Numeral", "purpose": "Nível, vidas, ofensiva, saldo e ordem das figurinhas, com algarismos tabulares." },
       "body": { "displayName": "Body", "purpose": "Frases de apoio, ajudas e contagens." },
       "label": { "displayName": "Label", "purpose": "Recompensas, rótulos de aba e títulos curtos de figurinha." }
@@ -82,7 +82,7 @@
       "refersTo": "card-papel",
       "description": "Toda área de leitura: papel, contorno de tinta de 3px e sombra de folha sobre a grama.",
       "html": "<section class=\"ds-papel\"><h2 class=\"ds-papel-titulo\">Missões</h2><p class=\"ds-papel-texto\">Nenhuma missão ativa agora.</p></section>",
-      "css": ".ds-papel { background: #f4fbfc; color: #452835; border: 3px solid #452835; border-radius: 0; box-shadow: 0 6px 12px -4px rgba(69, 40, 53, 0.35); padding: 16px; } .ds-papel-titulo { margin: 0; font-family: 'Pixelify Sans', sans-serif; font-size: 1.25rem; font-weight: 700; } .ds-papel-texto { margin: 8px 0 0; font-family: 'Atkinson Hyperlegible', sans-serif; font-size: 0.875rem; }"
+      "css": ".ds-papel { background: #f4fbfc; color: #452835; border: 3px solid #452835; border-radius: 0; box-shadow: 0 6px 12px -4px rgba(69, 40, 53, 0.35); padding: 16px; } .ds-papel-titulo { margin: 0; font-family: 'Jersey 15', sans-serif; font-size: 1.25rem; font-weight: 700; } .ds-papel-texto { margin: 8px 0 0; font-family: 'Atkinson Hyperlegible', sans-serif; font-size: 0.875rem; }"
     },
     {
       "name": "Figurinha Colada",
@@ -98,7 +98,7 @@
       "refersTo": "espaco-proxima",
       "description": "O espaço que falta colar: creme com borda tracejada rosa ameixa, número grande e botão Começar.",
       "html": "<div class=\"ds-proxima\"><span class=\"ds-proxima-num\">3</span><h3 class=\"ds-proxima-titulo\">Necessidades x desejos</h3><p class=\"ds-proxima-premio\">+100 XP · +25 moedas</p></div>",
-      "css": ".ds-proxima { display: flex; flex-direction: column; padding: 12px; background: #fff2c4; color: #452835; border: 3px dashed #a8485f; border-radius: 0; } .ds-proxima-num { font-family: 'Atkinson Hyperlegible', sans-serif; font-size: 2.25rem; font-weight: 700; line-height: 1; color: #a8485f; } .ds-proxima-titulo { margin: 8px 0 0; font-family: 'Pixelify Sans', sans-serif; font-size: 1.125rem; font-weight: 700; } .ds-proxima-premio { margin: 8px 0 0; font-family: 'Atkinson Hyperlegible', sans-serif; font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; }"
+      "css": ".ds-proxima { display: flex; flex-direction: column; padding: 12px; background: #fff2c4; color: #452835; border: 3px dashed #a8485f; border-radius: 0; } .ds-proxima-num { font-family: 'Atkinson Hyperlegible', sans-serif; font-size: 2.25rem; font-weight: 700; line-height: 1; color: #a8485f; } .ds-proxima-titulo { margin: 8px 0 0; font-family: 'Jersey 15', sans-serif; font-size: 1.125rem; font-weight: 700; } .ds-proxima-premio { margin: 8px 0 0; font-family: 'Atkinson Hyperlegible', sans-serif; font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; }"
     },
     {
       "name": "Barra em Blocos",
@@ -127,25 +127,25 @@
   ],
   "narrative": {
     "northStar": "O Álbum de Figurinhas no Céu",
-    "overview": "O FinQuest é um jogo de pixel art pastel com cara de lápis de cor. O fundo é céu pastel dentro de uma moldura de grama, as áreas de leitura são páginas de papel com contorno grosso de tinta, e o progresso aparece como coisa que se coleciona: lição feita é figurinha colada, a próxima lição é o espaço pontilhado que falta colar. Toda a arte vem do Midjourney (peças em `public/pixel/`, prompts registrados em `docs/prompts_midjourney.md`), e o código imita a mesma gramática: cores em poucos degraus fixos, contorno escuro de 2 a 4 px, cantos retos, nada de degradê.\n\nA densidade é de app de celular: blocos grandes, alvos de toque de 44 a 60 px, texto curto. A leitura vem antes do enfeite. Os títulos falam a língua do jogo em Pixelify Sans; tudo que precisa ser lido com precisão (frases, números, saldo) fica em Atkinson Hyperlegible, feita para leitura fácil.\n\nO mundo recusa o painel escuro de cartões de número com brilho e degradê roxo que o app usava antes.",
+    "overview": "O FinQuest é um jogo de pixel art pastel com cara de lápis de cor. O fundo é céu pastel dentro de uma moldura de grama, as áreas de leitura são páginas de papel com contorno grosso de tinta, e o progresso aparece como coisa que se coleciona: lição feita é figurinha colada, a próxima lição é o espaço pontilhado que falta colar. Toda a arte vem do Midjourney (peças em `public/pixel/`, prompts registrados em `docs/prompts_midjourney.md`), e o código imita a mesma gramática: cores em poucos degraus fixos, contorno escuro de 2 a 4 px, cantos retos, nada de degradê.\n\nA densidade é de app de celular: blocos grandes, alvos de toque de 44 a 60 px, texto curto. A leitura vem antes do enfeite. Os títulos falam a língua do jogo em Jersey 15; tudo que precisa ser lido com precisão (frases, números, saldo) fica em Atkinson Hyperlegible, feita para leitura fácil.\n\nO mundo recusa o painel escuro de cartões de número com brilho e degradê roxo que o app usava antes.",
     "keyCharacteristics": [
       "Grama como chão, papel como página, tinta como contorno.",
       "Cantos retos em tudo; contorno de tinta de 2 a 4 px.",
       "Cores chapadas em degraus fixos, sem degradê.",
       "Progresso em blocos de pixel, figurinhas e espaços pontilhados.",
-      "Títulos em Pixelify Sans, números e texto corrido em Atkinson Hyperlegible.",
+      "Títulos em Jersey 15, números e texto corrido em Atkinson Hyperlegible.",
       "Movimento curto, uma vez só, e nenhum quando o sistema pede menos movimento."
     ],
     "rules": [
       { "name": "The Degraus Fixos Rule", "body": "Cada cor existe em poucos tons chapados, como na arte. Degradê é proibido, inclusive em fundos e barras; profundidade vem de contorno e degrau, não de transição de cor.", "section": "colors" },
       { "name": "The Tinta É o Único Escuro Rule", "body": "Texto, contorno e véu usam a tinta ameixa (#452835), nunca preto nem cinza neutro. O preto quebra o lápis de cor.", "section": "colors" },
       { "name": "The Moeda Chama Rule", "body": "O amarelo moeda cheio é reservado a ação principal e a progresso ganho. Um botão secundário não usa moeda.", "section": "colors" },
-      { "name": "The Número Não É Pixel Rule", "body": "Todo algarismo usa Atkinson Hyperlegible, mesmo dentro de um título em Pixelify (como em \"Nível 3\", onde o 3 vai em `font-sans`). No Pixelify o 5 parece S e outros dígitos se confundem; em app de dinheiro isso não pode acontecer.", "section": "typography" },
-      { "name": "The Pixel Só Para Curto Rule", "body": "Pixelify vai em títulos, rótulos e botões de poucas palavras. Frase corrida, ajuda e qualquer coisa com mais de uma linha de leitura vai em Atkinson.", "section": "typography" },
+      { "name": "The Número Não É Pixel Rule", "body": "Todo algarismo usa Atkinson Hyperlegible, mesmo dentro de um título em Jersey 15 (como em \"Nível 3\", onde o 3 vai em `font-sans`). Em fonte pixel os dígitos se confundem (na antiga Pixelify o 5 parecia S); em app de dinheiro isso não pode acontecer.", "section": "typography" },
+      { "name": "The Pixel Só Para Curto Rule", "body": "Jersey 15 vai em títulos, rótulos e botões de poucas palavras. Frase corrida, ajuda e qualquer coisa com mais de uma linha de leitura vai em Atkinson.", "section": "typography" },
       { "name": "The Só o Botão Tem Degrau Rule", "body": "O degrau sólido embaixo é a marca do que se aperta. Cartão, figurinha e chip não ganham degrau; se ganharem, deixam de parecer papel e passam a parecer botão.", "section": "elevation" }
     ],
     "dos": [
-      "**Do** usar Atkinson Hyperlegible em todo algarismo, inclusive dentro de títulos em Pixelify.",
+      "**Do** usar Atkinson Hyperlegible em todo algarismo, inclusive dentro de títulos em Jersey 15.",
       "**Do** contornar toda superfície com tinta (#452835) de 3 px, ou 2 px em elementos pequenos, com cantos retos.",
       "**Do** tirar imagens do Midjourney no estilo pixel art lápis de cor pastel e registrar o prompt em `docs/prompts_midjourney.md`.",
       "**Do** mostrar progresso em blocos, figurinhas e espaços tracejados.",
@@ -156,7 +156,7 @@
     "donts": [
       "**Don't** usar degradê, brilho ou desfoque de fundo; cada cor é um tom chapado.",
       "**Don't** arredondar cantos de cartões, botões, campos ou foco no mundo novo.",
-      "**Don't** escrever números em Pixelify Sans; o 5 vira S.",
+      "**Don't** escrever números na fonte pixel; dígito pixel se confunde (na antiga Pixelify o 5 virava S).",
       "**Don't** usar preto ou cinza neutro para texto e contorno; use a tinta ameixa.",
       "**Don't** dar o degrau sólido de botão a algo que não se aperta.",
       "**Don't** voltar ao painel escuro de cartões de número com degradê roxo, nem copiar estilo das telas ainda não migradas."

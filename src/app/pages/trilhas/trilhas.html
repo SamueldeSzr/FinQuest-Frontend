@@ -83,7 +83,7 @@
         <!-- Letreiro de cada trilha -->
         <g *ngFor="let f of mapa().faixas">
           <rect x="34" [attr.y]="f.y + 14" width="256" height="62" fill="#f4fbfc" stroke="#452835" stroke-width="3"/>
-          <text x="48" [attr.y]="f.y + 40" fill="#452835" font-size="16" font-weight="700" font-family="Pixelify Sans, sans-serif" style="font-variant-ligatures:none">{{ f.titulo }}</text>
+          <text x="48" [attr.y]="f.y + 40" fill="#452835" font-size="16" font-weight="700" font-family="Jersey 15, sans-serif" style="font-variant-ligatures:none">{{ f.titulo }}</text>
           <text x="48" [attr.y]="f.y + 63" fill="#6b4a55" font-size="13" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif">Trilha {{ f.nivel.numNivel }}<tspan *ngIf="f.nivel.liberada" fill="#452835"> · {{ f.nivel.concluidas }} de {{ f.nivel.total }} feitas</tspan></text>
           <image *ngIf="!f.nivel.liberada" href="/pixel/icone_cadeado.png" x="258" [attr.y]="f.y + 46" width="20" height="22" aria-hidden="true"/>
         </g>
