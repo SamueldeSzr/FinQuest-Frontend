@@ -228,6 +228,7 @@ https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art icon set, 8 
 Mesmo estilo da figurinha 1 (nota com a moedinha de olhos). Pode gerar todas de uma vez; salve cada escolhida em `public/pixel/licao_N.png` (N = número da lição). O fundo rosa/magenta é recortado depois.
 
 - **1. O que é dinheiro?** ✅ escolhida: `https://cdn.midjourney.com/542b8713-f463-48d2-a4ec-adfa0fd3c1dc/0_2.png`
+- **2 a 9** ✅ geradas numa folha só (grade 4x2, sem sombra) e separadas pelo script de recorte: `https://cdn.midjourney.com/a59a5d41-02c1-4830-9f0c-909f60c0c31c/0_0.png`
 
 **2. Renda e despesas** (salvar como `licao_2.png`)
 
