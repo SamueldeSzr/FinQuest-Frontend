@@ -7,3 +7,17 @@
   content: ''; position: absolute; top: 0; left: 22%; right: 22%;
   height: 5px; background: #2f6b2a;
 }
+
+/* Nuvens pixel no céu do álbum: atravessam devagar da esquerda pra direita, cada uma no seu ritmo.
+   O atraso negativo espalha as nuvens já no primeiro quadro (não nascem todas juntas na borda). */
+.nuvem {
+  position: absolute; left: 0; opacity: 0.9;
+  animation: nuvem-passa var(--dur, 80s) linear infinite;
+  animation-delay: var(--atraso, 0s);
+}
+@keyframes nuvem-passa {
+  from { transform: translateX(-200px); }
+  to { transform: translateX(calc(100vw + 40px)); }
+}
+/* Com "reduzir movimento" a animação desliga: cada nuvem fica parada no seu lugar, sem empilhar na borda. */
+@media (prefers-reduced-motion: reduce) { .nuvem { left: var(--x, 0); } }
