@@ -95,7 +95,7 @@
                   <span class="text-xl font-bold leading-none">{{ f.ordem }}</span>
                   <img src="/pixel/icone_bandeira.png" alt="" class="w-4 h-5 object-contain">
                 </span>
-                <img [src]="desenho(f.ordem)" alt="" class="flex-1 min-h-0 w-full object-contain my-1 pixelado">
+                <img [src]="desenho(f.ordem, f.id)" alt="" class="flex-1 min-h-0 w-full object-contain my-1 pixelado">
                 <span class="text-xs sm:text-[13px] font-bold leading-tight line-clamp-2">{{ f.titulo }}</span>
               </a>
 
@@ -104,7 +104,7 @@
                 <span class="flex items-start justify-between gap-2">
                   <span class="text-4xl lg:text-5xl font-bold leading-none text-fq-rosa-escura">{{ f.ordem }}</span>
                   <!-- fantasma da figurinha que você vai ganhar -->
-                  <img [src]="desenho(f.ordem)" alt="" class="w-14 h-14 lg:w-16 lg:h-16 object-contain opacity-30 grayscale pixelado">
+                  <img [src]="desenho(f.ordem, f.id)" alt="" class="w-14 h-14 lg:w-16 lg:h-16 object-contain opacity-30 grayscale pixelado">
                 </span>
                 <h3 class="font-pixel text-lg lg:text-2xl font-bold leading-tight mt-1">{{ f.titulo }}</h3>
                 <p *ngIf="proximaLicao() as p" class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-sm font-bold tabular-nums">

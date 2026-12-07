@@ -133,8 +133,11 @@ export class DashboardComponent implements AfterViewChecked, OnInit {
 
   /** Inclinação de "colada à mão", fixa por figurinha (não muda a cada recarga) */
   giro(ordem: number): string { return ['-2deg', '1.5deg', '-1deg', '2deg', '-1.5deg', '1deg'][ordem % 6]; }
+  private readonly LICOES_COM_ARTE = new Set([1]);
   /** Desenho da figurinha: peças pixel do mapa, em rodízio, até cada lição ganhar arte própria no Midjourney */
-  desenho(ordem: number): string {
+  desenho(ordem: number, idLicao?: number): string {
+    // Lições que já ganharam arte própria (public/pixel/licao_N.png, Midjourney)
+    if (idLicao && this.LICOES_COM_ARTE.has(idLicao)) return `/pixel/licao_${idLicao}.png`;
     const pecas = ['enfeite_cofrinho', 'enfeite_moedas', 'enfeite_casa', 'enfeite_bau', 'enfeite_arvore', 'enfeite_banco', 'enfeite_casa_moeda', 'enfeite_moita'];
     return `/pixel/${pecas[(ordem - 1) % pecas.length]}.png`;
   }

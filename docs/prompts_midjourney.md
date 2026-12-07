@@ -222,6 +222,61 @@ https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art icon set, 8 
 
 ---
 
+
+## Figurinhas das lições (licao_N.png)
+
+Mesmo estilo da figurinha 1 (nota com a moedinha de olhos). Pode gerar todas de uma vez; salve cada escolhida em `public/pixel/licao_N.png` (N = número da lição). O fundo rosa/magenta é recortado depois.
+
+- **1. O que é dinheiro?** ✅ escolhida: `https://cdn.midjourney.com/542b8713-f463-48d2-a4ec-adfa0fd3c1dc/0_2.png`
+
+**2. Renda e despesas** (salvar como `licao_2.png`)
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker, a small round gold coin character with two simple dark eyes standing between a small green arrow pointing up on the left and a small red arrow pointing down on the right, simple scene centered with empty space around it, thick dark outline, flat soft colors, top-down 3/4 view, isolated sprite on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers --ar 1:1 --raw --v 8.2
+```
+
+**3. Necessidades x desejos** (salvar como `licao_3.png`)
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker, a small round gold coin character with two simple dark eyes between a bowl of rice and beans on one side and a shiny video game controller on the other side, simple scene centered with empty space around it, thick dark outline, flat soft colors, top-down 3/4 view, isolated sprite on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers --ar 1:1 --raw --v 8.2
+```
+
+**4. O que é poupar?** (salvar como `licao_4.png`)
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker, a pink piggy bank with a small round gold coin character with two simple dark eyes dropping into the slot on its back, simple scene centered with empty space around it, thick dark outline, flat soft colors, top-down 3/4 view, isolated sprite on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers --ar 1:1 --raw --v 8.2
+```
+
+**5. Reserva de emergência** (salvar como `licao_5.png`)
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker, a small sturdy wooden chest with a red cross on the lid, slightly open, with a small round gold coin character with two simple dark eyes peeking out, simple scene centered with empty space around it, thick dark outline, flat soft colors, top-down 3/4 view, isolated sprite on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers --ar 1:1 --raw --v 8.2
+```
+
+**6. Criando um orçamento** (salvar como `licao_6.png`)
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker, a small open notebook with a few drawn lines and a pencil, a small round gold coin character with two simple dark eyes sitting on the page, simple scene centered with empty space around it, thick dark outline, flat soft colors, top-down 3/4 view, isolated sprite on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers --ar 1:1 --raw --v 8.2
+```
+
+**7. O que são juros?** (salvar como `licao_7.png`)
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker, a small round gold coin character with two simple dark eyes next to a tiny sprout growing out of a small pile of gold coins, simple scene centered with empty space around it, thick dark outline, flat soft colors, top-down 3/4 view, isolated sprite on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers --ar 1:1 --raw --v 8.2
+```
+
+**8. Juros simples x compostos** (salvar como `licao_8.png`)
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker, two small stacks of gold coins side by side, the left one short and the right one much taller like a staircase, a small round gold coin character with two simple dark eyes on top of the tall stack, simple scene centered with empty space around it, thick dark outline, flat soft colors, top-down 3/4 view, isolated sprite on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers --ar 1:1 --raw --v 8.2
+```
+
+**9. Uso consciente do crédito** (salvar como `licao_9.png`)
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker, a plain credit card with a small padlock on it, a small round gold coin character with two simple dark eyes standing next to it holding a tiny shield, simple scene centered with empty space around it, thick dark outline, flat soft colors, top-down 3/4 view, isolated sprite on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers --ar 1:1 --raw --v 8.2
+```
+
 ## Lista final pra baixar (salvar em `src/assets/pixel/` com estes nomes)
 
 | Arquivo | Link |
