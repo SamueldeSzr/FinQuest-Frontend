@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* Fundo da página: céu. Sem isto, ao puxar a tela além do fim aparecia o azul marinho antigo. */
-html, body { background: #a2d7e7; }
+html, body { background: #c4e2e8; }
 
 /* Fontes servidas pelo próprio site (public/fonts): Jersey 15 nos títulos, Atkinson Hyperlegible no texto
    (feita pra leitura fácil, bom pra público leigo de qualquer idade).

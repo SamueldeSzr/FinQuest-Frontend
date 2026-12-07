@@ -8,6 +8,7 @@ colors:
   creme: "#fff2c4"
   grama: "#9bd759"
   grama-escura: "#7bc454"
+  ceu-fundo: "#c4e2e8"
   moldura: "#efe6d4"
   moldura-escura: "#e2d5bd"
   grama-funda: "#2f6b2a"
@@ -154,7 +155,7 @@ Paleta pastel tirada das próprias peças do Midjourney: verdes de gramado, pape
 
 ### Secondary
 - **Gramado** (grama): blocos cheios das barras de missão e hover do menu. Não é mais fundo de página: verde demais cansava.
-- **Areia da Moldura** (moldura, em teste): cabeçalho e menu lateral, a moldura em volta da página; moldura-escura no passar do mouse. Trocou a grama-escura, que brigava com o céu. No céu das telas do álbum passam nuvens pixel (papel com a base em azul bem claro), devagar e atrás do conteúdo; com "reduzir movimento" ficam paradas.
+- **Areia da Moldura** (moldura, em teste): cabeçalho e menu lateral, a moldura em volta da página; moldura-escura no passar do mouse. Trocou a grama-escura, que brigava com o céu. O fundo das telas do álbum é o céu suave (ceu-fundo, #c4e2e8), mais cinzento que o céu, pra não brigar com a areia; o céu forte continua nos selos e no pódio. Na paisagem das telas de fora passam gaivotas pixel em V, em tinta quase preta, batendo as asas em dois quadros. No céu das telas do álbum passam nuvens pixel (papel com a base em azul bem claro), devagar e atrás do conteúdo; com "reduzir movimento" ficam paradas.
 - **Grama Funda** (grama-funda): o verde legível. Aba ativa da barra de baixo, "Hoje feito", missão concluída, hover de link.
 
 ### Tertiary

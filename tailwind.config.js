@@ -16,6 +16,7 @@ module.exports = {
           papel: '#f4fbfc',          // página do álbum
           grama: '#9bd759',          // fundo
           'grama-escura': '#7bc454', // moldura (antes; em teste a areia)
+          'ceu-fundo': '#c4e2e8',    // céu suave atrás das telas do álbum (combina com a moldura areia)
           moldura: '#efe6d4',        // areia: cabeçalho e menu (teste, trocou o cinza)
           'moldura-escura': '#e2d5bd', // passar o mouse no menu
           'grama-funda': '#2f6b2a',  // aba ativa, texto verde legível

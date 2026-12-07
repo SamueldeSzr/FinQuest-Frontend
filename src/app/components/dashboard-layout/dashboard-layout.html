@@ -1,4 +1,4 @@
-<div class="fq min-h-screen bg-fq-ceu text-fq-tinta flex font-sans overflow-hidden w-full">
+<div class="fq min-h-screen bg-fq-ceu-fundo text-fq-tinta flex font-sans overflow-hidden w-full">
 
   <!-- ══════════ OVERLAY MOBILE ══════════ -->
   <div *ngIf="sidebarAberta()"
@@ -104,7 +104,7 @@
   </aside>
 
   <!-- ══════════ ÁREA PRINCIPAL ══════════ -->
-  <main class="flex-1 flex flex-col h-screen relative overflow-hidden min-w-0" [class.bg-fq-ceu]="tema === 'album'">
+  <main class="flex-1 flex flex-col h-screen relative overflow-hidden min-w-0" [class.bg-fq-ceu-fundo]="tema === 'album'">
     <!-- Decoração de fundo: nuvens pixel passando no céu (só nas telas do álbum; param com "reduzir movimento") -->
     <div *ngIf="tema === 'album'" class="absolute inset-x-0 top-16 lg:top-20 bottom-0 overflow-hidden pointer-events-none" aria-hidden="true">
       <div class="nuvem" style="top: 6%; width: 112px; --dur: 70s; --atraso: -10s; --x: 8%"><svg viewBox="0 0 16 7" shape-rendering="crispEdges" class="w-full h-auto block"><path fill="#f4fbfc" d="M5 0h4v1h-4zM3 1h8v1h-8zM2 2h10v1h-10zM13 2h2v1h-2zM1 3h15v1h-15zM0 4h16v1h-16z"/><path fill="#d6edf4" d="M0 5h16v1h-16zM2 6h12v1h-12z"/></svg></div>
