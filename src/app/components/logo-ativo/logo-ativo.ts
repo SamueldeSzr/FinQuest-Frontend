@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="rounded-xl overflow-hidden shrink-0 flex items-center justify-center font-black"
+    <div class="border-2 border-fq-tinta overflow-hidden shrink-0 flex items-center justify-center font-black text-fq-tinta"
          [style.width.px]="tamanho" [style.height.px]="tamanho"
          [ngClass]="mostrarImagem() ? 'bg-white' : cor"
          [attr.aria-hidden]="true">
@@ -36,11 +36,11 @@ export class LogoAtivo {
 
   get cor() {
     return ({
-      ACAO: 'bg-sky-500/20 text-sky-300',
-      FII: 'bg-amber-500/20 text-amber-300',
-      ETF: 'bg-violet-500/20 text-violet-300',
-      CRIPTO: 'bg-orange-500/20 text-orange-300',
-      RENDA_FIXA: 'bg-emerald-500/20 text-emerald-300',
-    } as Record<string, string>)[this.tipo] ?? 'bg-slate-700 text-slate-300';
+      ACAO: 'bg-fq-ceu',
+      FII: 'bg-fq-moeda',
+      ETF: 'bg-fq-pessego',
+      CRIPTO: 'bg-fq-creme',
+      RENDA_FIXA: 'bg-fq-grama',
+    } as Record<string, string>)[this.tipo] ?? 'bg-fq-papel';
   }
 }

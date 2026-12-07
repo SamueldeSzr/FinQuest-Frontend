@@ -1,472 +1,478 @@
-<app-dashboard-layout title="Simulador de Investimentos">
-  <div class="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-5 lg:space-y-6">
+<app-dashboard-layout title="Simulador" tema="album">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto flex flex-col gap-5 lg:gap-6 text-fq-tinta">
 
     <div class="flex items-center justify-between gap-3">
-      <div>
-        <h2 class="text-xl lg:text-2xl font-bold text-white">Simulador de Investimentos</h2>
-        <p class="text-slate-400 text-xs sm:text-sm">Suas moedas em ativos de verdade. <span class="whitespace-nowrap">1 moeda = R$ 1,00.</span></p>
-      </div>
-      <a routerLink="/ranking" class="text-sm text-emerald-400 font-medium hover:text-emerald-300 shrink-0 min-h-[44px] flex items-center">Ranking &rarr;</a>
+      <p>Invista suas moedas em ativos de verdade, sem risco real. <span class="whitespace-nowrap font-bold">1 moeda = R$ 1,00.</span></p>
+      <a routerLink="/ranking" class="shrink-0 min-h-[44px] flex items-center gap-1 text-sm font-bold underline underline-offset-4 decoration-2 hover:text-fq-grama-funda">
+        Ranking
+        <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
+      </a>
     </div>
 
-    <div *ngIf="mensagem()" class="flex items-start gap-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-sm rounded-2xl px-4 py-3">
-      <span class="flex-1">✓ {{ mensagem() }}</span>
-      <button (click)="mensagem.set('')" class="text-emerald-300 hover:text-white w-11 h-11 -m-2" aria-label="Fechar aviso">✕</button>
+    <div *ngIf="mensagem()" role="status" class="flex items-start gap-2 border-[3px] border-fq-grama-funda bg-[#e3f5cf] px-3 py-2 font-bold text-fq-grama-funda">
+      <svg class="w-4 h-4 mt-1 shrink-0" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
+      <span class="flex-1">{{ mensagem() }}</span>
+      <button (click)="mensagem.set('')" class="w-11 h-11 -m-2 flex items-center justify-center hover:bg-fq-papel" aria-label="Fechar aviso">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
+      </button>
     </div>
 
-    <p *ngIf="carregando()" class="text-slate-400 text-sm">Carregando o simulador...</p>
-    <p *ngIf="erro()" class="text-red-400 text-sm">{{ erro() }}</p>
+    <div *ngIf="carregando()" class="flex flex-col gap-5" aria-hidden="true">
+      <div class="h-80 fq-esqueleto"></div>
+      <div class="h-20 fq-esqueleto"></div>
+    </div>
+    <p *ngIf="carregando()" class="sr-only" role="status">Carregando o simulador</p>
+    <p *ngIf="erro()" role="alert" class="border-[3px] border-fq-rosa-escura bg-[#fbe3e6] p-3 font-bold text-fq-rosa-escura">{{ erro() }}</p>
 
     <ng-container *ngIf="!carregando() && !erro()">
 
       <!-- ═══ Minha evolução: o gráfico do topo ═══ -->
-      <section class="bg-slate-800/60 border border-slate-700 rounded-3xl p-4 sm:p-6" aria-labelledby="titulo-evolucao">
+      <section class="fq-papel p-4 sm:p-6" aria-labelledby="titulo-evolucao">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <p id="titulo-evolucao" class="text-xs text-slate-400 font-bold uppercase tracking-wider">
+            <h2 id="titulo-evolucao" class="font-pixel text-xl lg:text-2xl font-bold leading-tight">
               {{ codigoEvo() ? 'Seu dinheiro em ' + codigoEvo() : 'Seus investimentos valem hoje' }}
-            </p>
-            <p class="text-3xl font-black text-white mt-1">{{ (resumoEvo()?.valor ?? 0) | currency:'BRL' }}</p>
-            <p *ngIf="resumoEvo() as r" class="text-sm mt-1">
-              <span class="text-slate-400">Você colocou {{ r.colocado | currency:'BRL' }} · </span>
-              <span class="font-bold" [ngClass]="r.lucro > 0.004 ? 'text-emerald-400' : r.lucro < -0.004 ? 'text-rose-400' : 'text-slate-300'">
+            </h2>
+            <p class="text-3xl lg:text-4xl font-bold mt-1 tabular-nums">{{ (resumoEvo()?.valor ?? 0) | currency:'BRL' }}</p>
+            <p *ngIf="resumoEvo() as r" class="mt-1 tabular-nums">
+              <span>Você colocou {{ r.colocado | currency:'BRL' }} · </span>
+              <span class="font-bold" [ngClass]="r.lucro > 0.004 ? 'text-fq-grama-funda' : r.lucro < -0.004 ? 'text-fq-rosa-escura' : ''">
                 <ng-container *ngIf="r.lucro > 0.004">▲ lucro de {{ r.lucro | currency:'BRL' }}</ng-container>
                 <ng-container *ngIf="r.lucro < -0.004">▼ prejuízo de {{ -r.lucro | currency:'BRL' }}</ng-container>
                 <ng-container *ngIf="r.lucro >= -0.004 && r.lucro <= 0.004">empatado</ng-container>
               </span>
             </p>
           </div>
-          <button (click)="alternarAjuda('grafico')" class="w-11 h-11 -m-2 shrink-0 flex items-center justify-center rounded-full text-slate-400 hover:text-white"
+          <button (click)="alternarAjuda('grafico')" class="w-11 h-11 -m-1 shrink-0 flex items-center justify-center"
                   [attr.aria-expanded]="ajuda() === 'grafico'" aria-label="Como ler este gráfico">
-            <span class="w-6 h-6 rounded-full border-2 border-current flex items-center justify-center text-xs font-black">?</span>
+            <span class="w-7 h-7 border-2 border-fq-tinta flex items-center justify-center text-sm font-bold hover:bg-fq-creme">?</span>
           </button>
         </div>
 
-        <div *ngIf="ajuda() === 'grafico'" class="mt-3 bg-slate-900/70 border border-sky-500/30 rounded-2xl p-3 text-sm text-slate-300 space-y-1.5">
-          <p><span class="inline-block w-4 h-1 rounded bg-emerald-400 align-middle mr-1.5"></span><b class="text-white">Linha colorida:</b> quanto seus investimentos valiam em cada dia.</p>
-          <p><span class="inline-block w-4 border-t-2 border-dashed border-amber-400 align-middle mr-1.5"></span><b class="text-white">Linha amarela:</b> quanto você tinha colocado. Ela só muda quando você investe ou resgata.</p>
-          <p>Linha colorida <b class="text-emerald-300">acima</b> da amarela = lucro. <b class="text-rose-300">Abaixo</b> = prejuízo.</p>
-          <p><span class="text-emerald-300 font-black">●</span> compra · <span class="text-amber-300 font-black">●</span> resgate. Arraste o dedo no gráfico pra ver cada dia.</p>
+        <div *ngIf="ajuda() === 'grafico'" class="mt-3 border-[3px] border-dashed border-fq-pontilhado bg-fq-creme p-3 text-sm space-y-1.5">
+          <p><span class="inline-block w-4 h-1 bg-fq-grama-funda align-middle mr-1.5"></span><b>Linha cheia:</b> quanto seus investimentos valiam em cada dia.</p>
+          <p><span class="inline-block w-4 border-t-2 border-dashed border-fq-moeda-escura align-middle mr-1.5"></span><b>Linha tracejada:</b> quanto você tinha colocado. Ela só muda quando você investe ou resgata.</p>
+          <p>Linha cheia <b class="text-fq-grama-funda">acima</b> da tracejada = lucro. <b class="text-fq-rosa-escura">Abaixo</b> = prejuízo.</p>
+          <p><span class="inline-block w-2.5 h-2.5 bg-fq-grama-funda border border-fq-tinta align-middle"></span> compra · <span class="inline-block w-2.5 h-2.5 bg-fq-moeda-escura border border-fq-tinta align-middle"></span> resgate. Arraste o dedo no gráfico pra ver cada dia.</p>
         </div>
 
         <!-- Filtro de período -->
-        <div class="flex bg-slate-900/70 border border-slate-700 rounded-xl p-1 mt-4" role="tablist" aria-label="Período do gráfico">
-          <button *ngFor="let per of periodos" role="tab" [attr.aria-selected]="periodoEvo() === per.valor" (click)="trocarPeriodoEvo(per.valor)"
-                  class="flex-1 min-h-[40px] rounded-lg text-sm font-bold transition-colors"
-                  [ngClass]="periodoEvo() === per.valor ? 'bg-emerald-500 text-slate-900' : 'text-slate-400 hover:text-white'">{{ per.nome }}</button>
+        <div class="flex border-[3px] border-fq-tinta mt-4" role="tablist" aria-label="Período do gráfico">
+          <button *ngFor="let per of periodos; let ult = last" role="tab" [attr.aria-selected]="periodoEvo() === per.valor" (click)="trocarPeriodoEvo(per.valor)"
+                  class="flex-1 min-h-[44px] text-sm font-bold transition-colors" [class.border-r-[3px]]="!ult" [class.border-fq-tinta]="!ult"
+                  [ngClass]="periodoEvo() === per.valor ? 'bg-fq-moeda' : 'bg-white hover:bg-fq-creme'">{{ per.nome }}</button>
         </div>
 
         <!-- Filtro de ativo (rola de lado no celular) -->
-        <div *ngIf="carteira()?.posicoes?.length" class="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 mt-2 pb-1" aria-label="Ver só um ativo">
-          <button (click)="trocarCodigoEvo(null)" class="shrink-0 text-xs font-bold px-3 min-h-[36px] rounded-full border transition-colors"
-                  [ngClass]="!codigoEvo() ? 'bg-white text-slate-900 border-white' : 'border-slate-700 text-slate-400 hover:text-white'">Tudo junto</button>
+        <div *ngIf="carteira()?.posicoes?.length" class="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 mt-3 pb-1" aria-label="Ver só um ativo">
+          <button (click)="trocarCodigoEvo(null)" class="shrink-0 text-sm font-bold px-3 min-h-[40px] border-2 border-fq-tinta transition-colors"
+                  [ngClass]="!codigoEvo() ? 'bg-fq-tinta text-fq-papel' : 'bg-white hover:bg-fq-creme'">Tudo junto</button>
           <button *ngFor="let p of carteira()?.posicoes" (click)="trocarCodigoEvo(p.codigo)"
-                  class="shrink-0 flex items-center gap-1.5 text-xs font-bold pl-1 pr-3 min-h-[36px] rounded-full border transition-colors"
-                  [ngClass]="codigoEvo() === p.codigo ? 'bg-white text-slate-900 border-white' : 'border-slate-700 text-slate-400 hover:text-white'">
-            <app-logo-ativo [codigo]="p.codigo" [tipo]="p.tipo" [logoUrl]="logoDe(p.codigo)" [tamanho]="26"></app-logo-ativo>
+                  class="shrink-0 flex items-center gap-1.5 text-sm font-bold pl-1 pr-3 min-h-[40px] border-2 border-fq-tinta transition-colors"
+                  [ngClass]="codigoEvo() === p.codigo ? 'bg-fq-tinta text-fq-papel' : 'bg-white hover:bg-fq-creme'">
+            <app-logo-ativo [codigo]="p.codigo" [tipo]="p.tipo" [logoUrl]="logoDe(p.codigo)" [tamanho]="28"></app-logo-ativo>
             {{ p.codigo }}
           </button>
         </div>
 
         <!-- Gráfico -->
         <div class="relative mt-3">
-          <div *ngIf="carregandoEvo()" class="absolute inset-0 rounded-2xl bg-slate-800/80 animate-pulse z-10" aria-label="Carregando gráfico"></div>
-          <p *ngIf="erroEvo()" class="text-sm text-rose-300 py-6 text-center">{{ erroEvo() }}</p>
+          <div *ngIf="carregandoEvo()" class="absolute inset-0 fq-esqueleto z-10" aria-label="Carregando gráfico"></div>
+          <p *ngIf="erroEvo()" class="font-bold text-fq-rosa-escura py-6 text-center">{{ erroEvo() }}</p>
 
           <!-- Ainda não investiu -->
-          <div *ngIf="!carregandoEvo() && !erroEvo() && !carteira()?.posicoes?.length && !graficoEvo()" class="text-center py-6 px-2">
-            <svg class="w-full h-16 mb-3 text-slate-700" viewBox="0 0 300 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6" aria-hidden="true"><path d="M5 50 L60 42 L110 46 L160 28 L210 32 L295 8"/></svg>
-            <p class="text-sm text-slate-300">Aqui vai aparecer a linha da sua evolução, dia a dia.</p>
-            <p class="text-xs text-slate-500 mt-1">Ela começa no dia do seu primeiro investimento.</p>
-            <button (click)="irParaInvestir()" class="btn-3d mt-4 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold rounded-xl px-5 min-h-[44px]">Fazer meu primeiro investimento</button>
+          <div *ngIf="!carregandoEvo() && !erroEvo() && !carteira()?.posicoes?.length && !graficoEvo()" class="text-center py-6 px-2 border-[3px] border-dashed border-fq-pontilhado">
+            <svg class="w-full h-16 mb-3 text-fq-pontilhado" viewBox="0 0 300 60" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6" aria-hidden="true"><path d="M5 50 L60 42 L110 46 L160 28 L210 32 L295 8"/></svg>
+            <p class="font-bold">Aqui vai aparecer a linha da sua evolução, dia a dia.</p>
+            <p class="text-sm mt-1">Ela começa no dia do seu primeiro investimento.</p>
+            <button (click)="irParaInvestir()" class="fq-botao mt-4 min-h-[48px] px-5 font-sans text-lg font-bold">Fazer meu primeiro investimento</button>
           </div>
 
-          <svg #svgEvo *ngIf="graficoEvo() as g" [attr.viewBox]="'0 0 ' + g.W + ' ' + g.H" class="w-full h-auto block touch-none select-none"
+          <svg #svgEvo *ngIf="graficoEvo() as g" [attr.viewBox]="'0 0 ' + g.W + ' ' + g.H" class="w-full h-auto block touch-none select-none bg-white border-2 border-fq-tinta"
                (pointermove)="apontarEvo($event, svgEvo)" (pointerdown)="apontarEvo($event, svgEvo)" (pointerleave)="apontadoEvo.set(null)"
                role="img" [attr.aria-label]="fraseEvolucao()?.texto ?? 'Gráfico da evolução dos seus investimentos'">
-            <defs>
-              <linearGradient id="areaEvo" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" [attr.stop-color]="g.cor" stop-opacity="0.3"/>
-                <stop offset="1" [attr.stop-color]="g.cor" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <path [attr.d]="g.area" fill="url(#areaEvo)"/>
-            <path [attr.d]="g.degrau" fill="none" stroke="#fbbf24" stroke-width="1.75" stroke-dasharray="5 4"/>
-            <path [attr.d]="g.linha" fill="none" [attr.stroke]="g.cor" stroke-width="2.75" stroke-linejoin="round" stroke-linecap="round"/>
-            <circle *ngFor="let m of g.marcas" [attr.cx]="m.cx" [attr.cy]="m.cy" r="4.5"
-                    [attr.fill]="m.tipo === 'RESGATE' ? '#fbbf24' : '#34d399'" stroke="#0f172a" stroke-width="2"/>
+            <!-- cor do .ts (#34d399 lucro / #fb7185 prejuízo) vira o tom legível do álbum; área chapada, sem degradê -->
+            <path [attr.d]="g.area" [attr.fill]="g.cor === '#34d399' ? '#9bd759' : '#fbb585'" fill-opacity="0.35"/>
+            <path [attr.d]="g.degrau" fill="none" stroke="#b35739" stroke-width="2" stroke-dasharray="5 4"/>
+            <path [attr.d]="g.linha" fill="none" [attr.stroke]="g.cor === '#34d399' ? '#2f6b2a' : '#a8485f'" stroke-width="3" stroke-linejoin="miter" stroke-linecap="square"/>
+            <rect *ngFor="let m of g.marcas" [attr.x]="m.cx - 4.5" [attr.y]="m.cy - 4.5" width="9" height="9"
+                  [attr.fill]="m.tipo === 'RESGATE' ? '#b35739' : '#2f6b2a'" stroke="#452835" stroke-width="2"/>
             <g *ngIf="apontadoEvo() !== null">
-              <line [attr.x1]="g.xs[apontadoEvo()!]" [attr.x2]="g.xs[apontadoEvo()!]" y1="6" [attr.y2]="g.H - 6" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
-              <circle [attr.cx]="g.xs[apontadoEvo()!]" [attr.cy]="g.ys[apontadoEvo()!]" r="6" [attr.fill]="g.cor" stroke="#0f172a" stroke-width="2"/>
+              <line [attr.x1]="g.xs[apontadoEvo()!]" [attr.x2]="g.xs[apontadoEvo()!]" y1="6" [attr.y2]="g.H - 6" stroke="#452835" stroke-width="1" stroke-dasharray="3 3"/>
+              <rect [attr.x]="g.xs[apontadoEvo()!] - 6" [attr.y]="g.ys[apontadoEvo()!] - 6" width="12" height="12" fill="#fed36a" stroke="#452835" stroke-width="2"/>
             </g>
           </svg>
-          <div *ngIf="graficoEvo() && evolucao() as e" class="flex justify-between text-[11px] text-slate-500 mt-1 px-1">
+          <div *ngIf="graficoEvo() && evolucao() as e" class="flex justify-between text-sm mt-1 px-1 tabular-nums">
             <span>{{ rotuloData(e.pontos[0]) }}</span><span>{{ rotuloData(e.pontos[e.pontos.length - 1]) }}</span>
           </div>
         </div>
 
         <!-- Leitura do ponto tocado -->
-        <div *ngIf="pontoApontado() as p" class="mt-3 bg-slate-900/70 border border-slate-700 rounded-2xl p-3 text-sm" aria-live="polite">
-          <p class="text-white font-bold">{{ p.agora ? 'Agora' : (rotuloData(p) + (p.data.length > 10 ? ', na hora da compra' : '')) }}</p>
-          <p class="text-slate-300 mt-0.5">Valia <b class="text-white">{{ p.valor | currency:'BRL' }}</b> · você tinha colocado <b class="text-amber-300">{{ p.investido | currency:'BRL' }}</b></p>
-          <p class="font-bold mt-0.5" [ngClass]="p.lucro > 0.004 ? 'text-emerald-400' : p.lucro < -0.004 ? 'text-rose-400' : 'text-slate-400'">
+        <div *ngIf="pontoApontado() as p" class="mt-3 border-2 border-fq-tinta bg-fq-creme p-3 text-sm tabular-nums" aria-live="polite">
+          <p class="font-bold">{{ p.agora ? 'Agora' : (rotuloData(p) + (p.data.length > 10 ? ', na hora da compra' : '')) }}</p>
+          <p class="mt-0.5">Valia <b>{{ p.valor | currency:'BRL' }}</b> · você tinha colocado <b class="text-fq-moeda-escura">{{ p.investido | currency:'BRL' }}</b></p>
+          <p class="font-bold mt-0.5" [ngClass]="p.lucro > 0.004 ? 'text-fq-grama-funda' : p.lucro < -0.004 ? 'text-fq-rosa-escura' : ''">
             {{ p.lucro > 0.004 ? '▲ Lucro de ' : p.lucro < -0.004 ? '▼ Prejuízo de ' : '● Empatado' }}{{ (p.lucro > 0.004 || p.lucro < -0.004) ? ((p.lucro < 0 ? -p.lucro : p.lucro) | currency:'BRL') : '' }}
           </p>
-          <p *ngFor="let o of p.ops" class="text-xs mt-1" [ngClass]="o.tipo === 'RESGATE' ? 'text-amber-300' : 'text-emerald-300'">
+          <p *ngFor="let o of p.ops" class="mt-1 font-bold" [ngClass]="o.tipo === 'RESGATE' ? 'text-fq-moeda-escura' : 'text-fq-grama-funda'">
             {{ o.tipo === 'RESGATE' ? 'Resgatou' : 'Investiu' }} {{ o.moedas | currency:'BRL' }} {{ o.tipo === 'RESGATE' ? 'de' : 'em' }} {{ o.codigo }}
           </p>
         </div>
-        <p *ngIf="!pontoApontado() && fraseEvolucao() as f" class="mt-3 text-sm font-medium"
-           [ngClass]="f.sinal > 0 ? 'text-emerald-300' : f.sinal < 0 ? 'text-rose-300' : 'text-slate-300'">{{ f.texto }}</p>
-        <p *ngIf="!pontoApontado() && graficoEvo()" class="text-[11px] text-slate-500 mt-1">Arraste o dedo no gráfico pra ver dia por dia.</p>
+        <p *ngIf="!pontoApontado() && fraseEvolucao() as f" class="mt-3 font-bold"
+           [ngClass]="f.sinal > 0 ? 'text-fq-grama-funda' : f.sinal < 0 ? 'text-fq-rosa-escura' : ''">{{ f.texto }}</p>
+        <p *ngIf="!pontoApontado() && graficoEvo()" class="text-sm mt-1 text-fq-tinta-suave">Arraste o dedo no gráfico pra ver dia por dia.</p>
       </section>
 
       <!-- Saldo pra investir + patrimônio -->
-      <div *ngIf="carteira() as c" class="grid grid-cols-2 gap-3">
-        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-3.5">
-          <p class="text-xs text-slate-400">Livre pra investir</p>
-          <p class="text-lg font-bold text-yellow-400">{{ c.moedasLivres | currency:'BRL' }}</p>
+      <section *ngIf="carteira() as c" aria-label="Suas moedas" class="fq-papel grid grid-cols-2 divide-x-[3px] divide-fq-tinta">
+        <div class="p-3 sm:p-4 min-w-0">
+          <p class="font-pixel text-base sm:text-lg font-bold leading-none">Livre pra investir</p>
+          <p class="mt-2 flex items-center gap-1.5 text-xl lg:text-2xl font-bold tabular-nums leading-none">
+            <img src="/pixel/icone_moeda.png" alt="" class="w-5 h-5 object-contain shrink-0">{{ c.moedasLivres | currency:'BRL' }}
+          </p>
         </div>
-        <button (click)="alternarAjuda('patrimonio')" class="text-left bg-slate-800/60 border border-emerald-500/30 rounded-2xl p-3.5" [attr.aria-expanded]="ajuda() === 'patrimonio'">
-          <p class="text-xs text-slate-400 flex items-center gap-1">Patrimônio <span class="w-4 h-4 rounded-full border border-current flex items-center justify-center text-[9px] font-black">?</span></p>
-          <p class="text-lg font-bold text-emerald-300">{{ c.patrimonio | currency:'BRL' }}</p>
+        <button (click)="alternarAjuda('patrimonio')" class="text-left p-3 sm:p-4 min-w-0 hover:bg-fq-creme" [attr.aria-expanded]="ajuda() === 'patrimonio'">
+          <p class="font-pixel text-base sm:text-lg font-bold leading-none flex items-center gap-1.5">Patrimônio
+            <span class="w-5 h-5 border-2 border-fq-tinta flex items-center justify-center font-sans text-xs">?</span></p>
+          <p class="mt-2 text-xl lg:text-2xl font-bold tabular-nums leading-none">{{ c.patrimonio | currency:'BRL' }}</p>
         </button>
-      </div>
-      <p *ngIf="ajuda() === 'patrimonio' && carteira() as c" class="-mt-2 text-sm text-slate-300 bg-slate-900/70 border border-sky-500/30 rounded-2xl p-3">
-        Patrimônio é tudo o que você tem: {{ c.moedasLivres | currency:'BRL' }} livres + {{ c.valorAtualInvestido | currency:'BRL' }} investidos = <b class="text-white">{{ c.patrimonio | currency:'BRL' }}</b>. É esse número que conta no ranking.
+      </section>
+      <p *ngIf="ajuda() === 'patrimonio' && carteira() as c" class="-mt-2 border-[3px] border-dashed border-fq-pontilhado bg-fq-creme p-3 text-sm tabular-nums">
+        Patrimônio é tudo o que você tem: {{ c.moedasLivres | currency:'BRL' }} livres + {{ c.valorAtualInvestido | currency:'BRL' }} investidos = <b>{{ c.patrimonio | currency:'BRL' }}</b>. É esse número que conta no ranking.
       </p>
 
       <!-- Como funciona (aberto pra quem ainda não investiu) -->
-      <div class="bg-slate-800/40 border border-slate-700 rounded-2xl">
-        <button (click)="comoFunciona.set(!comoFunciona())" class="w-full flex items-center justify-between gap-3 px-4 min-h-[48px] text-sm font-bold text-white" [attr.aria-expanded]="comoFunciona()">
-          <span>💡 Como funciona o simulador?</span>
-          <span class="text-slate-400 transition-transform" [class.rotate-180]="comoFunciona()">▾</span>
+      <section class="fq-papel">
+        <button (click)="comoFunciona.set(!comoFunciona())" class="w-full flex items-center justify-between gap-3 px-4 min-h-[52px] font-bold hover:bg-fq-creme" [attr.aria-expanded]="comoFunciona()">
+          <span class="flex items-center gap-2"><img src="/pixel/icone_ajuda.png" alt="" class="w-6 h-6 object-contain">Como funciona o simulador?</span>
+          <svg class="w-3.5 h-3.5 transition-transform" [class.rotate-180]="comoFunciona()" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 2h2v1h1v1h2V3h1V2h2v2H7v1H6v1H5v1H3V6H2V5H1V4H0z"/></svg>
         </button>
-        <ol *ngIf="comoFunciona()" class="px-4 pb-4 space-y-3 text-sm text-slate-300">
-          <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center">1</span>
-            <span><b class="text-white">Escolha onde investir.</b> Cada tipo tem um risco: renda fixa quase não cai, ação e cripto sobem e descem bastante.</span></li>
-          <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center">2</span>
-            <span><b class="text-white">Coloque suas moedas.</b> Elas viram <button (click)="alternarAjuda('cota')" class="underline decoration-dotted text-sky-300">cotas</button> do ativo, pelo preço de agora.</span></li>
-          <li *ngIf="ajuda() === 'cota'" class="ml-10 text-xs text-sky-200 bg-sky-500/10 border border-sky-500/30 rounded-xl p-2.5">
+        <ol *ngIf="comoFunciona()" class="px-4 pb-4 space-y-3">
+          <li class="flex gap-3"><span class="w-8 h-8 shrink-0 border-2 border-fq-tinta bg-fq-moeda font-bold flex items-center justify-center">1</span>
+            <span><b>Escolha onde investir.</b> Cada tipo tem um risco: renda fixa quase não cai, ação e cripto sobem e descem bastante.</span></li>
+          <li class="flex gap-3"><span class="w-8 h-8 shrink-0 border-2 border-fq-tinta bg-fq-moeda font-bold flex items-center justify-center">2</span>
+            <span><b>Coloque suas moedas.</b> Elas viram <button (click)="alternarAjuda('cota')" class="font-bold underline decoration-dotted decoration-2 underline-offset-2">cotas</button> do ativo, pelo preço de agora.</span></li>
+          <li *ngIf="ajuda() === 'cota'" class="ml-11 text-sm border-2 border-dashed border-fq-pontilhado bg-fq-creme p-2.5">
             Cota é um pedaço do ativo. Se 1 cota custa R$ 20 e você coloca R$ 10, fica com meia cota. Se o preço da cota sobe, seu pedaço vale mais.</li>
-          <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center">3</span>
-            <span><b class="text-white">Acompanhe.</b> O preço segue o mercado real. Se subir, você ganha. Se cair, perde. O gráfico lá em cima mostra isso.</span></li>
-          <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center">4</span>
-            <span><b class="text-white">Resgate quando quiser.</b> As cotas voltam a ser moedas pelo preço do momento, com o lucro ou o prejuízo.</span></li>
+          <li class="flex gap-3"><span class="w-8 h-8 shrink-0 border-2 border-fq-tinta bg-fq-moeda font-bold flex items-center justify-center">3</span>
+            <span><b>Acompanhe.</b> O preço segue o mercado real. Se subir, você ganha. Se cair, perde. O gráfico lá em cima mostra isso.</span></li>
+          <li class="flex gap-3"><span class="w-8 h-8 shrink-0 border-2 border-fq-tinta bg-fq-moeda font-bold flex items-center justify-center">4</span>
+            <span><b>Resgate quando quiser.</b> As cotas voltam a ser moedas pelo preço do momento, com o lucro ou o prejuízo.</span></li>
         </ol>
-      </div>
+      </section>
 
       <!-- ═══ Abas: Minha carteira | Onde investir ═══ -->
-      <div id="abas-simulador" class="sticky top-0 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 bg-slate-900/95 backdrop-blur">
-        <div class="flex bg-slate-800/80 border border-slate-700 rounded-2xl p-1" role="tablist" aria-label="Seções do simulador">
+      <div id="abas-simulador" class="sticky top-0 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 bg-fq-ceu">
+        <div class="flex border-[3px] border-fq-tinta bg-white" role="tablist" aria-label="Seções do simulador">
           <button role="tab" [attr.aria-selected]="aba() === 'carteira'" (click)="aba.set('carteira')"
-                  class="flex-1 min-h-[44px] rounded-xl text-sm font-bold transition-colors"
-                  [ngClass]="aba() === 'carteira' ? 'bg-slate-600 text-white' : 'text-slate-400 hover:text-white'">
-            💼 Minha carteira <span *ngIf="carteira()?.posicoes?.length" class="ml-1 text-xs bg-slate-900/60 rounded-full px-1.5">{{ carteira()?.posicoes?.length }}</span>
+                  class="flex-1 min-h-[48px] font-bold flex items-center justify-center gap-2 border-r-[3px] border-fq-tinta transition-colors"
+                  [ngClass]="aba() === 'carteira' ? 'bg-fq-moeda' : 'hover:bg-fq-creme'">
+            <img src="/pixel/icone_cofrinho.png" alt="" class="w-6 h-6 object-contain">Minha carteira
+            <span *ngIf="carteira()?.posicoes?.length" class="text-xs border-2 border-fq-tinta bg-fq-papel px-1.5 tabular-nums">{{ carteira()?.posicoes?.length }}</span>
           </button>
           <button role="tab" [attr.aria-selected]="aba() === 'investir'" (click)="aba.set('investir')"
-                  class="flex-1 min-h-[44px] rounded-xl text-sm font-bold transition-colors"
-                  [ngClass]="aba() === 'investir' ? 'bg-slate-600 text-white' : 'text-slate-400 hover:text-white'">📈 Onde investir</button>
+                  class="flex-1 min-h-[48px] font-bold flex items-center justify-center gap-2 transition-colors"
+                  [ngClass]="aba() === 'investir' ? 'bg-fq-moeda' : 'hover:bg-fq-creme'">
+            <img src="/pixel/icone_grafico.png" alt="" class="w-6 h-6 object-contain">Onde investir
+          </button>
         </div>
       </div>
 
       <!-- Minha carteira -->
-      <div *ngIf="aba() === 'carteira'" class="space-y-3">
-        <div *ngIf="!carteira()?.posicoes?.length" class="text-center py-6">
-          <p class="text-slate-400 text-sm">Você ainda não investiu.</p>
-          <button (click)="aba.set('investir')" class="mt-3 text-sm font-bold text-emerald-400 min-h-[44px]">Ver onde investir &rarr;</button>
+      <div *ngIf="aba() === 'carteira'" class="flex flex-col gap-4">
+        <div *ngIf="!carteira()?.posicoes?.length" class="fq-papel text-center py-6 px-4">
+          <p>Você ainda não investiu.</p>
+          <button (click)="aba.set('investir')" class="mt-2 min-h-[44px] font-bold underline underline-offset-4 decoration-2 hover:text-fq-grama-funda">Ver onde investir</button>
         </div>
-        <div *ngFor="let p of carteira()?.posicoes" class="rounded-2xl border border-slate-700 bg-slate-800/60">
-          <button type="button" (click)="abrirDetalhe(p.codigo)" class="w-full text-left p-4 flex items-start gap-3"
+        <article *ngFor="let p of carteira()?.posicoes" class="fq-papel">
+          <button type="button" (click)="abrirDetalhe(p.codigo)" class="w-full text-left p-4 flex items-start gap-3 hover:bg-fq-creme"
                   [attr.aria-label]="'Ver o gráfico de ' + p.codigo">
             <app-logo-ativo [codigo]="p.codigo" [tipo]="p.tipo" [logoUrl]="logoDe(p.codigo)" [tamanho]="44"></app-logo-ativo>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <p class="text-sm font-bold text-white truncate">{{ p.codigo }}</p>
-                <p class="text-base font-black text-white shrink-0">{{ p.valorAtual | currency:'BRL' }}</p>
+                <p class="font-bold truncate">{{ p.codigo }}</p>
+                <p class="text-lg font-bold shrink-0 tabular-nums">{{ p.valorAtual | currency:'BRL' }}</p>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <p class="text-xs text-slate-400 truncate">{{ p.nome }}</p>
-                <p class="text-xs font-bold shrink-0"
-                   [ngClass]="p.lucro > 0.004 ? 'text-emerald-400' : p.lucro < -0.004 ? 'text-rose-400' : 'text-slate-400'">
+                <p class="text-sm truncate">{{ p.nome }}</p>
+                <p class="text-sm font-bold shrink-0 tabular-nums"
+                   [ngClass]="p.lucro > 0.004 ? 'text-fq-grama-funda' : p.lucro < -0.004 ? 'text-fq-rosa-escura' : ''">
                   {{ p.lucro > 0.004 ? '▲ +' : p.lucro < -0.004 ? '▼ ' : '' }}{{ p.lucroPercentual | number:'1.1-2' }}%
                 </p>
               </div>
               <!-- Barra: quanto colocou x quanto vale -->
-              <div class="mt-2.5 h-2 rounded-full bg-slate-900 overflow-hidden flex" aria-hidden="true">
-                <div class="h-full bg-amber-400/70" [style.width.%]="p.valorAtual > p.investido ? (p.investido / p.valorAtual * 100) : 100"></div>
-                <div *ngIf="p.valorAtual > p.investido" class="h-full bg-emerald-400" [style.width.%]="(p.valorAtual - p.investido) / p.valorAtual * 100"></div>
+              <div class="mt-2.5 h-3.5 border-2 border-fq-tinta bg-white flex" aria-hidden="true">
+                <div class="h-full bg-fq-moeda" [style.width.%]="p.valorAtual > p.investido ? (p.investido / p.valorAtual * 100) : 100"></div>
+                <div *ngIf="p.valorAtual > p.investido" class="h-full bg-fq-grama border-l-2 border-fq-tinta" [style.width.%]="(p.valorAtual - p.investido) / p.valorAtual * 100"></div>
               </div>
-              <p class="text-xs text-slate-400 mt-1.5">
+              <p class="text-sm mt-1.5 tabular-nums">
                 Colocou {{ p.investido | currency:'BRL' }} ·
-                <span [ngClass]="p.lucro > 0.004 ? 'text-emerald-400' : p.lucro < -0.004 ? 'text-rose-400' : 'text-slate-400'">
+                <span class="font-bold" [ngClass]="p.lucro > 0.004 ? 'text-fq-grama-funda' : p.lucro < -0.004 ? 'text-fq-rosa-escura' : ''">
                   {{ p.lucro > 0.004 ? 'ganhou ' + (p.lucro | currency:'BRL') : p.lucro < -0.004 ? 'perdeu ' + (-p.lucro | currency:'BRL') : 'ainda empatado' }}
                 </span>
               </p>
             </div>
           </button>
-          <div class="px-4 pb-4 -mt-1 flex gap-2">
-            <button (click)="abrirDetalhe(p.codigo)" class="flex-1 text-sm font-bold text-sky-300 border border-sky-500/30 hover:border-sky-400 rounded-xl min-h-[44px]">Ver gráfico</button>
-            <button (click)="trocarCodigoEvo(p.codigo); irParaTopo()" class="flex-1 text-sm font-bold text-slate-300 border border-slate-600 hover:border-slate-400 rounded-xl min-h-[44px]">Evolução</button>
-            <button (click)="abrirResgatar(p)" class="flex-1 text-sm font-bold text-amber-300 border border-amber-500/30 hover:border-amber-400 rounded-xl min-h-[44px]">Resgatar</button>
+          <div class="px-4 pb-4 flex gap-2">
+            <button (click)="abrirDetalhe(p.codigo)" class="flex-1 min-h-[44px] border-[3px] border-fq-tinta bg-fq-papel text-sm font-bold hover:bg-fq-creme">Ver gráfico</button>
+            <button (click)="trocarCodigoEvo(p.codigo); irParaTopo()" class="flex-1 min-h-[44px] border-[3px] border-fq-tinta bg-fq-papel text-sm font-bold hover:bg-fq-creme">Evolução</button>
+            <button (click)="abrirResgatar(p)" class="flex-1 min-h-[44px] border-[3px] border-fq-tinta bg-fq-papel text-sm font-bold hover:bg-fq-creme">Resgatar</button>
           </div>
-        </div>
+        </article>
       </div>
 
       <!-- Onde investir -->
-      <div *ngIf="aba() === 'investir'" class="space-y-3">
-        <input [ngModel]="busca()" (ngModelChange)="busca.set($event)" placeholder="🔎 Buscar por código ou nome (ex.: PETR4)"
-               class="bg-slate-900/60 border border-slate-700 rounded-xl px-4 min-h-[44px] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 w-full">
+      <div *ngIf="aba() === 'investir'" class="flex flex-col gap-3">
+        <label for="busca-ativo" class="sr-only">Buscar ativo</label>
+        <input id="busca-ativo" [ngModel]="busca()" (ngModelChange)="busca.set($event)" placeholder="Buscar por código ou nome (ex.: PETR4)"
+               class="w-full min-h-[48px] bg-white border-[3px] border-fq-tinta px-3 text-base placeholder:text-fq-pontilhado">
         <div class="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap pb-1">
-          <button *ngFor="let f of filtros" (click)="filtro.set(f.tipo)"
-                  class="shrink-0 text-xs font-bold px-3 min-h-[36px] rounded-full border transition-colors"
-                  [ngClass]="filtro() === f.tipo ? 'bg-emerald-500 text-slate-900 border-emerald-500' : 'border-slate-700 text-slate-400 hover:text-white'">
+          <button *ngFor="let f of filtros" (click)="filtro.set(f.tipo)" [attr.aria-pressed]="filtro() === f.tipo"
+                  class="shrink-0 text-sm font-bold px-3 min-h-[40px] border-2 border-fq-tinta transition-colors"
+                  [ngClass]="filtro() === f.tipo ? 'bg-fq-tinta text-fq-papel' : 'bg-white hover:bg-fq-creme'">
             {{ f.nome }}
           </button>
         </div>
 
         <!-- O que é o tipo escolhido -->
-        <div *ngIf="tipoSel() as t" class="bg-slate-900/70 border border-slate-700 rounded-2xl p-3.5">
+        <div *ngIf="tipoSel() as t" class="fq-papel p-3.5">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <p class="text-sm font-bold text-white">O que é {{ nomeTipo[t] | lowercase }}?</p>
-            <span class="text-[11px] font-bold border rounded-full px-2 py-0.5 shrink-0" [ngClass]="infoTipo[t].corRisco">{{ infoTipo[t].risco }}</span>
+            <p class="font-bold">O que é {{ nomeTipo[t] | lowercase }}?</p>
+            <span class="text-sm font-bold border-2 border-fq-tinta px-2 py-0.5 shrink-0"
+                  [ngClass]="t === 'RENDA_FIXA' ? 'bg-[#e3f5cf]' : t === 'CRIPTO' ? 'bg-[#fbe3e6]' : t === 'ACAO' ? 'bg-fq-moeda' : 'bg-fq-ceu'">{{ infoTipo[t].risco }}</span>
           </div>
-          <p class="text-sm text-slate-300">{{ infoTipo[t].texto }}</p>
+          <p class="text-sm">{{ infoTipo[t].texto }}</p>
         </div>
-        <p *ngIf="filtro() === 'TODOS'" class="text-xs text-slate-500">Toque num tipo acima pra entender o que é. Toque num ativo pra ver o gráfico dele.</p>
+        <p *ngIf="filtro() === 'TODOS'" class="text-sm">Toque num tipo acima pra entender o que é. Toque num ativo pra ver o gráfico dele.</p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div *ngFor="let a of ativosFiltrados()" class="bg-slate-800/60 border border-slate-700 rounded-2xl p-3.5 flex flex-col gap-3">
-            <button type="button" (click)="abrirDetalhe(a.codigo)" class="flex items-center gap-3 text-left -m-1 p-1 rounded-xl hover:bg-slate-700/30"
+        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+          <li *ngFor="let a of ativosFiltrados()" class="fq-papel p-3.5 flex flex-col gap-3">
+            <button type="button" (click)="abrirDetalhe(a.codigo)" class="flex items-center gap-3 text-left -m-1 p-1 hover:bg-fq-creme"
                     [attr.aria-label]="'Ver o gráfico de ' + a.codigo">
               <app-logo-ativo [codigo]="a.codigo" [tipo]="a.tipo" [logoUrl]="a.logoUrl"></app-logo-ativo>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-bold text-white">{{ a.codigo }}</p>
-                <p class="text-xs text-slate-400 truncate">{{ a.nome }}</p>
+                <p class="font-bold">{{ a.codigo }}</p>
+                <p class="text-sm truncate">{{ a.nome }}</p>
               </div>
-              <div class="text-right shrink-0">
-                <p class="text-sm font-bold text-white" *ngIf="a.disponivel && a.precoAtual">{{ a.tipo === 'RENDA_FIXA' ? 'rende todo dia' : (a.precoAtual | currency:'BRL':'symbol':formatoPreco(a)) }}</p>
-                <p class="text-xs text-slate-500" *ngIf="!a.disponivel">sem preço agora</p>
-                <p *ngIf="a.variacaoDia !== null && a.tipo !== 'RENDA_FIXA'" class="text-xs font-bold"
-                   [ngClass]="a.variacaoDia > 0 ? 'text-emerald-400' : a.variacaoDia < 0 ? 'text-rose-400' : 'text-slate-400'">
+              <div class="text-right shrink-0 tabular-nums">
+                <p class="text-sm font-bold" *ngIf="a.disponivel && a.precoAtual">{{ a.tipo === 'RENDA_FIXA' ? 'rende todo dia' : (a.precoAtual | currency:'BRL':'symbol':formatoPreco(a)) }}</p>
+                <p class="text-sm text-fq-tinta-suave" *ngIf="!a.disponivel">sem preço agora</p>
+                <p *ngIf="a.variacaoDia !== null && a.tipo !== 'RENDA_FIXA'" class="text-sm font-bold"
+                   [ngClass]="a.variacaoDia > 0 ? 'text-fq-grama-funda' : a.variacaoDia < 0 ? 'text-fq-rosa-escura' : ''">
                   {{ a.variacaoDia > 0 ? '▲ +' : a.variacaoDia < 0 ? '▼ ' : '' }}{{ a.variacaoDia | number:'1.0-2' }}% hoje
                 </p>
               </div>
             </button>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold border rounded-full px-2 py-0.5" [ngClass]="infoTipo[a.tipo].corRisco">{{ nomeTipo[a.tipo] }} · {{ infoTipo[a.tipo].risco | lowercase }}</span>
+            <div class="flex items-center gap-2 mt-auto">
+              <span class="text-xs font-bold border-2 border-fq-tinta px-2 py-0.5"
+                    [ngClass]="a.tipo === 'RENDA_FIXA' ? 'bg-[#e3f5cf]' : a.tipo === 'CRIPTO' ? 'bg-[#fbe3e6]' : a.tipo === 'ACAO' ? 'bg-fq-moeda' : 'bg-fq-ceu'">{{ nomeTipo[a.tipo] }} · {{ infoTipo[a.tipo].risco | lowercase }}</span>
               <button (click)="abrirInvestir(a)" [disabled]="!a.disponivel || !a.precoAtual"
-                      class="btn-3d ml-auto min-h-[40px] px-5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-900 text-sm font-bold rounded-xl">
+                      class="fq-botao ml-auto min-h-[44px] px-5 font-sans font-bold disabled:opacity-50 disabled:cursor-not-allowed">
                 Investir
               </button>
             </div>
-          </div>
-        </div>
-        <p *ngIf="ativosFiltrados().length === 0" class="text-slate-500 text-sm">Nenhum ativo encontrado.</p>
+          </li>
+        </ul>
+        <p *ngIf="ativosFiltrados().length === 0" class="fq-papel p-4">Nenhum ativo encontrado.</p>
       </div>
 
       <!-- Perfil de investidor -->
-      <div class="bg-slate-800/60 border border-slate-700 rounded-3xl p-4 sm:p-6">
+      <section class="fq-papel p-4 sm:p-6" aria-labelledby="titulo-perfil">
         <div *ngIf="!questionario()" class="flex flex-col sm:flex-row sm:items-center gap-3">
           <div class="flex-1">
-            <p class="text-xs text-slate-400 uppercase font-bold tracking-wider mb-1">Seu perfil de investidor</p>
+            <h2 id="titulo-perfil" class="font-pixel text-xl lg:text-2xl font-bold">Seu perfil de investidor</h2>
             <ng-container *ngIf="perfil()?.perfil; else semPerfil">
-              <p class="text-lg font-bold text-white">{{ nomePerfil(perfil()?.perfil) }}</p>
-              <p class="text-sm text-slate-400 mt-1">{{ perfil()?.descricao }}</p>
+              <p class="text-lg font-bold mt-1">{{ nomePerfil(perfil()?.perfil) }}</p>
+              <p class="text-sm mt-1">{{ perfil()?.descricao }}</p>
             </ng-container>
             <ng-template #semPerfil>
-              <p class="text-sm text-slate-300">5 perguntas rápidas pra descobrir como você lida com risco.</p>
+              <p class="mt-1">5 perguntas rápidas pra descobrir como você lida com risco.</p>
             </ng-template>
           </div>
           <button (click)="abrirQuestionario()"
-                  class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-bold min-h-[44px] px-5 rounded-xl transition-colors shrink-0">
+                  class="min-h-[48px] px-5 border-[3px] border-fq-tinta bg-fq-papel font-bold hover:bg-fq-creme shrink-0">
             {{ perfil()?.perfil ? 'Refazer questionário' : 'Descobrir meu perfil' }}
           </button>
         </div>
 
         <div *ngIf="questionario() as q" class="space-y-5">
           <div class="flex items-center justify-between">
-            <p class="text-base font-bold text-white">Questionário de perfil</p>
-            <button (click)="questionario.set(null)" class="text-slate-400 hover:text-white text-sm min-h-[44px]">Cancelar</button>
+            <h2 id="titulo-perfil" class="font-pixel text-xl lg:text-2xl font-bold">Questionário de perfil</h2>
+            <button (click)="questionario.set(null)" class="min-h-[44px] px-2 text-sm font-bold underline underline-offset-4 decoration-2">Cancelar</button>
           </div>
-          <div *ngFor="let p of q.perguntas; let i = index">
-            <p class="text-sm font-medium text-slate-200 mb-2">{{ p.numero }}. {{ p.texto }}</p>
+          <fieldset *ngFor="let p of q.perguntas; let i = index">
+            <legend class="font-bold mb-2">{{ p.numero }}. {{ p.texto }}</legend>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <button *ngFor="let alt of p.alternativas; let j = index" type="button"
+              <button *ngFor="let alt of p.alternativas; let j = index" type="button" [attr.aria-pressed]="respostas[i] === j + 1"
                       (click)="respostas[i] = j + 1"
-                      class="text-left text-sm p-3 rounded-xl border transition-colors"
-                      [ngClass]="respostas[i] === j + 1 ? 'border-emerald-500 bg-emerald-500/10 text-white' : 'border-slate-700 bg-slate-900/40 text-slate-300 hover:border-slate-500'">
+                      class="text-left text-sm p-3 border-[3px] transition-colors"
+                      [ngClass]="respostas[i] === j + 1 ? 'border-fq-tinta bg-fq-ceu font-bold' : 'border-fq-pontilhado bg-white hover:border-fq-tinta'">
                 {{ alt }}
               </button>
             </div>
-          </div>
+          </fieldset>
           <button (click)="enviarPerfil()" [disabled]="!questionarioCompleto || enviandoPerfil()"
-                  class="bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-900 font-bold py-3 px-8 rounded-xl transition-colors">
+                  class="fq-botao min-h-[52px] px-8 font-sans text-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed">
             {{ enviandoPerfil() ? 'Enviando...' : 'Ver meu perfil' }}
           </button>
         </div>
-      </div>
+      </section>
 
       <!-- Aviso educativo (obrigatório: nada aqui é recomendação) -->
-      <p class="text-[11px] text-slate-500 text-center px-2">ⓘ {{ carteira()?.aviso || 'O FinQuest é um jogo educativo. Nada aqui é recomendação de investimento.' }}</p>
+      <p class="text-sm text-center px-2">{{ carteira()?.aviso || 'O FinQuest é um jogo educativo. Nada aqui é recomendação de investimento.' }}</p>
 
     </ng-container>
   </div>
 
   <!-- Detalhe do ativo: gráfico de preço -->
-  <div *ngIf="detalhe() as codigo" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" (click)="fecharDetalhe()">
+  <div *ngIf="detalhe() as codigo" class="fixed inset-0 z-50 bg-fq-tinta/50 flex items-end sm:items-center justify-center sm:p-4" (click)="fecharDetalhe()">
     <section role="dialog" aria-modal="true" [attr.aria-label]="'Gráfico de ' + codigo" (click)="$event.stopPropagation()"
-             class="bg-slate-800 border border-slate-600 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 w-full sm:max-w-lg shadow-2xl max-h-[92vh] overflow-y-auto">
+             class="fq-papel text-fq-tinta p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
       <div class="flex items-start gap-3 mb-3">
         <app-logo-ativo [codigo]="codigo" [tipo]="ativoAberto()?.tipo ?? ''" [logoUrl]="ativoAberto()?.logoUrl" [tamanho]="48"></app-logo-ativo>
         <div class="flex-1 min-w-0">
-          <h3 class="text-lg font-bold text-white leading-tight">{{ codigo }}</h3>
-          <p class="text-sm text-slate-400 truncate">{{ ativoAberto()?.nome }}</p>
+          <h3 class="font-pixel text-2xl font-bold leading-tight">{{ codigo }}</h3>
+          <p class="text-sm truncate">{{ ativoAberto()?.nome }}</p>
         </div>
-        <button (click)="fecharDetalhe()" class="w-11 h-11 -m-2 flex items-center justify-center text-slate-400 hover:text-white rounded-full" aria-label="Fechar">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <button (click)="fecharDetalhe()" class="w-11 h-11 -m-2 flex items-center justify-center hover:bg-fq-creme" aria-label="Fechar">
+          <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
         </button>
       </div>
 
-      <div *ngIf="ativoAberto() as a" class="bg-slate-900/60 border border-slate-700 rounded-2xl p-3 mb-3">
-        <span class="text-[11px] font-bold border rounded-full px-2 py-0.5" [ngClass]="infoTipo[a.tipo].corRisco">{{ nomeTipo[a.tipo] }} · {{ infoTipo[a.tipo].risco | lowercase }}</span>
-        <p class="text-xs text-slate-300 mt-2">{{ infoTipo[a.tipo].texto }}</p>
+      <div *ngIf="ativoAberto() as a" class="border-2 border-fq-tinta bg-white p-3 mb-3">
+        <span class="text-xs font-bold border-2 border-fq-tinta px-2 py-0.5"
+              [ngClass]="a.tipo === 'RENDA_FIXA' ? 'bg-[#e3f5cf]' : a.tipo === 'CRIPTO' ? 'bg-[#fbe3e6]' : a.tipo === 'ACAO' ? 'bg-fq-moeda' : 'bg-fq-ceu'">{{ nomeTipo[a.tipo] }} · {{ infoTipo[a.tipo].risco | lowercase }}</span>
+        <p class="text-sm mt-2">{{ infoTipo[a.tipo].texto }}</p>
       </div>
 
       <div class="flex items-end justify-between gap-3 mb-3">
         <div>
-          <p class="text-xs text-slate-400">{{ ativoAberto()?.tipo === 'RENDA_FIXA' ? 'Valor do índice hoje' : 'Preço de 1 cota hoje' }}</p>
-          <p class="text-2xl font-bold text-white">{{ (ativoAberto()?.precoAtual ?? 0) | currency:'BRL':'symbol':(ativoAberto()?.tipo === 'RENDA_FIXA' ? '1.4-6' : '1.2-2') }}</p>
+          <p class="text-sm">{{ ativoAberto()?.tipo === 'RENDA_FIXA' ? 'Valor do índice hoje' : 'Preço de 1 cota hoje' }}</p>
+          <p class="text-2xl font-bold tabular-nums">{{ (ativoAberto()?.precoAtual ?? 0) | currency:'BRL':'symbol':(ativoAberto()?.tipo === 'RENDA_FIXA' ? '1.4-6' : '1.2-2') }}</p>
         </div>
-        <div class="flex bg-slate-900/70 border border-slate-700 rounded-xl p-1" role="tablist" aria-label="Período">
-          <button *ngFor="let per of periodos" role="tab" [attr.aria-selected]="periodo() === per.valor" (click)="trocarPeriodo(per.valor)"
-                  class="px-3 min-h-[36px] rounded-lg text-xs font-bold transition-colors"
-                  [ngClass]="periodo() === per.valor ? 'bg-sky-500 text-slate-900' : 'text-slate-400 hover:text-white'">{{ per.nome }}</button>
+        <div class="flex border-[3px] border-fq-tinta" role="tablist" aria-label="Período">
+          <button *ngFor="let per of periodos; let ult = last" role="tab" [attr.aria-selected]="periodo() === per.valor" (click)="trocarPeriodo(per.valor)"
+                  class="px-3 min-h-[40px] text-sm font-bold transition-colors" [class.border-r-[3px]]="!ult" [class.border-fq-tinta]="!ult"
+                  [ngClass]="periodo() === per.valor ? 'bg-fq-moeda' : 'bg-white hover:bg-fq-creme'">{{ per.nome }}</button>
         </div>
       </div>
 
       <!-- Gráfico -->
-      <div class="relative bg-slate-900/60 border border-slate-700 rounded-2xl p-2 mb-3 min-h-[170px]">
-        <div *ngIf="carregandoHist()" class="absolute inset-2 rounded-xl bg-slate-800/80 animate-pulse" aria-label="Carregando gráfico"></div>
-        <p *ngIf="erroHist()" class="text-sm text-rose-300 p-4">{{ erroHist() }}</p>
-        <p *ngIf="!carregandoHist() && !erroHist() && !grafico()" class="text-sm text-slate-400 p-4">Ainda não há histórico pra esse período.</p>
+      <div class="relative bg-white border-2 border-fq-tinta p-2 mb-3 min-h-[170px]">
+        <div *ngIf="carregandoHist()" class="absolute inset-2 fq-esqueleto" aria-label="Carregando gráfico"></div>
+        <p *ngIf="erroHist()" class="font-bold text-fq-rosa-escura p-4">{{ erroHist() }}</p>
+        <p *ngIf="!carregandoHist() && !erroHist() && !grafico()" class="text-sm p-4">Ainda não há histórico pra esse período.</p>
         <svg #svgGrafico *ngIf="grafico() as g" [attr.viewBox]="'0 0 ' + g.W + ' ' + g.H" class="w-full h-auto block touch-none select-none"
              (pointermove)="apontar($event, svgGrafico)" (pointerdown)="apontar($event, svgGrafico)" (pointerleave)="apontado.set(null)"
              role="img" [attr.aria-label]="fraseVariacao()">
-          <defs>
-            <linearGradient id="areaGrafico" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" [attr.stop-color]="g.cor" stop-opacity="0.35"/>
-              <stop offset="1" [attr.stop-color]="g.cor" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <path [attr.d]="g.area" fill="url(#areaGrafico)"/>
-          <line *ngIf="g.yMedio !== null" x1="8" [attr.x2]="g.W - 8" [attr.y1]="g.yMedio" [attr.y2]="g.yMedio" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 4"/>
-          <path [attr.d]="g.linha" fill="none" [attr.stroke]="g.cor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path [attr.d]="g.area" [attr.fill]="g.cor === '#34d399' ? '#9bd759' : '#fbb585'" fill-opacity="0.35"/>
+          <line *ngIf="g.yMedio !== null" x1="8" [attr.x2]="g.W - 8" [attr.y1]="g.yMedio" [attr.y2]="g.yMedio" stroke="#b35739" stroke-width="2" stroke-dasharray="5 4"/>
+          <path [attr.d]="g.linha" fill="none" [attr.stroke]="g.cor === '#34d399' ? '#2f6b2a' : '#a8485f'" stroke-width="3" stroke-linejoin="miter" stroke-linecap="square"/>
           <g *ngIf="apontado() !== null">
-            <line [attr.x1]="g.xs[apontado()!]" [attr.x2]="g.xs[apontado()!]" y1="8" [attr.y2]="g.H - 8" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
-            <circle [attr.cx]="g.xs[apontado()!]" [attr.cy]="g.ys[apontado()!]" r="5" [attr.fill]="g.cor" stroke="#0f172a" stroke-width="2"/>
+            <line [attr.x1]="g.xs[apontado()!]" [attr.x2]="g.xs[apontado()!]" y1="8" [attr.y2]="g.H - 8" stroke="#452835" stroke-width="1" stroke-dasharray="3 3"/>
+            <rect [attr.x]="g.xs[apontado()!] - 5" [attr.y]="g.ys[apontado()!] - 5" width="10" height="10" fill="#fed36a" stroke="#452835" stroke-width="2"/>
           </g>
         </svg>
       </div>
 
       <!-- Leitura do gráfico em palavras -->
       <ng-container *ngIf="grafico() as g">
-        <p *ngIf="apontado() !== null" class="text-sm text-white font-bold mb-2">
+        <p *ngIf="apontado() !== null" class="font-bold mb-2 tabular-nums">
           {{ historico()!.pontos[apontado()!].data | date:'dd/MM/yyyy' }}: {{ historico()!.pontos[apontado()!].preco | currency:'BRL':'symbol':(ativoAberto()?.tipo === 'RENDA_FIXA' ? '1.4-6' : '1.2-2') }}
         </p>
-        <p class="text-base font-bold mb-1" [ngClass]="g.subiu ? 'text-emerald-400' : 'text-rose-400'">{{ g.subiu ? '▲' : '▼' }} {{ fraseVariacao() }}</p>
-        <p class="text-xs text-slate-400 mb-3">Foi de {{ g.inicio | currency:'BRL' }} pra {{ g.fim | currency:'BRL' }}. Mais baixo: {{ g.minimo | currency:'BRL' }} · mais alto: {{ g.maximo | currency:'BRL' }}. Toque no gráfico pra ver cada dia.</p>
+        <p class="text-lg font-bold mb-1" [ngClass]="g.subiu ? 'text-fq-grama-funda' : 'text-fq-rosa-escura'">{{ g.subiu ? '▲' : '▼' }} {{ fraseVariacao() }}</p>
+        <p class="text-sm mb-3 tabular-nums">Foi de {{ g.inicio | currency:'BRL' }} pra {{ g.fim | currency:'BRL' }}. Mais baixo: {{ g.minimo | currency:'BRL' }} · mais alto: {{ g.maximo | currency:'BRL' }}. Toque no gráfico pra ver cada dia.</p>
       </ng-container>
 
-      <div *ngIf="posicaoAberta() as pos" class="bg-slate-900/60 border border-amber-500/30 rounded-2xl p-3 mb-3 text-sm text-slate-300">
-        <p><span class="text-amber-300 font-bold">- - -</span> A linha amarela é o <b class="text-white">seu preço médio</b>: {{ precoMedio(pos) | currency:'BRL' }} por cota.</p>
+      <div *ngIf="posicaoAberta() as pos" class="border-[3px] border-dashed border-fq-pontilhado bg-fq-creme p-3 mb-3 text-sm tabular-nums">
+        <p><span class="inline-block w-4 border-t-2 border-dashed border-fq-moeda-escura align-middle mr-1"></span> A linha tracejada é o <b>seu preço médio</b>: {{ precoMedio(pos) | currency:'BRL' }} por cota.</p>
         <p class="mt-1">Preço acima dela = você está no lucro. Abaixo = no prejuízo.</p>
       </div>
-      <p class="text-[11px] text-slate-500 mb-4">Preço passado não garante preço futuro. Isto é um simulador de estudo, não recomendação de investimento.</p>
+      <p class="text-sm text-fq-tinta-suave mb-4">Preço passado não garante preço futuro. Isto é um simulador de estudo, não recomendação de investimento.</p>
 
       <div class="flex gap-3">
         <button *ngIf="posicaoAberta() as pos" (click)="fecharDetalhe(); abrirResgatar(pos)"
-                class="flex-1 min-h-[48px] border border-amber-500/40 text-amber-300 hover:bg-amber-500/10 font-bold rounded-xl">Resgatar</button>
+                class="flex-1 min-h-[52px] border-[3px] border-fq-tinta bg-fq-papel font-bold hover:bg-fq-creme">Resgatar</button>
         <button *ngIf="ativoAberto() as a" (click)="fecharDetalhe(); abrirInvestir(a)" [disabled]="!a.disponivel || !a.precoAtual"
-                class="btn-3d flex-1 min-h-[48px] bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-900 font-bold rounded-xl">Investir</button>
+                class="fq-botao flex-1 min-h-[52px] font-sans text-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed">Investir</button>
       </div>
     </section>
   </div>
 
   <!-- Janela de investir / resgatar -->
-  <div *ngIf="operacao() as op" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" (click)="fecharOperacao()">
-    <div class="bg-slate-800 border border-slate-600 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 w-full sm:max-w-md shadow-2xl max-h-[92vh] overflow-y-auto" (click)="$event.stopPropagation()"
-         role="dialog" aria-modal="true" [attr.aria-label]="(op.tipo === 'investir' ? 'Investir em ' : 'Resgatar de ') + op.codigo">
+  <div *ngIf="operacao() as op" class="fixed inset-0 z-50 bg-fq-tinta/50 flex items-end sm:items-center justify-center sm:p-4" (click)="fecharOperacao()">
+    <section class="fq-papel text-fq-tinta p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 w-full sm:max-w-md max-h-[92vh] overflow-y-auto" (click)="$event.stopPropagation()"
+             role="dialog" aria-modal="true" [attr.aria-label]="(op.tipo === 'investir' ? 'Investir em ' : 'Resgatar de ') + op.codigo">
       <div class="flex items-center gap-3 mb-4">
-        <app-logo-ativo [codigo]="op.codigo" [tipo]="op.tipoAtivo" [logoUrl]="logoDe(op.codigo)" [tamanho]="40"></app-logo-ativo>
+        <app-logo-ativo [codigo]="op.codigo" [tipo]="op.tipoAtivo" [logoUrl]="logoDe(op.codigo)" [tamanho]="44"></app-logo-ativo>
         <div class="min-w-0">
-          <h3 class="text-lg font-bold text-white leading-tight">{{ op.tipo === 'investir' ? 'Investir em' : 'Resgatar de' }} {{ op.codigo }}</h3>
-          <p class="text-sm text-slate-400 truncate">{{ op.nome }}</p>
+          <h3 class="font-pixel text-2xl font-bold leading-tight">{{ op.tipo === 'investir' ? 'Investir em' : 'Resgatar de' }} {{ op.codigo }}</h3>
+          <p class="text-sm truncate">{{ op.nome }}</p>
         </div>
       </div>
 
-      <label *ngIf="op.tipo === 'resgatar'" class="flex items-center gap-3 text-sm text-slate-300 mb-3 cursor-pointer min-h-[44px]">
-        <input type="checkbox" [(ngModel)]="resgatarTudo" class="accent-emerald-500 w-5 h-5"> Resgatar tudo ({{ op.maximo | currency:'BRL' }})
+      <label *ngIf="op.tipo === 'resgatar'" class="flex items-center gap-3 mb-3 cursor-pointer min-h-[44px] font-bold">
+        <input type="checkbox" [(ngModel)]="resgatarTudo" class="accent-[#452835] w-5 h-5"> Resgatar tudo ({{ op.maximo | currency:'BRL' }})
       </label>
 
       <div *ngIf="!(op.tipo === 'resgatar' && resgatarTudo)">
-        <label for="valor-op" class="text-xs text-slate-400 font-bold uppercase tracking-wider">Quantas moedas?</label>
+        <label for="valor-op" class="block text-sm font-bold">Quantas moedas?</label>
         <div class="relative mt-1.5">
-          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">R$</span>
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 font-bold">R$</span>
           <input id="valor-op" type="number" inputmode="decimal" min="0" [max]="op.maximo" step="any" [(ngModel)]="valor"
-                 class="w-full bg-slate-900/60 border border-slate-700 rounded-xl pl-12 pr-4 min-h-[52px] text-xl font-bold text-white focus:outline-none focus:border-emerald-500">
+                 class="w-full bg-white border-[3px] border-fq-tinta pl-11 pr-3 min-h-[56px] text-xl font-bold tabular-nums">
         </div>
         <div class="flex flex-wrap gap-2 mt-2">
           <button *ngFor="let at of atalhos(op)" (click)="valor = at.valor"
-                  class="text-xs font-bold rounded-full px-3 min-h-[36px] border transition-colors"
-                  [ngClass]="valor === at.valor ? 'bg-emerald-500 text-slate-900 border-emerald-500' : 'text-slate-300 border-slate-600 hover:border-slate-400'">{{ at.nome }}</button>
+                  class="text-sm font-bold px-3 min-h-[40px] border-2 border-fq-tinta transition-colors"
+                  [ngClass]="valor === at.valor ? 'bg-fq-tinta text-fq-papel' : 'bg-white hover:bg-fq-creme'">{{ at.nome }}</button>
         </div>
-        <p class="text-[11px] text-slate-500 mt-2">{{ op.tipo === 'investir' ? 'Você tem livre' : 'Sua posição vale' }}: {{ op.maximo | currency:'BRL' }}</p>
-        <p *ngIf="valor && valor > op.maximo" class="text-xs text-rose-400 mt-1">Mais do que {{ op.tipo === 'investir' ? 'você tem livre' : 'a posição vale' }}.</p>
+        <p class="text-sm mt-2 tabular-nums">{{ op.tipo === 'investir' ? 'Você tem livre' : 'Sua posição vale' }}: {{ op.maximo | currency:'BRL' }}</p>
+        <p *ngIf="valor && valor > op.maximo" class="text-sm font-bold text-fq-rosa-escura mt-1">Mais do que {{ op.tipo === 'investir' ? 'você tem livre' : 'a posição vale' }}.</p>
       </div>
 
       <!-- O que vai acontecer, em palavras -->
-      <div *ngIf="valorEfetivo > 0 && valorEfetivo <= op.maximo + 0.000001" class="mt-4 bg-slate-900/70 border border-slate-700 rounded-2xl p-3.5 text-sm text-slate-300 space-y-2" aria-live="polite">
+      <div *ngIf="valorEfetivo > 0 && valorEfetivo <= op.maximo + 0.000001" class="mt-4 border-2 border-fq-tinta bg-fq-creme p-3.5 text-sm space-y-2 tabular-nums" aria-live="polite">
         <ng-container *ngIf="op.tipo === 'investir'">
           <p *ngIf="op.tipoAtivo !== 'RENDA_FIXA'">
-            Você fica com <b class="text-white">{{ cotasEstimadas | number:(op.tipoAtivo === 'CRIPTO' ? '1.0-8' : '1.0-4') }} {{ op.tipoAtivo === 'CRIPTO' ? op.codigo : 'cota(s)' }}</b>
+            Você fica com <b>{{ cotasEstimadas | number:(op.tipoAtivo === 'CRIPTO' ? '1.0-8' : '1.0-4') }} {{ op.tipoAtivo === 'CRIPTO' ? op.codigo : 'cota(s)' }}</b>
             ({{ op.tipoAtivo === 'CRIPTO' ? '1 inteira' : 'cada cota' }} custa {{ op.preco | currency:'BRL' }} agora).
           </p>
           <p *ngIf="op.tipoAtivo === 'RENDA_FIXA'">Seu dinheiro passa a render um pouquinho a cada dia útil, pela taxa do CDI ou da Selic.</p>
-          <p>Sobram <b class="text-yellow-400">{{ (op.maximo - valorEfetivo) | currency:'BRL' }}</b> livres.</p>
+          <p>Sobram <b>{{ (op.maximo - valorEfetivo) | currency:'BRL' }}</b> livres.</p>
 
           <!-- E se o preço mudar? -->
-          <div *ngIf="op.tipoAtivo !== 'RENDA_FIXA'" class="pt-2 border-t border-slate-700">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">E se o preço mudar?</p>
+          <div *ngIf="op.tipoAtivo !== 'RENDA_FIXA'" class="pt-2 border-t-2 border-fq-tinta/20">
+            <p class="font-bold mb-1">E se o preço mudar?</p>
             <input type="range" [min]="op.tipoAtivo === 'CRIPTO' ? -50 : -30" [max]="op.tipoAtivo === 'CRIPTO' ? 50 : 30" step="5" [(ngModel)]="cenario"
-                   class="w-full accent-sky-400 h-8" aria-label="Quanto o preço muda, em porcentagem">
+                   class="w-full accent-[#452835] h-8" aria-label="Quanto o preço muda, em porcentagem">
             <p>
-              Se {{ op.codigo }} <b [ngClass]="cenario >= 0 ? 'text-emerald-400' : 'text-rose-400'">{{ cenario >= 0 ? 'subir' : 'cair' }} {{ cenario < 0 ? -cenario : cenario }}%</b>,
+              Se {{ op.codigo }} <b [ngClass]="cenario >= 0 ? 'text-fq-grama-funda' : 'text-fq-rosa-escura'">{{ cenario >= 0 ? 'subir' : 'cair' }} {{ cenario < 0 ? -cenario : cenario }}%</b>,
               seus {{ valorEfetivo | currency:'BRL' }} viram
-              <b [ngClass]="cenario >= 0 ? 'text-emerald-400' : 'text-rose-400'">{{ valorNoCenario | currency:'BRL' }}</b>.
+              <b [ngClass]="cenario >= 0 ? 'text-fq-grama-funda' : 'text-fq-rosa-escura'">{{ valorNoCenario | currency:'BRL' }}</b>.
             </p>
-            <p class="text-[11px] text-slate-500 mt-1">É só uma conta de exemplo. Ninguém sabe o preço de amanhã.</p>
+            <p class="text-fq-tinta-suave mt-1">É só uma conta de exemplo. Ninguém sabe o preço de amanhã.</p>
           </div>
         </ng-container>
 
         <ng-container *ngIf="op.tipo === 'resgatar' && partesResgate as pr">
-          <p>Você recebe <b class="text-white">{{ valorEfetivo | currency:'BRL' }}</b> de volta na carteira.</p>
+          <p>Você recebe <b>{{ valorEfetivo | currency:'BRL' }}</b> de volta na carteira.</p>
           <p>Disso, {{ pr.colocado | currency:'BRL' }} é o que você tinha colocado e
-            <b [ngClass]="pr.lucro > 0.004 ? 'text-emerald-400' : pr.lucro < -0.004 ? 'text-rose-400' : 'text-slate-300'">
+            <b [ngClass]="pr.lucro > 0.004 ? 'text-fq-grama-funda' : pr.lucro < -0.004 ? 'text-fq-rosa-escura' : ''">
               {{ pr.lucro > 0.004 ? (pr.lucro | currency:'BRL') + ' é lucro' : pr.lucro < -0.004 ? (-pr.lucro | currency:'BRL') + ' foi prejuízo' : 'não teve lucro nem prejuízo' }}</b>.</p>
-          <p *ngIf="pr.lucro < -0.004" class="text-xs text-slate-400">Resgatar no prejuízo torna a perda definitiva. Se esperar, o preço pode voltar a subir (ou cair mais).</p>
+          <p *ngIf="pr.lucro < -0.004" class="text-fq-tinta-suave">Resgatar no prejuízo torna a perda definitiva. Se esperar, o preço pode voltar a subir (ou cair mais).</p>
         </ng-container>
       </div>
 
-      <p *ngIf="erroOperacao()" class="text-sm text-rose-400 mt-3">{{ erroOperacao() }}</p>
+      <p *ngIf="erroOperacao()" role="alert" class="font-bold text-fq-rosa-escura mt-3">{{ erroOperacao() }}</p>
 
-      <div class="flex gap-3 mt-5">
-        <button (click)="fecharOperacao()" class="flex-1 min-h-[48px] border border-slate-600 text-slate-300 hover:text-white font-medium rounded-xl">Cancelar</button>
+      <div class="flex flex-col-reverse sm:flex-row gap-3 mt-5">
+        <button (click)="fecharOperacao()" class="sm:flex-1 min-h-[52px] border-[3px] border-fq-tinta bg-fq-papel font-bold hover:bg-fq-creme">Cancelar</button>
         <button (click)="confirmarOperacao()" [disabled]="!valorValido || enviando()"
-                class="btn-3d flex-1 min-h-[48px] bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-900 font-bold rounded-xl">
+                class="fq-botao sm:flex-1 min-h-[52px] font-sans text-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed">
           {{ enviando() ? 'Enviando...' : (op.tipo === 'investir' ? 'Investir' : 'Resgatar') + (valorEfetivo > 0 ? ' ' + (valorEfetivo | currency:'BRL') : '') }}
         </button>
       </div>
-    </div>
+    </section>
   </div>
 </app-dashboard-layout>
