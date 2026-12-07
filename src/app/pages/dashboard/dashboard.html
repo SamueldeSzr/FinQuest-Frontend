@@ -150,7 +150,7 @@
       <!-- MISSÕES -->
       <section class="fq-papel p-4 lg:p-5" aria-labelledby="titulo-missoes">
         <header class="flex items-baseline justify-between gap-3">
-          <h2 id="titulo-missoes" class="font-pixel text-xl lg:text-2xl font-bold">Missões</h2>
+          <h2 id="titulo-missoes" class="font-pixel text-xl lg:text-2xl font-bold">Missões de hoje</h2>
           <a routerLink="/missoes" class="shrink-0 min-h-[44px] flex items-center gap-1 text-sm font-bold underline underline-offset-4 decoration-2 hover:text-fq-grama-funda">
             Ver todas
             <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
@@ -160,13 +160,13 @@
         <div *ngIf="carregandoPainel()" class="space-y-3 mt-3" aria-hidden="true">
           <div *ngFor="let x of [1,2,3]" class="h-10 fq-esqueleto"></div>
         </div>
-        <p *ngIf="!carregandoPainel() && missoes().length === 0" class="text-sm mt-2">Nenhuma missão ativa agora.</p>
+        <!-- Só as do dia (decisão do Samuel, 06/12); as da semana ficam na tela Missões -->
+        <p *ngIf="!carregandoPainel() && missoesDiarias().length === 0" class="text-sm mt-2">Nenhuma missão pra hoje. Veja as da semana em Ver todas.</p>
 
-        <ng-container *ngFor="let grupo of [{ nome: 'Hoje', lista: missoesDiarias() }, { nome: 'Esta semana', lista: missoesSemanais() }]">
-          <div *ngIf="grupo.lista.length" class="mt-3">
-            <h3 class="font-pixel text-base font-bold text-fq-tinta-suave">{{ grupo.nome }}</h3>
-            <ul class="mt-1 space-y-3">
-              <li *ngFor="let m of grupo.lista">
+        <ng-container *ngIf="missoesDiarias().length">
+          <div class="mt-3">
+            <ul class="space-y-3">
+              <li *ngFor="let m of missoesDiarias()">
                 <p class="flex items-baseline justify-between gap-2 text-sm font-bold">
                   <span class="min-w-0" [class.text-fq-grama-funda]="m.concluida"><ng-container *ngIf="m.concluida"><svg class="inline w-3.5 h-3.5 -mt-0.5 mr-1" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg> </ng-container>{{ m.titulo }}</span>
                   <span class="shrink-0 tabular-nums">{{ m.progresso }}/{{ m.meta }}</span>
