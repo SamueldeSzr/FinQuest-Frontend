@@ -7,6 +7,7 @@ import { Subscription } from 'rxjs';
 import { AuthService, JogadorSessao } from '../../services/auth.service';
 import { JogadorService } from '../../services/jogador.service';
 import { GamificacaoService, EstadoVidas } from '../../services/gamificacao.service';
+import { AvatarService } from '../../services/avatar.service';
 import { environment } from '../../../environments/environment';
 import { progressoNivel } from '../../utils/nivel';
 
@@ -31,6 +32,10 @@ export class DashboardLayout implements OnInit, OnDestroy {
   private jogadorService = inject(JogadorService);
   private http          = inject(HttpClient);
   private gamificacao   = inject(GamificacaoService);
+  readonly avatar       = inject(AvatarService);
+  escolhendoAvatar      = signal(false);
+  abrirAvatares()  { this.perfilAberto.set(false); this.escolhendoAvatar.set(true); }
+  escolherAvatar(n: number) { this.avatar.escolher(n); this.escolhendoAvatar.set(false); }
   private sub = new Subscription();
 
   /** Abas da barra de baixo no celular: as 4 telas mais usadas + "Mais" (abre o menu completo) */
@@ -98,6 +103,7 @@ export class DashboardLayout implements OnInit, OnDestroy {
   ngOnInit() {
     const sessao = this.authService.getJogadorAtual();
     if (sessao) this.jogador = { ...sessao };
+    this.avatar.sincronizar(sessao?.avatar);
 
     const id = this.authService.getJogadorId();
 

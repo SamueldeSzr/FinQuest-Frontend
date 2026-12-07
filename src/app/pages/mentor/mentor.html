@@ -39,8 +39,8 @@
       <ng-container *ngFor="let msg of chatHistory()">
         <!-- Mensagem do jogador: balão moeda clara, à direita, com o avatar dele -->
         <div *ngIf="msg.role === 'user'" class="flex items-start gap-3 flex-row-reverse">
-          <img [src]="'https://api.dicebear.com/9.x/avataaars/svg?seed=' + nome" alt=""
-               class="w-9 h-9 border-[3px] border-fq-tinta bg-fq-papel shrink-0 object-cover">
+          <img [src]="avatar.url(avatar.meu())" alt=""
+               class="w-9 h-9 border-[3px] border-fq-tinta bg-fq-papel shrink-0 object-contain pixelado">
           <div class="bg-fq-creme border-[3px] border-fq-tinta px-4 py-3 max-w-[85%]">
             <p class="text-base leading-relaxed">{{ msg.text }}</p>
           </div>

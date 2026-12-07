@@ -156,9 +156,8 @@
         <div class="relative">
           <button (click)="togglePerfil()" aria-label="Abrir meu perfil" [attr.aria-expanded]="perfilAberto()"
                   class="relative group w-11 h-11 flex items-center justify-center rounded-full">
-            <img [src]="'https://api.dicebear.com/9.x/avataaars/svg?seed=' + (jogador.nomePlayer || 'User')"
-                 alt="Avatar"
-                 class="w-9 h-9 lg:w-10 lg:h-10 border-[3px] border-fq-tinta group-hover:bg-fq-creme object-cover bg-fq-papel transition-colors">
+            <img [src]="avatar.url(avatar.meu())" alt="Avatar"
+                 class="w-9 h-9 lg:w-10 lg:h-10 border-[3px] border-fq-tinta group-hover:bg-fq-creme object-contain bg-fq-papel transition-colors pixelado">
             <div class="absolute -bottom-1 -right-1 min-w-5 h-5 px-0.5 bg-fq-moeda border-2 border-fq-tinta flex items-center justify-center text-[11px] font-bold text-fq-tinta">
               {{ jogador.nivelAtual || 1 }}
             </div>
@@ -179,6 +178,27 @@
             <path fill="#1d1218" d="M0 0h14v1H13v2H12v1H8V2H6v2H2V3H1V1H0z"/>
             <path fill="#8fd3ea" d="M2 1h2v1H2zM9 1h2v1H9z"/>
           </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ESCOLHER AVATAR ══ -->
+    <div *ngIf="escolhendoAvatar()" class="fixed inset-0 z-[1000] flex items-center justify-center bg-fq-tinta/50 px-4" (click)="escolhendoAvatar.set(false)">
+      <div role="dialog" aria-modal="true" aria-labelledby="titulo-avatar" class="w-full max-w-md fq-papel text-fq-tinta p-5 space-y-4" (click)="$event.stopPropagation()">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="titulo-avatar" class="font-pixel text-2xl font-bold">Escolha seu avatar</h3>
+          <button (click)="escolhendoAvatar.set(false)" aria-label="Fechar" class="w-10 h-10 flex items-center justify-center hover:bg-fq-creme">
+            <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
+          </button>
+        </div>
+        <p class="text-sm">Toque em um pra usar. Dá pra trocar quando quiser.</p>
+        <div class="grid grid-cols-4 gap-2 sm:gap-3">
+          <button *ngFor="let n of avatar.opcoes" (click)="escolherAvatar(n)"
+                  [attr.aria-label]="'Avatar ' + n" [attr.aria-pressed]="avatar.meu() === n"
+                  class="aspect-square border-[3px] p-1 transition-colors"
+                  [ngClass]="avatar.meu() === n ? 'border-fq-tinta bg-fq-moeda' : 'border-fq-pontilhado bg-white hover:border-fq-tinta hover:bg-fq-creme'">
+            <img [src]="avatar.url(n)" alt="" class="w-full h-full object-contain pixelado">
+          </button>
         </div>
       </div>
     </div>
@@ -220,11 +240,17 @@
 
         <!-- Cabeçalho do perfil -->
         <div class="p-4 bg-fq-ceu border-b-[3px] border-fq-tinta flex items-center gap-3">
-          <img [src]="'https://api.dicebear.com/9.x/avataaars/svg?seed=' + (jogador.nomePlayer || 'User')"
-               alt="" class="w-12 h-12 border-[3px] border-fq-tinta bg-fq-papel shrink-0">
+          <button (click)="abrirAvatares()" class="relative shrink-0 group" aria-label="Trocar meu avatar">
+            <img [src]="avatar.url(avatar.meu())" alt="" class="w-14 h-14 border-[3px] border-fq-tinta bg-fq-papel object-contain pixelado group-hover:bg-fq-creme">
+            <!-- lápis pixel: dá pra trocar -->
+            <span class="absolute -bottom-1 -right-1 w-6 h-6 bg-fq-moeda border-2 border-fq-tinta flex items-center justify-center" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M5 0h1v1h1v1h1v1H7v1H6v1H5v1H4v1H3v1H0V5h1V4h1V3h1V2h1V1h1z"/></svg>
+            </span>
+          </button>
           <div class="min-w-0">
             <p class="font-pixel text-lg font-bold truncate">{{ jogador.nomePlayer }}</p>
             <p class="text-fq-tinta text-xs truncate">{{ jogador.email }}</p>
+            <button (click)="abrirAvatares()" class="mt-1 text-xs font-bold underline underline-offset-2 hover:bg-fq-creme">Trocar avatar</button>
           </div>
         </div>
 

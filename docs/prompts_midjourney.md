@@ -278,6 +278,11 @@ https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker
 https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker, a plain credit card with a small padlock on it, a small round gold coin character with two simple dark eyes standing next to it holding a tiny shield, simple scene centered with empty space around it, thick dark outline, flat soft colors, top-down 3/4 view, isolated sprite on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers --ar 1:1 --raw --v 8.2
 ```
 
+
+## Avatares do jogador (avatar_1..8.png) ✅
+
+Folha 4x2 escolhida: `https://cdn.midjourney.com/3a76cd1b-2b71-4919-a723-fa01e9142a5e/0_0.png` (cacheado, liso, rabo de cavalo ruivo, loiro espetado, tranças, raspado, óculos, hijab). Recortada pelo mesmo script das figurinhas.
+
 ## Lista final pra baixar (salvar em `src/assets/pixel/` com estes nomes)
 
 | Arquivo | Link |

@@ -6,6 +6,7 @@ import { catchError } from 'rxjs/operators';
 import { DashboardLayout } from '../../components/dashboard-layout/dashboard-layout';
 import { AuthService } from '../../services/auth.service';
 import { GamificacaoService, LinhaRanking } from '../../services/gamificacao.service';
+import { AvatarService } from '../../services/avatar.service';
 
 /**
  * Ranking por patrimônio: moedas livres + o que está investido no simulador (valor de hoje).
@@ -20,6 +21,9 @@ import { GamificacaoService, LinhaRanking } from '../../services/gamificacao.ser
 export class Ranking implements OnInit {
   private gamificacao = inject(GamificacaoService);
   private authService = inject(AuthService);
+  readonly avatar = inject(AvatarService);
+  /** Avatar de cada linha: o escolhido (quando o back mandar) ou um fixo pelo id */
+  avatarDe(l: LinhaRanking): string { return this.avatar.url(this.avatar.deJogador(l.jogadorId, (l as { avatar?: number }).avatar)); }
 
   meuId = this.authService.getJogadorId();
   top = signal<LinhaRanking[]>([]);

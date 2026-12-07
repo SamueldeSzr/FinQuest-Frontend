@@ -12,6 +12,7 @@ export interface JogadorSessao {
   xpPlayer: number;
   vidasJogador: number;
   token: string;
+  avatar?: number | null;   // avatar pixel escolhido (1..8); null = ainda não escolheu
 }
 
 @Injectable({

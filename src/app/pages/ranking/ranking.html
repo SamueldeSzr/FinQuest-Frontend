@@ -46,8 +46,8 @@
         <ol class="grid grid-cols-3 items-end gap-2 sm:gap-4 mt-4">
           <li *ngFor="let l of podio()" class="flex flex-col items-center text-center min-w-0"
               [ngClass]="l.posicao === 1 ? 'order-2' : l.posicao === 2 ? 'order-1' : 'order-3'">
-            <span class="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center border-[3px] border-fq-tinta bg-fq-papel text-sm font-bold"
-                  [class.!bg-fq-creme]="l.jogadorId === meuId">{{ iniciais(l.nomePlayer) }}</span>
+            <img [src]="avatarDe(l)" alt="" class="w-11 h-11 sm:w-12 sm:h-12 border-[3px] border-fq-tinta bg-fq-papel object-contain pixelado"
+                 [class.!bg-fq-creme]="l.jogadorId === meuId">
             <p class="mt-1.5 w-full text-sm font-bold leading-tight truncate">{{ l.nomePlayer }}</p>
             <p *ngIf="l.jogadorId === meuId" class="text-xs font-bold text-fq-grama-funda">você</p>
             <p class="text-sm tabular-nums inline-flex items-center gap-1"><img src="/pixel/icone_moeda.png" alt="" class="w-4 h-4 object-contain">{{ l.patrimonio | number:'1.0-0' }}</p>
@@ -76,7 +76,7 @@
               [ngClass]="{ 'bg-fq-creme': l.jogadorId === meuId }">
             <span class="col-span-2 sm:col-span-1 font-bold tabular-nums">{{ l.posicao }}º</span>
             <div class="col-span-6 sm:col-span-5 flex items-center gap-3 min-w-0">
-              <span class="w-9 h-9 shrink-0 flex items-center justify-center border-2 border-fq-tinta bg-fq-papel text-xs font-bold">{{ iniciais(l.nomePlayer) }}</span>
+              <img [src]="avatarDe(l)" alt="" class="w-9 h-9 shrink-0 border-2 border-fq-tinta bg-fq-papel object-contain pixelado">
               <div class="min-w-0">
                 <p class="font-bold truncate">{{ l.nomePlayer }}<span *ngIf="l.jogadorId === meuId" class="text-fq-grama-funda"> (você)</span></p>
                 <p class="text-sm tabular-nums">Nível {{ l.nivelAtual }}</p>

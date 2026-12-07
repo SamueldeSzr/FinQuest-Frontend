@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { DashboardLayout } from '../../components/dashboard-layout/dashboard-layout';
 import { AuthService } from '../../services/auth.service';
 import { MentorService } from '../../services/mentor.service';
+import { AvatarService } from '../../services/avatar.service';
 
 interface ChatMessage { role: 'user' | 'ai'; text: string; }
 
@@ -18,6 +19,7 @@ export class Mentor implements AfterViewChecked {
   @ViewChild('chatScroll') private chatScroll!: ElementRef;
   private authService = inject(AuthService);
   private mentorService = inject(MentorService);
+  readonly avatar = inject(AvatarService);
 
   chatInput = '';
   chatHistory = signal<ChatMessage[]>([]);
