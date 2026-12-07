@@ -1,198 +1,186 @@
-<app-dashboard-layout title="Início">
+<app-dashboard-layout title="Início" tema="album">
 
-  <div class="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto flex flex-col gap-6 lg:gap-8">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto flex flex-col gap-5 lg:gap-6 text-fq-tinta">
 
-    <!-- GRID DE ESTATÍSTICAS -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6">
+    <!-- FAIXA: nível, vidas e ofensiva numa linha só -->
+    <section aria-label="Seu progresso" class="fq-papel grid grid-cols-3 divide-x-[3px] divide-fq-tinta">
 
-      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden">
-        <div class="absolute -right-6 -top-6 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl"></div>
-        <div class="flex items-start justify-between">
-          <div>
-            <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1 relative">XP total<details class="ajuda inline-block align-middle ml-1"><summary class="list-none w-6 h-6 inline-flex items-center justify-center rounded-full border border-slate-600 text-[11px] text-slate-400 cursor-pointer hover:text-white" aria-label="O que é isto?">?</summary><p class="absolute z-20 mt-2 w-60 text-xs font-normal text-slate-200 bg-slate-900 border border-slate-600 rounded-xl p-3 shadow-2xl">XP (pontos de experiência) mede o quanto você já estudou. Você ganha 100 XP na primeira vez que conclui cada lição, e mais XP com missões e troféus. Juntar XP faz você subir de nível. XP não é dinheiro: dinheiro são as moedas.</p></details></p>
-            <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">{{ jogador?.xpPlayer || 0 }}</h3>
-          </div>
-          <div class="w-10 h-10 lg:w-12 lg:h-12 bg-slate-900/50 rounded-2xl flex items-center justify-center text-emerald-400 shadow-inner shrink-0">
-            <svg class="w-5 h-5 lg:w-6 lg:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          </div>
-        </div>
-        <div class="mt-4 lg:mt-6 flex items-center gap-2 text-xs font-medium text-emerald-400 bg-emerald-400/10 w-fit px-3 py-1.5 rounded-lg">
-          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-          Nível {{ jogador?.nivelAtual || 1 }}
-        </div>
-      </div>
-
-      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden">
-        <div class="absolute -right-6 -top-6 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl"></div>
-        <div class="flex items-start justify-between">
-          <div>
-            <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1">Falta pro próximo nível</p>
-            <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">{{ xpFaltando }} <span class="text-lg text-slate-500 font-medium">XP</span></h3>
-          </div>
-          <div class="w-10 h-10 lg:w-12 lg:h-12 bg-slate-900/50 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner shrink-0">
-            <svg class="w-5 h-5 lg:w-6 lg:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/><path d="m6 21 6-6 6 6" opacity="0.5"/></svg>
-          </div>
-        </div>
-        <div class="mt-4">
-          <div class="w-full h-2 bg-slate-900/80 rounded-full overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-orange-500 to-yellow-400 rounded-full transition-all duration-700" [style.width.%]="xpPercentage"></div>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-2 font-medium">{{ jogador?.xpPlayer || 0 }} / {{ xpNextLevel }} XP</p>
-        </div>
-      </div>
-
-      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden">
-        <div class="absolute -right-6 -top-6 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl"></div>
-        <div class="flex items-start justify-between">
-          <div>
-            <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1 relative">Vidas<details class="ajuda inline-block align-middle ml-1"><summary class="list-none w-6 h-6 inline-flex items-center justify-center rounded-full border border-slate-600 text-[11px] text-slate-400 cursor-pointer hover:text-white" aria-label="O que é isto?">?</summary><p class="absolute z-20 mt-2 w-60 text-xs font-normal text-slate-200 bg-slate-900 border border-slate-600 rounded-xl p-3 shadow-2xl">Cada erro num quiz gasta 1 vida. Sem vidas, o quiz para. Uma vida volta sozinha a cada 30 minutos, ou você troca 50 moedas por 1 vida.</p></details></p>
-            <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">{{ qtdVidas }}<span class="text-lg text-slate-500 font-medium">/{{ maxVidas }}</span></h3>
-          </div>
-          <div class="w-10 h-10 lg:w-12 lg:h-12 bg-slate-900/50 rounded-2xl flex items-center justify-center text-red-400 shadow-inner shrink-0">
-            <svg class="w-5 h-5 lg:w-6 lg:h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-          </div>
-        </div>
-        <div class="mt-4 lg:mt-6 flex items-center gap-1.5">
-          <span *ngFor="let v of [].constructor(maxVidas); let i = index"
-                class="w-5 h-5 lg:w-6 lg:h-6" [class.text-red-400]="i < qtdVidas" [class.text-slate-700]="i >= qtdVidas">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-          </span>
-        </div>
-        <p *ngIf="tempoProximaVida" class="text-[11px] text-slate-400 mt-2 font-medium">+1 vida em {{ tempoProximaVida }}</p>
-      </div>
-    </div>
-
-    <!-- OFENSIVA E MISSÕES -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
-
-      <!-- Ofensiva: dias seguidos com pelo menos 1 lição -->
-      <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl relative overflow-hidden">
-        <div class="absolute -right-6 -top-6 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl"></div>
-        <p class="text-xs sm:text-sm font-medium text-slate-400 mb-1 relative">Ofensiva<details class="ajuda inline-block align-middle ml-1"><summary class="list-none w-6 h-6 inline-flex items-center justify-center rounded-full border border-slate-600 text-[11px] text-slate-400 cursor-pointer hover:text-white" aria-label="O que é isto?">?</summary><p class="absolute z-20 mt-2 w-60 text-xs font-normal text-slate-200 bg-slate-900 border border-slate-600 rounded-xl p-3 shadow-2xl">Ofensiva é quantos dias seguidos você concluiu pelo menos 1 lição. A cada 7 dias seguidos você ganha 50 moedas. Ficar um dia sem lição zera a contagem.</p></details></p>
-        <div class="flex items-end gap-2">
-          <h3 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">🔥 {{ ofensiva()?.ofensivaAtual ?? 0 }}</h3>
-          <span class="text-slate-400 text-sm mb-1">{{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'dia seguido' : 'dias seguidos' }}</span>
-        </div>
-        <p class="text-xs mt-3 font-medium"
-           [class.text-emerald-400]="ofensiva()?.feitaHoje" [class.text-amber-300]="!ofensiva()?.feitaHoje">
-          {{ ofensiva()?.feitaHoje ? '✓ Lição de hoje feita' : 'Conclua 1 lição hoje pra não perder a sequência' }}
+      <!-- Nível e XP -->
+      <div class="p-3 lg:p-4 min-w-0">
+        <p class="flex items-center gap-1 relative">
+          <span class="font-pixel text-base sm:text-lg lg:text-xl font-bold leading-none">Nível</span>
+          <span class="text-lg lg:text-xl font-bold leading-none tabular-nums">{{ jogador?.nivelAtual || 1 }}</span>
+          <details class="ajuda inline-block ml-auto">
+            <summary class="list-none w-6 h-6 lg:w-7 lg:h-7 inline-flex items-center justify-center border-2 border-fq-tinta text-sm font-bold cursor-pointer hover:bg-fq-creme" aria-label="O que é XP?">?</summary>
+            <p class="absolute left-0 z-20 mt-2 w-64 text-sm text-fq-tinta fq-papel p-3">XP (pontos de experiência) mede o quanto você já estudou. Você ganha 100 XP na primeira vez que conclui cada lição, e mais XP com missões e troféus. Juntar XP faz você subir de nível. XP não é dinheiro: dinheiro são as moedas.</p>
+          </details>
         </p>
-        <p class="text-[11px] text-slate-500 mt-1">
-          Bônus de 50 moedas em {{ ofensiva()?.diasParaBonus ?? 7 }} {{ (ofensiva()?.diasParaBonus ?? 7) === 1 ? 'dia' : 'dias' }} · recorde: {{ ofensiva()?.maiorOfensiva ?? 0 }}
+        <div class="flex gap-0.5 mt-2" aria-hidden="true">
+          <i *ngFor="let b of dezBlocos; let i = index" class="flex-1 h-2.5 lg:h-3 border-2 border-fq-tinta"
+             [class.bg-fq-moeda]="i < blocosNivel" [class.bg-white]="i >= blocosNivel"></i>
+        </div>
+        <p class="text-xs lg:text-sm mt-1.5 tabular-nums"><img src="/pixel/icone_raio.png" alt="" class="inline w-3.5 h-3.5 object-contain -mt-0.5"> {{ jogador?.xpPlayer || 0 }}/{{ xpNextLevel }} XP</p>
+      </div>
+
+      <!-- Vidas -->
+      <div class="p-3 lg:p-4 min-w-0">
+        <p class="flex items-center gap-1 relative">
+          <span class="font-pixel text-base sm:text-lg lg:text-xl font-bold leading-none">Vidas</span>
+          <details class="ajuda inline-block ml-auto">
+            <summary class="list-none w-6 h-6 lg:w-7 lg:h-7 inline-flex items-center justify-center border-2 border-fq-tinta text-sm font-bold cursor-pointer hover:bg-fq-creme" aria-label="O que são vidas?">?</summary>
+            <p class="absolute right-0 sm:left-0 sm:right-auto z-20 mt-2 w-64 text-sm text-fq-tinta fq-papel p-3">Cada erro num quiz gasta 1 vida. Sem vidas, o quiz para. Uma vida volta sozinha a cada 30 minutos, ou você troca 50 moedas por 1 vida.</p>
+          </details>
+        </p>
+        <div class="flex gap-0.5 mt-2" role="img" [attr.aria-label]="qtdVidas + ' de ' + maxVidas + ' vidas'">
+          <img *ngFor="let cheia of vidasLista" src="/pixel/icone_coracao.png" alt=""
+               class="w-4 h-4 lg:w-5 lg:h-5 object-contain" [class.opacity-25]="!cheia" [class.grayscale]="!cheia">
+        </div>
+        <p class="text-xs lg:text-sm mt-1.5"><b class="tabular-nums">{{ qtdVidas }}/{{ maxVidas }}</b>{{ tempoProximaVida ? ' · +1 em ' + tempoProximaVida : ' cheias' }}</p>
+      </div>
+
+      <!-- Ofensiva -->
+      <div class="p-3 lg:p-4 min-w-0">
+        <p class="flex items-center gap-1 relative">
+          <span class="font-pixel text-base sm:text-lg lg:text-xl font-bold leading-none">Ofensiva</span>
+          <details class="ajuda inline-block ml-auto">
+            <summary class="list-none w-6 h-6 lg:w-7 lg:h-7 inline-flex items-center justify-center border-2 border-fq-tinta text-sm font-bold cursor-pointer hover:bg-fq-creme" aria-label="O que é ofensiva?">?</summary>
+            <p class="absolute right-0 z-20 mt-2 w-64 text-sm text-fq-tinta fq-papel p-3">Ofensiva é quantos dias seguidos você concluiu pelo menos 1 lição. A cada 7 dias seguidos você ganha 50 moedas. Ficar um dia sem lição zera a contagem. Próximo bônus em {{ ofensiva()?.diasParaBonus ?? 7 }} {{ (ofensiva()?.diasParaBonus ?? 7) === 1 ? 'dia' : 'dias' }}. Seu recorde: {{ ofensiva()?.maiorOfensiva ?? 0 }} dias.</p>
+          </details>
+        </p>
+        <p class="flex items-center gap-1 text-lg lg:text-xl font-bold leading-none tabular-nums mt-2">
+          <!-- foguinho pixel (desenhado em quadradinhos) -->
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="#e37d44" d="M3 0h1v1h1v1h1v2h1v3h-1v1H2v-1H1V4h1V2h1z"/>
+            <path fill="#fed36a" d="M3 4h1v1h1v2H3z"/>
+          </svg>
+          {{ ofensiva()?.ofensivaAtual ?? 0 }} <span class="text-xs lg:text-sm font-normal">{{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'dia' : 'dias' }}<span class="hidden sm:inline"> {{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'seguido' : 'seguidos' }}</span></span></p>
+        <p class="text-xs lg:text-sm mt-1.5 font-bold" [class.text-fq-grama-funda]="ofensiva()?.feitaHoje">
+          <ng-container *ngIf="ofensiva()?.feitaHoje"><svg class="inline w-3.5 h-3.5 -mt-0.5 mr-1" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg> Hoje feito</ng-container>
+          <ng-container *ngIf="!ofensiva()?.feitaHoje">Falta 1 lição hoje</ng-container>
         </p>
       </div>
+    </section>
 
-      <!-- Missões do dia e da semana -->
-      <div class="lg:col-span-2 bg-slate-800/60 backdrop-blur-md border border-slate-700 rounded-3xl p-5 lg:p-6 shadow-xl">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-white flex items-center gap-2">🎯 Missões</h3>
-          <a routerLink="/missoes" class="text-sm text-sky-400 font-medium hover:text-sky-300 min-h-[44px] flex items-center">Ver missões &rsaquo;</a>
-        </div>
-        <p *ngIf="!carregandoPainel() && missoes().length === 0" class="text-slate-500 text-sm">Nenhuma missão ativa agora.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-          <ng-container *ngFor="let grupo of [{ nome: 'Hoje', lista: missoesDiarias() }, { nome: 'Esta semana', lista: missoesSemanais() }]">
-            <div *ngIf="grupo.lista.length" class="space-y-3">
-              <p class="text-[11px] text-slate-500 uppercase font-bold tracking-wider">{{ grupo.nome }}</p>
-              <div *ngFor="let m of grupo.lista">
-                <div class="flex items-center justify-between text-sm mb-1 gap-2">
-                  <span class="font-medium truncate" [class.text-white]="!m.concluida" [class.text-emerald-300]="m.concluida">
-                    {{ m.concluida ? '✓ ' : '' }}{{ m.titulo }}
-                  </span>
-                  <span class="text-[11px] text-slate-400 shrink-0">{{ m.progresso }}/{{ m.meta }}</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-900/80 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-700"
-                       [class.bg-emerald-500]="m.concluida" [class.bg-sky-500]="!m.concluida"
-                       [style.width.%]="m.meta ? (m.progresso / m.meta) * 100 : 0"></div>
-                </div>
-                <p class="text-[10px] text-slate-500 mt-1">{{ m.descricao }} · +{{ m.xpRecompensa }} XP · +{{ m.moedaRecompensa }} moedas</p>
-              </div>
-            </div>
-          </ng-container>
-        </div>
-      </div>
-    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6 items-start">
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 order-first lg:order-none">
-      <!-- Continuar de onde parou -->
-      <div class="lg:col-span-2 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base lg:text-lg font-bold text-white flex items-center gap-2">
-            <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg>
-            Continuar de onde parou
-          </h3>
-          <a routerLink="/trilhas" class="text-sm text-emerald-400 font-medium hover:text-emerald-300 transition-colors">Ver mapa &rsaquo;</a>
-        </div>
+      <!-- PÁGINA DO ÁLBUM: a trilha atual; lição feita = figurinha colada, a próxima = espaço que falta colar -->
+      <section class="lg:col-span-2 fq-papel p-4 lg:p-6" aria-labelledby="titulo-album">
 
-        <div class="relative bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 rounded-3xl p-6 lg:p-8 overflow-hidden shadow-2xl">
-          <div class="absolute right-0 top-0 w-64 h-full bg-gradient-to-l from-emerald-900/20 to-transparent pointer-events-none"></div>
-          <svg class="absolute -right-10 -bottom-10 w-48 lg:w-64 h-48 lg:h-64 text-slate-800/50 pointer-events-none transform -rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          <div class="relative z-10">
-            <ng-container *ngIf="proximaLicao() as p">
-              <span class="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg border border-emerald-500/30 uppercase tracking-wider mb-3 lg:mb-4">
-                Trilha {{ p.numeroTrilha }}: {{ p.trilha }}
-              </span>
-              <h2 class="text-xl lg:text-2xl font-bold text-white mb-2 tracking-tight">{{ p.titulo }}</h2>
-              <p class="text-slate-400 max-w-lg mb-5 lg:mb-6 leading-relaxed text-sm line-clamp-2">{{ p.conteudo }}</p>
-            </ng-container>
-            <ng-container *ngIf="!proximaLicao() && tudoConcluido()">
-              <h2 class="text-xl lg:text-2xl font-bold text-white mb-2 tracking-tight">Você concluiu todas as trilhas! 🎉</h2>
-              <p class="text-slate-400 max-w-lg mb-5 lg:mb-6 leading-relaxed text-sm">Refaça lições pra treinar: elas contam pras missões e pela ofensiva.</p>
-            </ng-container>
-            <p *ngIf="carregandoPainel()" class="text-slate-400 text-sm mb-5">Carregando sua próxima lição...</p>
-            <div class="flex flex-wrap items-center gap-3">
-              <a routerLink="/trilhas" [queryParams]="proximaLicao() ? { licao: proximaLicao()!.id } : {}"
-                 class="btn-3d inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold min-h-[44px] py-2.5 lg:py-3 px-5 lg:px-6 rounded-xl text-sm">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                {{ proximaLicao() ? 'Começar esta lição' : 'Ir para o mapa' }}
+        <!-- Carregando: esqueleto no formato da página -->
+        <ng-container *ngIf="carregandoPainel()">
+          <div class="h-7 w-2/3 fq-esqueleto"></div>
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-4" aria-hidden="true">
+            <div class="col-span-2 row-span-2 aspect-square fq-esqueleto"></div>
+            <div *ngFor="let x of [1,2,3,4]" class="aspect-[3/4] fq-esqueleto"></div>
+          </div>
+          <p class="sr-only">Carregando sua página do álbum</p>
+        </ng-container>
+
+        <ng-container *ngIf="!carregandoPainel() && paginaAlbum() as pag">
+          <header class="flex items-baseline justify-between gap-3">
+            <h2 id="titulo-album" class="font-pixel text-2xl lg:text-3xl font-bold leading-tight">{{ pag.titulo }}</h2>
+            <a routerLink="/trilhas" class="shrink-0 min-h-[44px] flex items-center gap-1 text-sm font-bold underline underline-offset-4 decoration-2 hover:text-fq-grama-funda">
+              Ver mapa
+              <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
+            </a>
+          </header>
+          <p class="text-sm mt-1">Trilha {{ pag.numero }} · {{ pag.coladas }} de {{ pag.figurinhas.length }} figurinhas coladas</p>
+
+          <ol class="grid grid-cols-3 sm:grid-cols-4 gap-3 lg:gap-4 mt-4 [grid-auto-flow:dense]">
+            <li *ngFor="let f of pag.figurinhas; let i = index"
+                [class]="f.estado === 'proxima' ? 'order-first sm:order-none col-span-3 sm:col-span-2 sm:row-span-2' : ''">
+
+              <!-- Figurinha colada (lição feita) -->
+              <a *ngIf="f.estado === 'colada'" routerLink="/trilhas" [queryParams]="{ licao: f.id }"
+                 [attr.aria-label]="'Lição ' + f.ordem + ', ' + f.titulo + ': concluída. Refazer'"
+                 class="fq-figurinha fq-colar flex flex-col aspect-[4/5] sm:aspect-[3/4] p-2 hover:brightness-105 {{ corFigurinha(f.ordem) }}"
+                 [style.--giro]="giro(f.ordem)" [style.--atraso]="(i * 50) + 'ms'">
+                <span class="flex items-start justify-between">
+                  <span class="text-xl font-bold leading-none">{{ f.ordem }}</span>
+                  <img src="/pixel/icone_bandeira.png" alt="" class="w-4 h-5 object-contain">
+                </span>
+                <img [src]="desenho(f.ordem)" alt="" class="flex-1 min-h-0 w-full object-contain my-1 pixelado">
+                <span class="text-xs sm:text-[13px] font-bold leading-tight line-clamp-2">{{ f.titulo }}</span>
               </a>
-              <div *ngIf="proximaLicao() as p" class="flex items-center gap-2 text-sm font-medium">
-                <span class="text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                  <span class="text-emerald-400">+{{ p.xp }}</span> XP
+
+              <!-- Espaço da próxima lição: o que falta colar -->
+              <div *ngIf="f.estado === 'proxima'" class="h-full border-[3px] border-dashed border-fq-rosa-escura bg-fq-creme p-3 lg:p-4 flex flex-col">
+                <span class="flex items-start justify-between gap-2">
+                  <span class="text-4xl lg:text-5xl font-bold leading-none text-fq-rosa-escura">{{ f.ordem }}</span>
+                  <!-- fantasma da figurinha que você vai ganhar -->
+                  <img [src]="desenho(f.ordem)" alt="" class="w-14 h-14 lg:w-16 lg:h-16 object-contain opacity-30 grayscale pixelado">
                 </span>
-                <span class="text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                  <span class="text-yellow-500">+{{ p.moedas }}</span> moedas
-                </span>
+                <h3 class="font-pixel text-lg lg:text-2xl font-bold leading-tight mt-1">{{ f.titulo }}</h3>
+                <p *ngIf="proximaLicao() as p" class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-sm font-bold tabular-nums">
+                  <span class="inline-flex items-center gap-1"><img src="/pixel/icone_raio.png" alt="" class="w-4 h-4 object-contain">+{{ p.xp }} XP</span>
+                  <span class="inline-flex items-center gap-1"><img src="/pixel/icone_moeda.png" alt="" class="w-4 h-4 object-contain">+{{ p.moedas }} moedas</span>
+                </p>
+                <a routerLink="/trilhas" [queryParams]="{ licao: f.id }"
+                   class="fq-botao mt-auto pt-0 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 font-pixel text-xl font-bold">
+                  Começar
+                  <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v1h1v1h1v1h1v0H5v1H4v1H3v1H2z"/></svg>
+                </a>
               </div>
-            </div>
+
+              <!-- Espaço vazio (lição que ainda vem) -->
+              <div *ngIf="f.estado === 'vazia'" class="aspect-[4/5] sm:aspect-[3/4] border-[3px] border-dashed border-fq-pontilhado flex flex-col p-2 text-fq-tinta-suave"
+                   [attr.aria-label]="'Lição ' + f.ordem + ', ' + f.titulo + ': ainda não feita'">
+                <span class="text-2xl font-bold leading-none">{{ f.ordem }}</span>
+                <span class="mt-auto text-xs sm:text-[13px] leading-tight line-clamp-3">{{ f.titulo }}</span>
+              </div>
+            </li>
+          </ol>
+
+          <!-- Álbum completo -->
+          <div *ngIf="tudoConcluido()" class="mt-5 border-[3px] border-fq-tinta bg-fq-creme p-4">
+            <p class="font-pixel text-xl font-bold">Álbum completo!</p>
+            <p class="text-sm mt-1">Você colou todas as figurinhas. Refaça lições pra treinar: elas contam pras missões e pra ofensiva.</p>
+            <a routerLink="/trilhas" class="fq-botao inline-flex items-center mt-3 min-h-[48px] px-5 font-pixel text-lg font-bold">Ir para o mapa</a>
           </div>
-        </div>
-      </div>
+        </ng-container>
 
-      <!-- Últimas Conquistas -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base lg:text-lg font-bold text-white flex items-center gap-2">
-            <svg class="w-5 h-5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-            Conquistas
-          </h3>
-          <a routerLink="/conquistas" class="text-xs text-purple-400 font-medium hover:text-purple-300 transition-colors">Ver todas &rsaquo;</a>
+        <!-- Sem trilha (servidor fora do ar ou sem dados) -->
+        <div *ngIf="!carregandoPainel() && !paginaAlbum()" class="text-center py-6">
+          <p class="font-pixel text-xl font-bold">Seu álbum não carregou</p>
+          <p class="text-sm mt-1 max-w-sm mx-auto">O servidor pode estar acordando. Espere uns segundos e abra o mapa.</p>
+          <a routerLink="/trilhas" class="fq-botao inline-flex items-center mt-4 min-h-[48px] px-5 font-pixel text-lg font-bold">Ir para o mapa</a>
         </div>
+      </section>
 
-        <div class="bg-slate-800/50 border border-slate-700 rounded-3xl p-5 flex flex-col gap-3">
-          <p *ngIf="!carregandoPainel() && trofeusRecentes().length === 0" class="text-slate-500 text-sm p-2">
-            Nenhum troféu ainda. Conclua sua primeira lição pra ganhar o primeiro.
-          </p>
-          <p *ngIf="trofeus().length" class="text-[11px] text-slate-500 px-1">{{ totalObtidos() }} de {{ trofeus().length }} troféus</p>
-          <a *ngFor="let achiev of trofeusRecentes()" routerLink="/conquistas"
-               class="flex items-center gap-3 p-2.5 min-h-[56px] hover:bg-slate-700/30 rounded-xl transition-colors border border-transparent hover:border-slate-600/50">
-            <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center shadow-inner shrink-0 bg-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.5)] border-2 border-purple-400">
-              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-            </div>
-            <div class="min-w-0">
-              <h4 class="text-white font-bold text-sm truncate">{{ achiev.titulo }}</h4>
-              <p class="text-slate-400 text-xs mt-0.5 line-clamp-1">{{ achiev.descricao }}</p>
-              <span class="text-[10px] text-slate-500 mt-0.5 block font-medium">{{ quando(achiev.dataObtida) }} · +{{ achiev.xpRecompensa }} XP</span>
-            </div>
-            <svg class="w-4 h-4 text-slate-500 ml-auto shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      <!-- MISSÕES -->
+      <section class="fq-papel p-4 lg:p-5" aria-labelledby="titulo-missoes">
+        <header class="flex items-baseline justify-between gap-3">
+          <h2 id="titulo-missoes" class="font-pixel text-xl lg:text-2xl font-bold">Missões</h2>
+          <a routerLink="/missoes" class="shrink-0 min-h-[44px] flex items-center gap-1 text-sm font-bold underline underline-offset-4 decoration-2 hover:text-fq-grama-funda">
+            Ver todas
+            <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
           </a>
-          <a routerLink="/conquistas"
-             class="flex items-center justify-center gap-1.5 py-2 text-xs font-medium text-slate-400 hover:text-white border border-slate-700 hover:border-slate-600 rounded-xl transition-all mt-1">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-            Ver todas as conquistas
-          </a>
+        </header>
+
+        <div *ngIf="carregandoPainel()" class="space-y-3 mt-3" aria-hidden="true">
+          <div *ngFor="let x of [1,2,3]" class="h-10 fq-esqueleto"></div>
         </div>
-      </div>
+        <p *ngIf="!carregandoPainel() && missoes().length === 0" class="text-sm mt-2">Nenhuma missão ativa agora.</p>
+
+        <ng-container *ngFor="let grupo of [{ nome: 'Hoje', lista: missoesDiarias() }, { nome: 'Esta semana', lista: missoesSemanais() }]">
+          <div *ngIf="grupo.lista.length" class="mt-3">
+            <h3 class="font-pixel text-base font-bold text-fq-tinta-suave">{{ grupo.nome }}</h3>
+            <ul class="mt-1 space-y-3">
+              <li *ngFor="let m of grupo.lista">
+                <p class="flex items-baseline justify-between gap-2 text-sm font-bold">
+                  <span class="min-w-0" [class.text-fq-grama-funda]="m.concluida"><ng-container *ngIf="m.concluida"><svg class="inline w-3.5 h-3.5 -mt-0.5 mr-1" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg> </ng-container>{{ m.titulo }}</span>
+                  <span class="shrink-0 tabular-nums">{{ m.progresso }}/{{ m.meta }}</span>
+                </p>
+                <div class="flex gap-0.5 mt-1" aria-hidden="true">
+                  <i *ngFor="let cheio of blocosMissao(m)" class="flex-1 h-3 border-2 border-fq-tinta"
+                     [class.bg-fq-grama]="cheio" [class.bg-white]="!cheio"></i>
+                </div>
+                <p class="text-xs mt-1 text-fq-tinta-suave">+{{ m.xpRecompensa }} XP · +{{ m.moedaRecompensa }} moedas</p>
+              </li>
+            </ul>
+          </div>
+        </ng-container>
+      </section>
     </div>
 
   </div>

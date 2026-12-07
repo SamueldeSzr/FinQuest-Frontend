@@ -13,11 +13,14 @@ import { Component, Input } from '@angular/core';
   selector: 'app-logo-signo',
   standalone: true,
   template: `
-    <span class="inline-flex items-center justify-center rounded-xl bg-slate-900 border border-slate-800 shrink-0"
+    <span class="inline-flex items-center justify-center shrink-0"
+          [class]="moldura ? 'rounded-xl bg-slate-900 border border-slate-800' : ''"
           [style.width.px]="tamanho" [style.height.px]="tamanho">
       <img src="/pixel/logo.png" alt="FinQuest" class="pixelado" [style.width.px]="tamanho * 0.92">
     </span>`
 })
 export class LogoSigno {
   @Input() tamanho = 36;
+  /** Caixa escura atrás do logo (login/cadastro). Na moldura pixel art do app vai sem caixa. */
+  @Input() moldura = true;
 }

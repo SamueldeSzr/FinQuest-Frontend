@@ -18,6 +18,9 @@ import {
 /** Próxima lição a fazer: a 1ª não concluída da 1ª trilha liberada que ainda tem lição pendente */
 interface ProximaLicao { id: number; trilha: string; numeroTrilha: number; titulo: string; conteudo: string; xp: number; moedas: number; }
 interface ChatMessage { role: 'user' | 'ai'; text: string; }
+/** Uma lição na página do álbum: colada (feita), a próxima (espaço grande) ou vazia (ainda não chegou) */
+interface Figurinha { id: number; ordem: number; titulo: string; estado: 'colada' | 'proxima' | 'vazia'; }
+interface PaginaAlbum { numero: number; titulo: string; figurinhas: Figurinha[]; coladas: number; }
 
 @Component({
   selector: 'app-dashboard',
@@ -44,6 +47,7 @@ export class DashboardComponent implements AfterViewChecked, OnInit {
   trofeus       = signal<TrofeuDoCatalogo[]>([]);
   proximaLicao  = signal<ProximaLicao | null>(null);
   tudoConcluido = signal(false);
+  paginaAlbum   = signal<PaginaAlbum | null>(null);
   carregandoPainel = signal(true);
 
   missoesDiarias  = computed(() => this.missoes().filter(m => m.periodo === 'DIARIA'));
@@ -93,12 +97,26 @@ export class DashboardComponent implements AfterViewChecked, OnInit {
   private acharProximaLicao(trilhas: TrilhaDoJogador[], feitos: ProgressoLicao[], licoes: any[]) {
     const concluidas = new Set(feitos.filter(p => p.concluida).map(p => p.licaoId));
     const ordenadas = [...trilhas].sort((a, b) => a.numeroNivel - b.numeroNivel);
+    const daTrilha = (t: TrilhaDoJogador) => licoes
+      .filter(l => l.nivelId === t.id)
+      .sort((a, b) => (a.ordemNoNivel ?? 0) - (b.ordemNoNivel ?? 0));
+    // Página do álbum = a trilha da próxima lição; com tudo feito, a última trilha completa
+    const montarPagina = (t: TrilhaDoJogador, proximaId: number | null) => {
+      const lista = daTrilha(t);
+      this.paginaAlbum.set({
+        numero: t.numeroNivel, titulo: t.titulo,
+        coladas: lista.filter(l => concluidas.has(l.id)).length,
+        figurinhas: lista.map((l, i) => ({
+          id: l.id, ordem: i + 1, titulo: l.titulo,
+          estado: concluidas.has(l.id) ? 'colada' : l.id === proximaId ? 'proxima' : 'vazia'
+        }))
+      });
+    };
     for (const t of ordenadas) {
       if (!t.liberada) break;
-      const pendente = licoes
-        .filter(l => l.nivelId === t.id && !concluidas.has(l.id))
-        .sort((a, b) => (a.ordemNoNivel ?? 0) - (b.ordemNoNivel ?? 0))[0];
+      const pendente = daTrilha(t).filter(l => !concluidas.has(l.id))[0];
       if (pendente) {
+        montarPagina(t, pendente.id);
         this.proximaLicao.set({
           id: pendente.id, trilha: t.titulo, numeroTrilha: t.numeroNivel, titulo: pendente.titulo,
           conteudo: pendente.conteudo ?? '', xp: pendente.xpRecompensa ?? 100, moedas: pendente.moedaRecompensa ?? 25
@@ -107,7 +125,30 @@ export class DashboardComponent implements AfterViewChecked, OnInit {
       }
     }
     this.tudoConcluido.set(ordenadas.length > 0);
+    if (ordenadas.length) montarPagina(ordenadas[ordenadas.length - 1], null);
   }
+
+  /** Inclinação de "colada à mão", fixa por figurinha (não muda a cada recarga) */
+  giro(ordem: number): string { return ['-2deg', '1.5deg', '-1deg', '2deg', '-1.5deg', '1deg'][ordem % 6]; }
+  /** Desenho da figurinha: peças pixel do mapa, em rodízio, até cada lição ganhar arte própria no Midjourney */
+  desenho(ordem: number): string {
+    const pecas = ['enfeite_cofrinho', 'enfeite_moedas', 'enfeite_casa', 'enfeite_bau', 'enfeite_arvore', 'enfeite_banco', 'enfeite_casa_moeda', 'enfeite_moita'];
+    return `/pixel/${pecas[(ordem - 1) % pecas.length]}.png`;
+  }
+  /** Cor da figurinha, alternando entre os tons da arte */
+  corFigurinha(ordem: number): string { return ['bg-fq-ceu', 'bg-fq-pessego', 'bg-fq-moeda', 'bg-fq-grama'][ordem % 4]; }
+
+  /** Barra de missão em blocos: um bloco por unidade da meta (até 10; acima disso, 10 blocos proporcionais) */
+  blocosMissao(m: MissaoDoJogador): boolean[] {
+    const total = Math.max(1, Math.min(m.meta || 1, 10));
+    const cheios = m.concluida ? total : Math.floor((m.progresso / (m.meta || 1)) * total);
+    return Array.from({ length: total }, (_, i) => i < cheios);
+  }
+
+  /** Barra de nível em 10 blocos */
+  readonly dezBlocos = Array(10);
+  get blocosNivel(): number { return Math.round(this.xpPercentage / 10); }
+  get vidasLista(): boolean[] { return Array.from({ length: this.maxVidas }, (_, i) => i < this.qtdVidas); }
 
   /** "Hoje", "Ontem", "Há 3 dias" */
   quando(data: string | null): string {

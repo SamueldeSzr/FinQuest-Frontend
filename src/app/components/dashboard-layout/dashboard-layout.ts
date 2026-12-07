@@ -20,6 +20,12 @@ import { progressoNivel } from '../../utils/nivel';
 export class DashboardLayout implements OnInit, OnDestroy {
   @Input() title = 'Dashboard';
   @Input() subtitle = '';
+  /** 'album' = tela já repaginada em pixel art (fundo de grama). As outras seguem escuras até chegar a vez delas. */
+  @Input() tema: 'escuro' | 'album' = 'escuro';
+
+  /** Barra de XP em 10 blocos de pixel */
+  readonly blocos = Array(10);
+  get blocosCheios(): number { return Math.round(this.xpPercentagem / 10); }
 
   private authService   = inject(AuthService);
   private jogadorService = inject(JogadorService);
