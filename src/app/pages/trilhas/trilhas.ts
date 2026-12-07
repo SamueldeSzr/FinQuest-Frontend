@@ -648,6 +648,27 @@ export class Trilhas implements OnInit, OnDestroy {
     return taxa === 1 ? 'otimo' : taxa >= 0.5 ? 'bom' : 'revisar';
   }
 
+  // ── Convite pro Simulador no fim da lição: liga o assunto da aula com investir as moedas ganhas ──
+  private readonly CONVITES: Record<number, string> = {
+    1: 'Cada moeda vale R$ 1,00. No Simulador você vê as suas moedas trabalhando em ativos de verdade.',
+    2: 'Sobrou moeda depois das despesas? No Simulador dá pra colocar uma parte pra render e ver quanto cresce.',
+    3: 'Antes de gastar num desejo, teste guardar: coloque algumas moedas na renda fixa do Simulador.',
+    4: 'Poupar é o primeiro passo. No Simulador você acompanha o dinheiro guardado rendendo dia a dia.',
+    5: 'Reserva pede segurança e liquidez: procure a renda fixa no Simulador e compare com as ações.',
+    6: 'Reserve uma parte das moedas do seu orçamento pra investir e acompanhe tudo no Simulador.',
+    7: 'Os juros também podem trabalhar a seu favor. Veja no Simulador quanto as suas moedas rendem com o tempo.',
+    8: 'Os juros compostos aparecem no gráfico do Simulador: quanto mais tempo investido, mais a linha sobe.',
+    9: 'No crédito você paga juros; investindo, você recebe. Experimente esse outro lado no Simulador.',
+  };
+  get convite(): string {
+    return this.CONVITES[this.licaoAtiva()?.idLicao ?? 0]
+      ?? 'Coloque em prática: invista as suas moedas no Simulador, sem risco de verdade.';
+  }
+  irSimulador() {
+    this.ultimaFeita = this.licaoAtiva()?.idLicao ?? null;
+    this.router.navigate(['/simulador']);
+  }
+
   finalizarEvolucao() {
     this.ultimaFeita = this.licaoAtiva()?.idLicao ?? null;
     this.sairLicao();

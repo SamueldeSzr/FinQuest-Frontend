@@ -349,7 +349,19 @@
             </div>
           </ng-container>
 
-          <button (click)="finalizarEvolucao()" class="fq-botao w-full sm:w-auto min-h-[52px] px-10 font-sans text-xl font-bold">Voltar ao mapa</button>
+          <!-- Convite pro Simulador: o que a aula ensinou, praticado com as moedas ganhas -->
+          <div *ngIf="!concluindo()" class="max-w-md mx-auto mb-6 bg-fq-creme border-[3px] border-fq-tinta p-4 text-left">
+            <p class="font-pixel text-xl font-bold flex items-center gap-2 mb-1">
+              <img src="/pixel/icone_grafico.png" alt="" class="w-7 h-7 object-contain">Coloque em prática
+            </p>
+            <p class="text-base leading-snug mb-3">{{ convite }}</p>
+            <button (click)="irSimulador()" class="fq-botao w-full min-h-[52px] px-6 font-sans text-lg font-bold inline-flex items-center justify-center gap-2">
+              Investir no Simulador
+              <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
+            </button>
+          </div>
+
+          <button (click)="finalizarEvolucao()" class="w-full sm:w-auto min-h-[52px] px-10 font-sans text-lg font-bold border-[3px] border-fq-tinta bg-fq-papel hover:bg-fq-creme">Voltar ao mapa</button>
         </section>
       </div>
 
