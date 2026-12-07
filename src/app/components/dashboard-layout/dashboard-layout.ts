@@ -82,7 +82,7 @@ export class DashboardLayout implements OnInit, OnDestroy {
 
   ngOnDestroy() { this.sub.unsubscribe(); }
 
-  logout() { this.authService.logout(); window.location.href = '/login'; }
+  logout() { this.authService.logout(); window.location.href = '/'; }
 
   // ── Excluir conta ─────────────────────────────────────────────
   // Pede pra digitar EXCLUIR, porque não tem volta: o backend apaga a conta e todo o progresso.
@@ -98,7 +98,7 @@ export class DashboardLayout implements OnInit, OnDestroy {
     if (this.textoConfirmacao().trim().toUpperCase() !== 'EXCLUIR') return;
     this.apagando.set(true);
     this.http.delete(`${environment.apiUrl}/jogadores/${this.authService.getJogadorId()}`).subscribe({
-      next: () => { this.authService.logout(); window.location.href = '/login'; },
+      next: () => { this.authService.logout(); window.location.href = '/'; },
       error: () => { this.apagando.set(false); this.erroExclusao.set('Não foi possível excluir a conta agora. Tente de novo.'); }
     });
   }

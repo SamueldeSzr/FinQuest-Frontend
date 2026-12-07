@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { LogoSigno } from '../../components/logo-signo/logo-signo';
+import { FundoPaisagem } from '../../components/fundo-paisagem/fundo-paisagem';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
@@ -10,7 +10,7 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-cadastro',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LogoSigno],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, FundoPaisagem],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.css'
 })
@@ -41,11 +41,11 @@ export class Cadastro {
     if (/\d/.test(s) && /[^A-Za-z0-9]/.test(s)) nota++;
     if (s.length < 8) nota = Math.min(nota, 1);
     const tabela = [
-      { rotulo: 'muito fraca', cor: 'bg-red-500',     dica: 'use pelo menos 8 caracteres' },
-      { rotulo: 'fraca',       cor: 'bg-red-500',     dica: 'misture maiúsculas e minúsculas' },
-      { rotulo: 'média',       cor: 'bg-amber-500',   dica: 'junte número e símbolo' },
-      { rotulo: 'boa',         cor: 'bg-emerald-500', dica: 'dá pra deixar ainda mais longa' },
-      { rotulo: 'forte',       cor: 'bg-emerald-500', dica: 'ótima senha' },
+      { rotulo: 'muito fraca', cor: 'bg-fq-rosa',     dica: 'use pelo menos 8 caracteres' },
+      { rotulo: 'fraca',       cor: 'bg-fq-rosa',     dica: 'misture maiúsculas e minúsculas' },
+      { rotulo: 'média',       cor: 'bg-fq-moeda',   dica: 'junte número e símbolo' },
+      { rotulo: 'boa',         cor: 'bg-fq-grama', dica: 'dá pra deixar ainda mais longa' },
+      { rotulo: 'forte',       cor: 'bg-fq-grama', dica: 'ótima senha' },
     ];
     return { nota, ...tabela[nota] };
   }

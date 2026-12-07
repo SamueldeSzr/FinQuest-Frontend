@@ -1,0 +1,27 @@
+<app-fundo-paisagem></app-fundo-paisagem>
+
+<main class="fq relative min-h-[100dvh] flex flex-col items-center justify-between text-fq-tinta px-5 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] lg:pt-16 lg:pb-14">
+
+  <!-- Placa com o nome, pendurada no céu -->
+  <header class="fq-papel flex flex-col items-center text-center px-6 py-4 lg:px-10 lg:py-6">
+    <img src="/pixel/logo.png" alt="" class="w-20 h-20 lg:w-24 lg:h-24 pixelado -mt-12 lg:-mt-16">
+    <h1 class="font-pixel text-5xl lg:text-6xl font-bold leading-none mt-1">FinQuest</h1>
+    <p class="mt-2 text-base lg:text-lg max-w-[34ch]">Aprenda a cuidar do seu dinheiro jogando.</p>
+  </header>
+
+  <!-- Os dois caminhos -->
+  <nav aria-label="Entrar no FinQuest" class="w-full max-w-sm lg:max-w-xl flex flex-col lg:flex-row gap-4">
+    <a routerLink="/cadastro"
+       class="fq-botao lg:flex-1 min-h-[60px] px-6 font-sans text-xl font-bold flex items-center justify-center gap-2">
+      Criar conta grátis
+      <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v1h1v1h1v1h1v0H5v1H4v1H3v1H2z"/></svg>
+    </a>
+    <a routerLink="/login"
+       class="lg:flex-1 min-h-[60px] px-6 bg-fq-papel border-[3px] border-fq-tinta shadow-[0_4px_0_0_#452835] active:translate-y-[3px] active:shadow-[0_1px_0_0_#452835] hover:bg-fq-creme transition-[transform,box-shadow,background-color] duration-100 text-xl font-bold flex items-center justify-center">
+      Já tenho conta
+    </a>
+    <a routerLink="/privacidade" class="lg:hidden self-center min-h-[44px] flex items-center text-sm font-bold underline underline-offset-4 decoration-2 bg-fq-papel/80 px-3">Privacidade</a>
+  </nav>
+
+  <a routerLink="/privacidade" class="hidden lg:flex absolute bottom-4 right-5 min-h-[44px] items-center text-sm font-bold underline underline-offset-4 decoration-2 bg-fq-papel/80 px-3">Privacidade</a>
+</main>

@@ -1,5 +1,6 @@
 import { Router, Routes } from '@angular/router';
 import { inject } from '@angular/core';
+import { BoasVindas } from './pages/boas-vindas/boas-vindas';
 import { Login } from './pages/login/login';
 import { Cadastro } from './pages/cadastro/cadastro';
 import { DashboardComponent } from './pages/dashboard/dashboard';
@@ -28,6 +29,7 @@ export const routes: Routes = [
   { path: 'missoes',   component: Missoes,            canActivate: [authGuard] },
   { path: 'simulador', component: Simulador,          canActivate: [authGuard] },
   { path: 'ranking',   component: Ranking,            canActivate: [authGuard] },
-  { path: '',          redirectTo: 'login', pathMatch: 'full' },
-  { path: '**',        redirectTo: 'login' }
+  // Porta de entrada: só a paisagem e os botões Criar conta / Já tenho conta
+  { path: '',          component: BoasVindas, pathMatch: 'full' },
+  { path: '**',        redirectTo: '' }
 ];

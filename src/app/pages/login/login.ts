@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, NgZone, ViewChild, inject, signal
 import { Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { LogoSigno } from '../../components/logo-signo/logo-signo';
+import { FundoPaisagem } from '../../components/fundo-paisagem/fundo-paisagem';
 import { AuthService } from '../../services/auth.service';
 import { environment } from '../../../environments/environment';
 
@@ -12,7 +12,7 @@ declare const google: any;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, RouterModule, LogoSigno],
+  imports: [ReactiveFormsModule, CommonModule, RouterModule, FundoPaisagem],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -83,7 +83,7 @@ export class Login implements AfterViewInit {
       callback: (resp: { credential: string }) => this.zone.run(() => this.onGoogle(resp.credential))
     });
     google.accounts.id.renderButton(this.googleBtn!.nativeElement, {
-      theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'pt-BR',
+      theme: 'outline', size: 'large', shape: 'rectangular', text: 'continue_with', locale: 'pt-BR',
       // largura do espaço que sobra (no celular estreito 320 px estourava a tela)
       width: Math.max(200, Math.min(320, window.innerWidth - 120))
     });
