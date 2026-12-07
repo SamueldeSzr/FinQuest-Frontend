@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -37,8 +37,13 @@ export class Ranking implements OnInit {
     });
   }
 
-  medalha(posicao: number): string {
-    return posicao === 1 ? '🥇' : posicao === 2 ? '🥈' : posicao === 3 ? '🥉' : '';
+  /** Os 3 primeiros vão pro pódio; o resto vira lista */
+  podio = computed(() => this.top().filter(l => l.posicao <= 3));
+  resto = computed(() => this.top().filter(l => l.posicao > 3));
+
+  /** Degrau do pódio: 1º mais alto e dourado, 2º céu, 3º pêssego */
+  degrau(posicao: number): string {
+    return posicao === 1 ? 'h-28 sm:h-32 bg-fq-moeda' : posicao === 2 ? 'h-20 sm:h-24 bg-fq-ceu' : 'h-14 sm:h-16 bg-fq-pessego';
   }
 
   /** "Samuel Souza" -> "SS" */

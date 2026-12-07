@@ -1,59 +1,94 @@
-<app-dashboard-layout title="Ranking">
-  <div class="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
+<app-dashboard-layout title="Ranking" tema="album">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto flex flex-col gap-5 lg:gap-6 text-fq-tinta">
 
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-      <div>
-        <h2 class="text-xl lg:text-2xl font-bold text-white mb-1">Ranking</h2>
-        <p class="text-slate-400 text-sm">Ordenado por patrimônio: suas moedas livres mais o valor de hoje do que você investiu no simulador.</p>
-      </div>
-      <a routerLink="/simulador" class="text-sm text-emerald-400 font-medium hover:text-emerald-300 w-fit">Ir pro simulador &rarr;</a>
+      <p class="max-w-[56ch]">Quem tem mais <b>patrimônio</b> fica na frente: suas moedas livres mais o valor de hoje do que você investiu no simulador.</p>
+      <a routerLink="/simulador" class="shrink-0 min-h-[44px] w-fit flex items-center gap-1 text-sm font-bold underline underline-offset-4 decoration-2 hover:text-fq-grama-funda">
+        Ir pro simulador
+        <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
+      </a>
     </div>
 
-    <!-- Minha posição -->
-    <div *ngIf="eu() as e" class="bg-gradient-to-br from-emerald-900/40 to-slate-800/60 border border-emerald-500/30 rounded-3xl p-5 lg:p-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-      <div class="text-3xl lg:text-4xl font-bold text-emerald-300 w-14 text-center shrink-0">{{ e.posicao }}º</div>
-      <div class="flex-1 min-w-0">
-        <p class="text-white font-bold">Sua posição</p>
-        <p class="text-slate-400 text-sm">de {{ e.totalJogadores }} jogadores · nível {{ e.nivelAtual }}</p>
-      </div>
-      <!-- No celular o patrimônio desce pra uma linha própria (lado a lado espremia o texto em 4 linhas) -->
-      <div class="basis-full sm:basis-auto flex items-baseline gap-2 sm:block sm:text-right border-t border-emerald-500/20 pt-3 sm:border-0 sm:pt-0 shrink-0">
-        <p class="text-2xl font-bold text-yellow-400">{{ e.patrimonio | number:'1.0-0' }}</p>
-        <p class="text-xs sm:text-[11px] text-slate-400">moedas de patrimônio</p>
-      </div>
+    <!-- Esqueleto enquanto carrega -->
+    <div *ngIf="carregando()" class="flex flex-col gap-5" aria-hidden="true">
+      <div class="h-24 fq-esqueleto"></div>
+      <div class="h-56 fq-esqueleto"></div>
+      <div class="h-72 fq-esqueleto"></div>
     </div>
+    <p *ngIf="carregando()" class="sr-only" role="status">Carregando ranking</p>
 
-    <p *ngIf="carregando()" class="text-slate-400 text-sm">Carregando ranking...</p>
-    <p *ngIf="erro()" class="text-red-400 text-sm">{{ erro() }}</p>
+    <p *ngIf="erro()" role="alert" class="border-[3px] border-fq-rosa-escura bg-[#fbe3e6] p-3 font-bold text-fq-rosa-escura">{{ erro() }}</p>
 
-    <!-- Tabela -->
-    <div *ngIf="!carregando() && !erro()" class="bg-slate-800/60 border border-slate-700 rounded-3xl overflow-hidden">
-      <div class="grid grid-cols-12 gap-2 px-4 sm:px-6 py-3 text-[11px] uppercase tracking-wider text-slate-500 font-bold border-b border-slate-700/60">
-        <span class="col-span-2 sm:col-span-1">#</span>
-        <span class="col-span-6 sm:col-span-5">Jogador</span>
-        <span class="hidden sm:block sm:col-span-2 text-right">Moedas</span>
-        <span class="hidden sm:block sm:col-span-2 text-right">Investido</span>
-        <span class="col-span-4 sm:col-span-2 text-right">Patrimônio</span>
-      </div>
+    <ng-container *ngIf="!carregando() && !erro()">
 
-      <p *ngIf="top().length === 0" class="text-slate-500 text-sm p-6">Ninguém no ranking ainda.</p>
-
-      <div *ngFor="let l of top()"
-           class="grid grid-cols-12 gap-2 items-center px-4 sm:px-6 py-3 border-b border-slate-700/40 last:border-0"
-           [ngClass]="{ 'bg-emerald-500/10': l.jogadorId === meuId }">
-        <span class="col-span-2 sm:col-span-1 font-bold text-slate-300">{{ medalha(l.posicao) || l.posicao }}</span>
-        <div class="col-span-6 sm:col-span-5 flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-200 shrink-0">{{ iniciais(l.nomePlayer) }}</div>
-          <div class="min-w-0">
-            <p class="text-white text-sm font-medium truncate">{{ l.nomePlayer }}<span *ngIf="l.jogadorId === meuId" class="text-emerald-400"> (você)</span></p>
-            <p class="text-[11px] text-slate-500">Nível {{ l.nivelAtual }}</p>
-          </div>
+      <!-- SUA POSIÇÃO -->
+      <section *ngIf="eu() as e" aria-label="Sua posição" class="fq-papel grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto] items-center">
+        <p class="h-full flex items-center justify-center px-4 sm:px-6 py-3 bg-fq-moeda border-r-[3px] border-fq-tinta text-3xl lg:text-4xl font-bold tabular-nums">{{ e.posicao }}º</p>
+        <div class="px-4 py-3 min-w-0">
+          <p class="font-pixel text-xl lg:text-2xl font-bold leading-tight">Sua posição</p>
+          <p class="text-sm tabular-nums">de {{ e.totalJogadores }} jogadores · nível {{ e.nivelAtual }}</p>
         </div>
-        <span class="hidden sm:block sm:col-span-2 text-right text-sm text-slate-300">{{ l.moedas | number:'1.0-0' }}</span>
-        <span class="hidden sm:block sm:col-span-2 text-right text-sm text-slate-300">{{ l.investido | number:'1.0-0' }}</span>
-        <span class="col-span-4 sm:col-span-2 text-right text-sm font-bold text-yellow-400">{{ l.patrimonio | number:'1.0-0' }}</span>
-      </div>
-    </div>
+        <div class="col-span-2 sm:col-span-1 px-4 py-3 border-t-[3px] sm:border-t-0 sm:border-l-[3px] border-fq-tinta flex items-baseline sm:block gap-2 sm:text-right">
+          <p class="flex items-center sm:justify-end gap-1.5 text-2xl font-bold tabular-nums leading-none">
+            <img src="/pixel/icone_moeda.png" alt="" class="w-6 h-6 object-contain">{{ e.patrimonio | number:'1.0-0' }}
+          </p>
+          <p class="text-sm sm:mt-1 tabular-nums">de patrimônio ({{ e.patrimonio | currency:'BRL':'symbol':'1.0-0' }})</p>
+        </div>
+      </section>
 
+      <p *ngIf="top().length === 0" class="fq-papel p-5">Ninguém no ranking ainda. Conclua uma lição pra entrar.</p>
+
+      <!-- PÓDIO: os 3 primeiros em degraus de pixel (2º, 1º, 3º) -->
+      <section *ngIf="podio().length" class="fq-papel px-3 pt-5 sm:px-6" aria-labelledby="titulo-podio">
+        <h2 id="titulo-podio" class="font-pixel text-xl lg:text-2xl font-bold flex items-center gap-2">
+          <img src="/pixel/icone_podio.png" alt="" class="w-8 h-8 object-contain">Pódio
+        </h2>
+        <ol class="grid grid-cols-3 items-end gap-2 sm:gap-4 mt-4">
+          <li *ngFor="let l of podio()" class="flex flex-col items-center text-center min-w-0"
+              [ngClass]="l.posicao === 1 ? 'order-2' : l.posicao === 2 ? 'order-1' : 'order-3'">
+            <span class="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center border-[3px] border-fq-tinta bg-fq-papel text-sm font-bold"
+                  [class.!bg-fq-creme]="l.jogadorId === meuId">{{ iniciais(l.nomePlayer) }}</span>
+            <p class="mt-1.5 w-full text-sm font-bold leading-tight truncate">{{ l.nomePlayer }}</p>
+            <p *ngIf="l.jogadorId === meuId" class="text-xs font-bold text-fq-grama-funda">você</p>
+            <p class="text-sm tabular-nums inline-flex items-center gap-1"><img src="/pixel/icone_moeda.png" alt="" class="w-4 h-4 object-contain">{{ l.patrimonio | number:'1.0-0' }}</p>
+            <!-- degrau -->
+            <div class="mt-2 w-full border-[3px] border-b-0 border-fq-tinta flex items-start justify-center pt-2 font-bold text-3xl lg:text-4xl tabular-nums"
+                 [ngClass]="degrau(l.posicao)">
+              {{ l.posicao }}º
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- LISTA: do 4º em diante -->
+      <section *ngIf="resto().length" class="fq-papel" aria-labelledby="titulo-lista">
+        <h2 id="titulo-lista" class="sr-only">Demais jogadores</h2>
+        <div class="hidden sm:grid grid-cols-12 gap-2 px-5 py-2.5 text-sm font-bold border-b-[3px] border-fq-tinta">
+          <span class="col-span-1">#</span>
+          <span class="col-span-5">Jogador</span>
+          <span class="col-span-2 text-right">Moedas</span>
+          <span class="col-span-2 text-right">Investido</span>
+          <span class="col-span-2 text-right">Patrimônio</span>
+        </div>
+        <ol>
+          <li *ngFor="let l of resto()"
+              class="grid grid-cols-12 gap-2 items-center px-3 sm:px-5 py-3 border-b-2 border-fq-tinta/20 last:border-0"
+              [ngClass]="{ 'bg-fq-creme': l.jogadorId === meuId }">
+            <span class="col-span-2 sm:col-span-1 font-bold tabular-nums">{{ l.posicao }}º</span>
+            <div class="col-span-6 sm:col-span-5 flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 shrink-0 flex items-center justify-center border-2 border-fq-tinta bg-fq-papel text-xs font-bold">{{ iniciais(l.nomePlayer) }}</span>
+              <div class="min-w-0">
+                <p class="font-bold truncate">{{ l.nomePlayer }}<span *ngIf="l.jogadorId === meuId" class="text-fq-grama-funda"> (você)</span></p>
+                <p class="text-sm tabular-nums">Nível {{ l.nivelAtual }}</p>
+              </div>
+            </div>
+            <span class="hidden sm:block sm:col-span-2 text-right tabular-nums">{{ l.moedas | number:'1.0-0' }}</span>
+            <span class="hidden sm:block sm:col-span-2 text-right tabular-nums">{{ l.investido | number:'1.0-0' }}</span>
+            <span class="col-span-4 sm:col-span-2 text-right font-bold tabular-nums">{{ l.patrimonio | number:'1.0-0' }}<span class="sm:hidden block text-xs font-normal">moedas</span></span>
+          </li>
+        </ol>
+      </section>
+
+    </ng-container>
   </div>
 </app-dashboard-layout>
