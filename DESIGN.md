@@ -122,7 +122,7 @@ components:
 
 # Design System: FinQuest
 
-<!-- Mundo novo em migração. Já carregam este sistema: a moldura do app (cabeçalho, menu lateral, barra de baixo do celular, popup de perfil, confirmação de exclusão), o Início e o Mapa (mapa, ficha da lição, aula, quiz e resultado). No Mapa, a trilha trancada fica desbotada por um véu de papel a 40% (não escurecida), a lição atual tem um quadrado tracejado rosa ameixa parado em volta (sem pulsar), e os letreiros das trilhas são papel com contorno, sem faixa colorida nem sombra dura. As demais telas ainda usam o visual antigo escuro (slate com roxo) e estão pendentes de migração; não servem de referência. -->
+<!-- Mundo novo em migração. Já carregam este sistema: a moldura do app (cabeçalho, menu lateral, barra de baixo do celular, popup de perfil, confirmação de exclusão), o Início, o Mapa (mapa, ficha da lição, aula, quiz e resultado) e Missões (faixa de saldo, ofensiva e movimento; cartões de missão com barra em blocos e prêmio em selos; extrato com + em grama funda e - em rosa ameixa, zero sem cor). No Mapa, a trilha trancada fica desbotada por um véu de papel a 40% (não escurecida), a lição atual tem um quadrado tracejado rosa ameixa parado em volta (sem pulsar), e os letreiros das trilhas são papel com contorno, sem faixa colorida nem sombra dura. As demais telas ainda usam o visual antigo escuro (slate com roxo) e estão pendentes de migração; não servem de referência. -->
 
 ## Overview
 

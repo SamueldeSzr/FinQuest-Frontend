@@ -1,79 +1,109 @@
-<app-dashboard-layout title="Missões e Moedas">
-  <div class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6 lg:space-y-8">
+<app-dashboard-layout title="Missões" tema="album">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto flex flex-col gap-5 lg:gap-6 text-fq-tinta">
 
-    <div>
-      <h2 class="text-xl lg:text-2xl font-bold text-white mb-1">Missões e Moedas</h2>
-      <p class="text-slate-400 text-sm">As missões diárias zeram todo dia e as semanais toda segunda. Cada uma paga uma vez por período.</p>
+    <!-- Esqueleto enquanto carrega -->
+    <div *ngIf="carregando()" class="flex flex-col gap-5" aria-hidden="true">
+      <div class="h-28 fq-esqueleto"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="h-64 fq-esqueleto"></div>
+        <div class="h-64 fq-esqueleto"></div>
+      </div>
     </div>
-
-    <p *ngIf="carregando()" class="text-slate-400 text-sm">Carregando...</p>
+    <p *ngIf="carregando()" class="sr-only" role="status">Carregando missões</p>
 
     <ng-container *ngIf="!carregando()">
 
-      <!-- Resumo -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-5">
-          <p class="text-xs text-slate-400 mb-1">Saldo</p>
-          <p class="text-2xl font-bold text-yellow-400">{{ saldo() !== null ? (saldo() | number:'1.0-0') : '-' }} <span class="text-sm text-slate-400 font-medium">moedas</span></p>
+      <!-- FAIXA: saldo, ofensiva e movimentação numa linha só -->
+      <section aria-label="Suas moedas" class="fq-papel grid grid-cols-2 sm:grid-cols-3">
+
+        <div class="p-3 sm:p-4 min-w-0 border-r-[3px] border-fq-tinta">
+          <p class="font-pixel text-lg lg:text-xl font-bold leading-none">Saldo</p>
+          <p class="flex items-center gap-1.5 mt-2 text-2xl font-bold leading-none tabular-nums">
+            <img src="/pixel/icone_moeda.png" alt="" class="w-6 h-6 object-contain shrink-0">
+            {{ saldo() !== null ? (saldo() | number:'1.0-0') : '-' }}
+            <span class="text-sm font-normal">moedas</span>
+          </p>
+          <p *ngIf="saldo() !== null" class="text-sm mt-1.5 tabular-nums">Vale {{ saldo() | currency:'BRL' }}</p>
         </div>
-        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-5">
-          <p class="text-xs text-slate-400 mb-1">Ofensiva</p>
-          <p class="text-2xl font-bold text-white">🔥 {{ ofensiva()?.ofensivaAtual ?? 0 }} <span class="text-sm text-slate-400 font-medium">{{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'dia' : 'dias' }}</span></p>
-          <p class="text-[11px] text-slate-500 mt-1">Bônus de 50 moedas em {{ ofensiva()?.diasParaBonus ?? 7 }} {{ (ofensiva()?.diasParaBonus ?? 7) === 1 ? 'dia' : 'dias' }} · recorde {{ ofensiva()?.maiorOfensiva ?? 0 }}</p>
+
+        <div class="p-3 sm:p-4 min-w-0 sm:border-r-[3px] border-fq-tinta">
+          <p class="font-pixel text-lg lg:text-xl font-bold leading-none">Ofensiva</p>
+          <p class="flex items-center gap-1.5 mt-2 text-2xl font-bold leading-none tabular-nums">
+            <img src="/pixel/icone_fogo.png" alt="" class="w-6 h-6 object-contain shrink-0">
+            {{ ofensiva()?.ofensivaAtual ?? 0 }}
+            <span class="text-sm font-normal">{{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'dia' : 'dias' }}<span class="hidden sm:inline"> {{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'seguido' : 'seguidos' }}</span></span>
+          </p>
+          <p class="text-sm mt-1.5 tabular-nums">+50 moedas em {{ ofensiva()?.diasParaBonus ?? 7 }} {{ (ofensiva()?.diasParaBonus ?? 7) === 1 ? 'dia' : 'dias' }} · recorde {{ ofensiva()?.maiorOfensiva ?? 0 }}</p>
         </div>
-        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-5">
-          <p class="text-xs text-slate-400 mb-1">Movimentação</p>
-          <p class="text-sm text-emerald-400 font-bold">+{{ totalGanho() | number:'1.0-0' }} entrou</p>
-          <p class="text-sm text-rose-400 font-bold">-{{ totalSaiu() | number:'1.0-0' }} saiu</p>
+
+        <div class="p-3 sm:p-4 min-w-0 col-span-2 sm:col-span-1 border-t-[3px] sm:border-t-0 border-fq-tinta">
+          <p class="font-pixel text-lg lg:text-xl font-bold leading-none">Movimento</p>
+          <dl class="mt-2 text-sm tabular-nums space-y-1">
+            <div class="flex justify-between gap-3"><dt>Entrou</dt><dd class="font-bold" [class.text-fq-grama-funda]="totalGanho() > 0">{{ totalGanho() > 0 ? '+' : '' }}{{ totalGanho() | number:'1.0-0' }} moedas</dd></div>
+            <div class="flex justify-between gap-3"><dt>Saiu</dt><dd class="font-bold" [class.text-fq-rosa-escura]="totalSaiu() > 0">{{ totalSaiu() > 0 ? '-' : '' }}{{ totalSaiu() | number:'1.0-0' }} moedas</dd></div>
+          </dl>
         </div>
+      </section>
+
+      <p class="text-sm -mt-1">As missões de hoje recomeçam todo dia e as da semana toda segunda. Cada uma paga uma vez por período.</p>
+
+      <!-- MISSÕES -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-start">
+        <section *ngFor="let grupo of grupos()" class="fq-papel p-4 lg:p-5" [attr.aria-labelledby]="'titulo-' + grupo.id">
+          <header class="flex items-center gap-2">
+            <img src="/pixel/icone_missoes.png" alt="" class="w-7 h-7 object-contain shrink-0">
+            <h2 [id]="'titulo-' + grupo.id" class="font-pixel text-xl lg:text-2xl font-bold">{{ grupo.nome }}</h2>
+            <span *ngIf="grupo.lista.length" class="ml-auto text-sm font-bold tabular-nums">{{ feitas(grupo.lista) }} de {{ grupo.lista.length }} feitas</span>
+          </header>
+
+          <p *ngIf="grupo.lista.length === 0" class="text-sm mt-3">Nenhuma missão ativa agora.</p>
+
+          <ul class="mt-4 space-y-4">
+            <li *ngFor="let m of grupo.lista" class="border-[3px] p-3"
+                [ngClass]="m.concluida ? 'border-fq-grama-funda bg-[#e3f5cf]' : 'border-fq-tinta bg-white'">
+              <p class="flex items-baseline justify-between gap-3 font-bold">
+                <span class="min-w-0" [class.text-fq-grama-funda]="m.concluida">
+                  <svg *ngIf="m.concluida" class="inline w-4 h-4 -mt-0.5 mr-1" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>{{ m.titulo }}<span *ngIf="m.concluida" class="sr-only"> (concluída)</span>
+                </span>
+                <span class="shrink-0 text-sm tabular-nums">{{ m.progresso }}/{{ m.meta }}</span>
+              </p>
+              <p *ngIf="m.descricao" class="text-sm mt-0.5">{{ m.descricao }}</p>
+              <div class="flex gap-0.5 mt-2" aria-hidden="true">
+                <i *ngFor="let cheio of blocosMissao(m)" class="flex-1 h-3 border-2 border-fq-tinta"
+                   [class.bg-fq-grama]="cheio" [class.bg-white]="!cheio"></i>
+              </div>
+              <ul class="flex flex-wrap gap-2 mt-2 text-sm font-bold tabular-nums" aria-label="Prêmio">
+                <li class="border-2 border-fq-tinta bg-fq-creme px-2 py-0.5 inline-flex items-center gap-1"><img src="/pixel/icone_raio.png" alt="" class="w-4 h-4 object-contain">+{{ m.xpRecompensa }} XP</li>
+                <li class="border-2 border-fq-tinta bg-fq-creme px-2 py-0.5 inline-flex items-center gap-1" title="1 moeda vale R$ 1,00"><img src="/pixel/icone_moeda.png" alt="" class="w-4 h-4 object-contain">+{{ m.moedaRecompensa }} moedas</li>
+              </ul>
+            </li>
+          </ul>
+        </section>
       </div>
 
-      <!-- Missões -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
-        <div *ngFor="let grupo of [{ nome: 'Missões de hoje', lista: diarias() }, { nome: 'Missões da semana', lista: semanais() }]"
-             class="bg-slate-800/60 border border-slate-700 rounded-3xl p-5 lg:p-6">
-          <h3 class="text-base font-bold text-white mb-4">🎯 {{ grupo.nome }}</h3>
-          <p *ngIf="grupo.lista.length === 0" class="text-slate-500 text-sm">Nenhuma missão ativa.</p>
-          <div class="space-y-4">
-            <div *ngFor="let m of grupo.lista" class="rounded-2xl border p-4"
-                 [ngClass]="m.concluida ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-slate-700 bg-slate-900/40'">
-              <div class="flex items-start justify-between gap-3 mb-2">
-                <div class="min-w-0">
-                  <p class="font-bold text-sm" [ngClass]="m.concluida ? 'text-emerald-300' : 'text-white'">{{ m.concluida ? '✓ ' : '' }}{{ m.titulo }}</p>
-                  <p class="text-xs text-slate-400 mt-0.5">{{ m.descricao }}</p>
-                </div>
-                <div class="text-right text-[11px] font-bold shrink-0">
-                  <p class="text-emerald-400">+{{ m.xpRecompensa }} XP</p>
-                  <p class="text-yellow-500">+{{ m.moedaRecompensa }} moedas</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="flex-1 h-2 bg-slate-900/80 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-700" [ngClass]="m.concluida ? 'bg-emerald-500' : 'bg-sky-500'" [style.width.%]="percentual(m)"></div>
-                </div>
-                <span class="text-xs text-slate-400 shrink-0">{{ m.progresso }}/{{ m.meta }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- EXTRATO -->
+      <section id="extrato" class="fq-papel p-4 lg:p-5" aria-labelledby="titulo-extrato">
+        <header class="flex items-center gap-2">
+          <img src="/pixel/icone_moeda.png" alt="" class="w-7 h-7 object-contain shrink-0">
+          <h2 id="titulo-extrato" class="font-pixel text-xl lg:text-2xl font-bold">Extrato de moedas</h2>
+        </header>
+        <p class="text-sm mt-1">Tudo que entrou e saiu da sua carteira. 1 moeda vale R$ 1,00.</p>
 
-      <!-- Extrato -->
-      <div class="bg-slate-800/60 border border-slate-700 rounded-3xl p-5 lg:p-6">
-        <h3 class="text-base font-bold text-white mb-4">🧾 Extrato de moedas</h3>
-        <p *ngIf="extrato().length === 0" class="text-slate-500 text-sm">Nenhuma movimentação ainda. Conclua uma lição pra ganhar as primeiras moedas.</p>
-        <div class="divide-y divide-slate-700/50">
-          <div *ngFor="let t of extratoOrdenado()" class="flex items-center justify-between gap-3 py-3">
+        <p *ngIf="extrato().length === 0" class="text-sm mt-4 border-[3px] border-dashed border-fq-pontilhado p-3">Nenhuma movimentação ainda. Conclua uma lição pra ganhar as primeiras moedas.</p>
+
+        <ul *ngIf="extrato().length" class="mt-3 divide-y-2 divide-fq-tinta/20">
+          <li *ngFor="let t of extratoOrdenado()" class="flex items-center justify-between gap-3 py-3">
             <div class="min-w-0">
-              <p class="text-sm text-slate-200 truncate">{{ t.descricao }}</p>
-              <p class="text-[11px] text-slate-500">{{ rotulo(t) }} · {{ t.data | date:'dd/MM/yyyy HH:mm' }}</p>
+              <p class="font-bold truncate">{{ t.descricao }}</p>
+              <p class="text-sm text-fq-tinta-suave tabular-nums">{{ rotulo(t) }} · {{ t.data | date:'dd/MM/yyyy HH:mm' }}</p>
             </div>
-            <span class="text-sm font-bold shrink-0" [ngClass]="entra(t) ? 'text-emerald-400' : 'text-rose-400'">
+            <span class="shrink-0 font-bold tabular-nums text-right" [ngClass]="entra(t) ? 'text-fq-grama-funda' : 'text-fq-rosa-escura'">
               {{ entra(t) ? '+' : '-' }}{{ t.valor | number:'1.0-2' }}
+              <span class="sr-only">{{ entra(t) ? 'moedas entraram' : 'moedas saíram' }}</span>
             </span>
-          </div>
-        </div>
-      </div>
+          </li>
+        </ul>
+      </section>
 
     </ng-container>
   </div>

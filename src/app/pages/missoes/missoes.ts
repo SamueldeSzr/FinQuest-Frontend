@@ -59,7 +59,19 @@ export class Missoes implements OnInit {
     return { GANHO: 'Ganho', GASTO: 'Gasto', INVESTIMENTO: 'Investimento', RESGATE: 'Resgate' }[t.tipo] ?? t.tipo;
   }
 
-  percentual(m: MissaoDoJogador): number {
-    return m.meta ? Math.min(Math.round((m.progresso / m.meta) * 100), 100) : 0;
+  grupos = computed(() => [
+    { id: 'hoje', nome: 'Missões de hoje', lista: this.diarias() },
+    { id: 'semana', nome: 'Missões da semana', lista: this.semanais() }
+  ]);
+
+  feitas(lista: MissaoDoJogador[]): number {
+    return lista.filter(m => m.concluida).length;
+  }
+
+  /** Barra de missão em blocos: um bloco por unidade da meta (até 10; acima disso, 10 blocos proporcionais) */
+  blocosMissao(m: MissaoDoJogador): boolean[] {
+    const total = Math.max(1, Math.min(m.meta || 1, 10));
+    const cheios = m.concluida ? total : Math.floor((m.progresso / (m.meta || 1)) * total);
+    return Array.from({ length: total }, (_, i) => i < cheios);
   }
 }
