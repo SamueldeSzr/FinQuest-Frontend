@@ -168,21 +168,44 @@ export class Objetivos implements OnInit {
     return Math.min(Math.round((obj.valorAtual / obj.valorMeta) * 100), 100);
   }
 
+  readonly filtros = [
+    { id: 'todos' as const, nome: 'Todos' },
+    { id: 'em_progresso' as const, nome: 'Guardando' },
+    { id: 'concluidos' as const, nome: 'Concluídos' }
+  ];
+
+  /** Barra em 10 blocos: cada bloco é 10% da meta */
+  blocosObjetivo(obj: Objetivo): boolean[] {
+    const cheios = obj.concluido ? 10 : Math.floor(this.percentagem(obj) / 10);
+    return Array.from({ length: 10 }, (_, i) => i < cheios);
+  }
+
+  /** Data sem hora ("2027-06-30") vira meia-noite no fuso daqui; new Date() direto lia como UTC e mostrava um dia antes */
+  private lerData(data: string): Date {
+    const so = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
+    return so ? new Date(+so[1], +so[2] - 1, +so[3]) : new Date(data);
+  }
+
   formatarData(data?: string): string {
     if (!data) return '';
-    try {
-      return new Date(data).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
-    } catch { return data; }
+    const d = this.lerData(data);
+    return isNaN(d.getTime()) ? data : d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  /** O prazo vale até o fim do dia escolhido */
+  private fimDoPrazo(prazo: string): number {
+    const d = this.lerData(prazo);
+    return /^\d{4}-\d{2}-\d{2}$/.test(prazo) ? d.getTime() + 24 * 60 * 60 * 1000 : d.getTime();
   }
 
   prazoProximo(prazo?: string): boolean {
     if (!prazo) return false;
-    const diff = new Date(prazo).getTime() - Date.now();
+    const diff = this.fimDoPrazo(prazo) - Date.now();
     return diff > 0 && diff < 7 * 24 * 60 * 60 * 1000;
   }
 
   prazoUltrapassado(prazo?: string): boolean {
     if (!prazo) return false;
-    return new Date(prazo).getTime() < Date.now();
+    return this.fimDoPrazo(prazo) < Date.now();
   }
 }

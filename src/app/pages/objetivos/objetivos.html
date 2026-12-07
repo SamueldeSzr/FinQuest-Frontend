@@ -1,355 +1,226 @@
-<app-dashboard-layout title="Objetivos">
-  <div class="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8 max-w-6xl mx-auto">
+<app-dashboard-layout title="Objetivos" tema="album">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto flex flex-col gap-5 lg:gap-6 text-fq-tinta">
 
-    <!-- ═══════════════════ CABEÇALHO ═══════════════════ -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <h1 class="text-2xl lg:text-3xl font-bold text-white tracking-tight">Meus objetivos</h1>
-        <p class="text-slate-400 text-sm mt-1">Defina metas em reais e acompanhe quanto já guardou. Cada moeda do jogo vale R$ 1,00.</p>
-      </div>
-      <button
-        (click)="abrirModal()"
-        class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold px-5 min-h-[48px] rounded-xl text-sm w-full sm:w-fit justify-center btn-3d">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <!-- CABEÇALHO: explicação curta + ação principal -->
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <p class="text-base max-w-[52ch]">Defina metas em reais e marque quanto já guardou. Cada moeda do jogo vale R$ 1,00.</p>
+      <button (click)="abrirModal()"
+              class="fq-botao min-h-[48px] px-5 font-sans text-lg font-bold inline-flex items-center justify-center gap-2 w-full sm:w-auto shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v3h3v2H5v3H3V5H0V3h3z"/></svg>
         Novo objetivo
       </button>
     </div>
 
-    <!-- ═══════════════════ LOADING ═══════════════════ -->
-    <div *ngIf="loading()" class="flex flex-col items-center justify-center py-20 gap-4">
-      <svg class="w-10 h-10 text-emerald-400 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
-        <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
-      </svg>
-      <p class="text-slate-400 text-sm">Carregando objetivos...</p>
+    <!-- Esqueleto enquanto carrega -->
+    <div *ngIf="loading()" class="flex flex-col gap-5" aria-hidden="true">
+      <div class="h-24 fq-esqueleto"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="h-56 fq-esqueleto"></div>
+        <div class="h-56 fq-esqueleto"></div>
+      </div>
     </div>
+    <p *ngIf="loading()" class="sr-only" role="status">Carregando objetivos</p>
 
-    <ng-container *ngIf="!loading()">
+    <p *ngIf="!loading() && erro()" role="alert" class="border-[3px] border-fq-rosa-escura bg-[#fbe3e6] p-3 font-bold text-fq-rosa-escura">{{ erro() }}</p>
 
-      <!-- ═══════════════════ STATS ═══════════════════ -->
-      <div class="grid grid-cols-3 gap-2 sm:gap-4">
-        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-3 sm:p-5 flex items-center gap-4">
-          <div class="hidden sm:flex w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
-          <div>
-            <p class="text-2xl font-bold text-white">{{ totalEmProgresso() }}</p>
-            <p class="text-slate-400 text-xs">Em progresso</p>
-          </div>
+    <ng-container *ngIf="!loading() && !erro()">
+
+      <!-- FAIXA: números dos objetivos -->
+      <section aria-label="Resumo dos objetivos" class="fq-papel grid grid-cols-3 divide-x-[3px] divide-fq-tinta">
+        <div class="p-3 sm:p-4 min-w-0">
+          <p class="font-pixel text-base sm:text-lg lg:text-xl font-bold leading-none">Guardando</p>
+          <p class="text-2xl lg:text-3xl font-bold leading-none tabular-nums mt-2">{{ totalEmProgresso() }}</p>
         </div>
-
-        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-3 sm:p-5 flex items-center gap-4">
-          <div class="hidden sm:flex w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </div>
-          <div>
-            <p class="text-2xl font-bold text-white">{{ totalConcluidos() }}</p>
-            <p class="text-slate-400 text-xs">Concluídos</p>
-          </div>
+        <div class="p-3 sm:p-4 min-w-0">
+          <p class="font-pixel text-base sm:text-lg lg:text-xl font-bold leading-none">Concluídos</p>
+          <p class="text-2xl lg:text-3xl font-bold leading-none tabular-nums mt-2" [class.text-fq-grama-funda]="totalConcluidos() > 0">{{ totalConcluidos() }}</p>
         </div>
-
-        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-3 sm:p-5 flex items-center gap-4">
-          <div class="hidden sm:flex w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
-          </div>
-          <div>
-            <p class="text-2xl font-bold text-white">{{ objetivos().length }}</p>
-            <p class="text-slate-400 text-xs">No total</p>
-          </div>
+        <div class="p-3 sm:p-4 min-w-0">
+          <p class="font-pixel text-base sm:text-lg lg:text-xl font-bold leading-none">No total</p>
+          <p class="text-2xl lg:text-3xl font-bold leading-none tabular-nums mt-2">{{ objetivos().length }}</p>
         </div>
-      </div>
+      </section>
 
-      <!-- ═══════════════════ FILTROS ═══════════════════ -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <button
-          (click)="filtro.set('todos')"
-          [class]="filtro() === 'todos'
-            ? 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-emerald-500 text-slate-900 transition-all'
-            : 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-white hover:border-slate-600 transition-all'">
-          Todos
-        </button>
-        <button
-          (click)="filtro.set('em_progresso')"
-          [class]="filtro() === 'em_progresso'
-            ? 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-blue-500 text-white transition-all'
-            : 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-white hover:border-slate-600 transition-all'">
-          Em progresso
-        </button>
-        <button
-          (click)="filtro.set('concluidos')"
-          [class]="filtro() === 'concluidos'
-            ? 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-slate-500 text-white transition-all'
-            : 'px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-white hover:border-slate-600 transition-all'">
-          Concluídos
+      <!-- FILTROS: abas de papel -->
+      <div *ngIf="objetivos().length" role="group" aria-label="Mostrar objetivos" class="flex flex-wrap gap-2">
+        <button *ngFor="let f of filtros" (click)="filtro.set(f.id)" [attr.aria-pressed]="filtro() === f.id"
+                class="min-h-[44px] px-4 border-[3px] border-fq-tinta text-sm font-bold transition-colors"
+                [ngClass]="filtro() === f.id ? 'bg-fq-papel shadow-[0_3px_0_0_#452835]' : 'bg-transparent hover:bg-fq-papel/60'">
+          {{ f.nome }}
         </button>
       </div>
 
-      <!-- ═══════════════════ LISTA VAZIA ═══════════════════ -->
-      <div *ngIf="objetivosFiltrados().length === 0"
-           class="bg-slate-800/40 border border-slate-700/40 rounded-2xl p-14 text-center">
-        <div class="w-16 h-16 rounded-2xl bg-slate-700/60 flex items-center justify-center mx-auto mb-4">
-          <svg class="w-8 h-8 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        </div>
-        <p class="text-white font-semibold mb-1">
-          {{ filtro() === 'todos' ? 'Ainda sem objetivos' : 'Nenhum objetivo nesta categoria' }}
+      <!-- LISTA VAZIA -->
+      <section *ngIf="objetivosFiltrados().length === 0" class="fq-papel p-6 lg:p-8 flex flex-col items-center text-center">
+        <img src="/pixel/icone_alvo.png" alt="" class="w-16 h-16 object-contain pixelado">
+        <h2 class="font-pixel text-2xl font-bold mt-3">
+          {{ filtro() === 'todos' ? 'Nenhum objetivo ainda' : 'Nada aqui' }}
+        </h2>
+        <p class="mt-1 max-w-[44ch]">
+          {{ filtro() === 'todos' ? 'Escolha algo pra juntar dinheiro: uma reserva de emergência, um curso, uma viagem. Ter um alvo ajuda a guardar.' : 'Nenhum objetivo com esse filtro. Escolha outro filtro acima.' }}
         </p>
-        <p class="text-slate-400 text-sm mb-5">
-          {{ filtro() === 'todos' ? 'Crie seu primeiro objetivo e comece a guardar dinheiro com propósito.' : 'Tente outro filtro ou crie um novo objetivo.' }}
-        </p>
-        <button *ngIf="filtro() === 'todos'"
-          (click)="abrirModal()"
-          class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold px-5 py-2.5 rounded-xl transition-all text-sm">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Criar primeiro objetivo
+        <button *ngIf="filtro() === 'todos'" (click)="abrirModal()"
+                class="fq-botao mt-5 min-h-[48px] px-6 font-sans text-lg font-bold inline-flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v3h3v2H5v3H3V5H0V3h3z"/></svg>
+          Criar meu primeiro objetivo
         </button>
-      </div>
+      </section>
 
-      <!-- ═══════════════════ GRID DE OBJETIVOS ═══════════════════ -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5" *ngIf="objetivosFiltrados().length > 0">
-        <div
-          *ngFor="let obj of objetivosFiltrados()"
-          [class]="'relative bg-slate-800/60 border rounded-2xl p-5 sm:p-6 flex flex-col gap-4 '
-            + (obj.concluido ? 'border-emerald-700/40 bg-emerald-950/20' : 'border-slate-700/50')">
+      <!-- OBJETIVOS -->
+      <ul *ngIf="objetivosFiltrados().length > 0" class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-start">
+        <li *ngFor="let obj of objetivosFiltrados()" class="fq-papel p-4 lg:p-5 flex flex-col"
+            [ngClass]="obj.concluido ? '!border-fq-grama-funda !bg-[#e3f5cf]' : ''">
 
-          <!-- Tag concluído -->
-          <div *ngIf="obj.concluido"
-               class="absolute top-4 right-4 flex items-center gap-1 bg-emerald-500/15 border border-emerald-500/30 rounded-full px-2.5 py-1">
-            <svg class="w-3 h-3 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span class="text-emerald-400 text-xs font-semibold">Concluído</span>
+          <div class="flex items-start gap-3">
+            <img [src]="obj.concluido ? '/pixel/icone_bandeira.png' : '/pixel/icone_alvo.png'" alt="" class="w-9 h-9 object-contain shrink-0 mt-0.5">
+            <div class="min-w-0 flex-1">
+              <h2 class="font-pixel text-xl lg:text-2xl font-bold leading-tight break-words">{{ obj.titulo }}</h2>
+              <p *ngIf="obj.descricao" class="text-sm mt-1">{{ obj.descricao }}</p>
+            </div>
+            <span *ngIf="obj.concluido" class="shrink-0 inline-flex items-center gap-1 border-2 border-fq-grama-funda bg-fq-papel px-2 py-0.5 text-sm font-bold text-fq-grama-funda">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
+              Concluído
+            </span>
           </div>
 
-          <!-- Título e prazo -->
-          <div class="pr-24">
-            <h3 class="text-white font-bold text-base leading-tight">{{ obj.titulo }}</h3>
-            <p *ngIf="obj.descricao" class="text-slate-400 text-xs mt-1 leading-relaxed">{{ obj.descricao }}</p>
+          <!-- Quanto já guardou: 10 blocos = a meta inteira -->
+          <p class="mt-4 flex items-baseline justify-between gap-3 tabular-nums">
+            <span><b class="text-lg">{{ obj.valorAtual | currency:'BRL' }}</b><span class="text-sm">&nbsp;de {{ obj.valorMeta | currency:'BRL' }}</span></span>
+            <b class="text-lg" [class.text-fq-grama-funda]="obj.concluido">{{ percentagem(obj) }}%</b>
+          </p>
+          <div class="flex gap-0.5 mt-1.5" role="img" [attr.aria-label]="percentagem(obj) + '% guardado'">
+            <i *ngFor="let cheio of blocosObjetivo(obj)" class="flex-1 h-3.5 border-2 border-fq-tinta"
+               [ngClass]="cheio ? (obj.concluido ? 'bg-fq-grama' : 'bg-fq-moeda') : 'bg-white'"></i>
           </div>
 
-          <!-- Barra de progresso -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-400">Progresso</span>
-              <span [class]="obj.concluido ? 'text-emerald-400 font-bold' : 'text-white font-semibold'">
-                {{ percentagem(obj) }}%
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+            <span *ngIf="!obj.concluido" class="tabular-nums">Faltam <b>{{ ((obj.valorMeta - obj.valorAtual) > 0 ? (obj.valorMeta - obj.valorAtual) : 0) | currency:'BRL' }}</b></span>
+            <span *ngIf="obj.concluido" class="tabular-nums">Concluído em {{ formatarData(obj.dataConclusao) }}</span>
+            <ng-container *ngIf="obj.prazo && !obj.concluido">
+              <span *ngIf="prazoUltrapassado(obj.prazo)" class="inline-flex items-center gap-1 font-bold text-fq-rosa-escura">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v5H3zM3 6h2v2H3z"/></svg>
+                Prazo passou ({{ formatarData(obj.prazo) }})
               </span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
-              <div
-                class="h-full rounded-full transition-all duration-700"
-                [class]="obj.concluido ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-500 to-emerald-500'"
-                [style.width.%]="percentagem(obj)">
-              </div>
-            </div>
-            <p *ngIf="!obj.concluido" class="text-xs text-slate-300">Faltam <b class="text-white">{{ ((obj.valorMeta - obj.valorAtual) > 0 ? (obj.valorMeta - obj.valorAtual) : 0) | currency:'BRL' }}</b></p>
-            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-slate-400">
-              <span>
-                <span class="text-white font-semibold">{{ obj.valorAtual | currency:'BRL' }}</span>
-                &nbsp;de&nbsp;
-                <span class="text-white font-semibold">{{ obj.valorMeta | currency:'BRL' }}</span>
-              </span>
-              <span *ngIf="obj.prazo">
-                <!-- Prazo vencido -->
-                <span *ngIf="!obj.concluido && prazoUltrapassado(obj.prazo)"
-                      class="text-red-400 font-medium flex items-center gap-1">
-                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                  Prazo vencido
-                </span>
-                <!-- Prazo próximo -->
-                <span *ngIf="!obj.concluido && prazoProximo(obj.prazo) && !prazoUltrapassado(obj.prazo)"
-                      class="text-yellow-400 font-medium flex items-center gap-1">
-                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  Vence em {{ formatarData(obj.prazo) }}
-                </span>
-                <!-- Prazo normal -->
-                <span *ngIf="obj.concluido || (!prazoProximo(obj.prazo) && !prazoUltrapassado(obj.prazo))"
-                      class="text-slate-500">
-                  Prazo: {{ formatarData(obj.prazo) }}
-                </span>
-              </span>
-            </div>
+              <span *ngIf="prazoProximo(obj.prazo) && !prazoUltrapassado(obj.prazo)" class="font-bold">Vence em {{ formatarData(obj.prazo) }}</span>
+              <span *ngIf="!prazoProximo(obj.prazo) && !prazoUltrapassado(obj.prazo)" class="text-fq-tinta-suave">Prazo: {{ formatarData(obj.prazo) }}</span>
+            </ng-container>
           </div>
 
           <!-- Ações -->
-          <div class="flex items-center gap-2 pt-1 border-t border-slate-700/50" *ngIf="!obj.concluido">
-            <button
-              (click)="abrirProgresso(obj)"
-              class="flex-1 flex items-center justify-center gap-1.5 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 hover:border-blue-500/50 text-blue-300 text-sm font-semibold min-h-[44px] rounded-xl transition-all">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              Atualizar progresso
+          <div class="flex items-center gap-2 mt-4 pt-4 border-t-2 border-fq-tinta/20">
+            <button *ngIf="!obj.concluido" (click)="abrirProgresso(obj)"
+                    class="flex-1 min-h-[44px] px-4 bg-fq-papel border-[3px] border-fq-tinta text-sm font-bold hover:bg-fq-creme transition-colors">
+              Atualizar quanto guardei
             </button>
-            <button
-              (click)="pedirExclusao(obj)" [attr.aria-label]="'Apagar o objetivo ' + obj.titulo"
-              class="flex items-center justify-center w-11 h-11 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 rounded-xl transition-all">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span *ngIf="obj.concluido" class="flex-1"></span>
+            <button (click)="pedirExclusao(obj)" [attr.aria-label]="'Apagar o objetivo ' + obj.titulo" title="Apagar"
+                    class="w-11 h-11 shrink-0 flex items-center justify-center border-[3px] border-fq-tinta text-fq-rosa-escura hover:bg-[#fbe3e6] transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h3v1H0V1h3zM1 3h6v5H1zm1 1v3h1V4zm3 0v3h1V4z"/></svg>
             </button>
           </div>
-
-          <!-- Concluído: só botão de apagar -->
-          <div class="flex items-center justify-between pt-1 border-t border-emerald-700/30" *ngIf="obj.concluido">
-            <span class="text-xs text-slate-500">Concluído em {{ formatarData(obj.dataConclusao) }}</span>
-            <button
-              (click)="pedirExclusao(obj)" [attr.aria-label]="'Apagar o objetivo ' + obj.titulo"
-              class="flex items-center justify-center w-11 h-11 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 rounded-xl transition-all">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            </button>
-          </div>
-
-        </div>
-      </div>
+        </li>
+      </ul>
     </ng-container>
   </div>
 
-  <!-- ═══════════════════ MODAL CRIAR OBJETIVO ═══════════════════ -->
-  <div *ngIf="mostrarModal()"
-       class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
-       (click)="fecharModal()">
-    <!-- Overlay -->
-    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
-
-    <!-- Card do modal -->
-    <div class="relative w-full max-w-md bg-slate-800 border border-slate-700/60 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-8 shadow-2xl z-10 max-h-[92vh] overflow-y-auto"
-         (click)="$event.stopPropagation()">
-
-      <!-- Fechar -->
-      <button (click)="fecharModal()"
-              aria-label="Fechar" class="absolute top-3 right-3 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white rounded-xl hover:bg-slate-700/60 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-
-      <h2 class="text-xl font-bold text-white mb-1">Novo objetivo</h2>
-      <p class="text-slate-400 text-sm mb-6">Defina uma meta em reais e comece a guardar com propósito.</p>
-
-      <!-- Erro -->
-      <div *ngIf="erroModal()"
-           class="mb-5 flex items-start gap-2 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3">
-        <svg class="w-4 h-4 text-red-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <p class="text-red-300 text-xs">{{ erroModal() }}</p>
+  <!-- MODAL: NOVO OBJETIVO -->
+  <div *ngIf="mostrarModal()" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-fq-tinta/50" (click)="fecharModal()">
+    <section role="dialog" aria-modal="true" aria-labelledby="titulo-novo" (click)="$event.stopPropagation()"
+             class="relative w-full max-w-md fq-papel text-fq-tinta p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <h2 id="titulo-novo" class="font-pixel text-2xl font-bold">Novo objetivo</h2>
+        <button (click)="fecharModal()" aria-label="Fechar" class="w-11 h-11 -m-2.5 flex items-center justify-center hover:bg-fq-creme">
+          <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
+        </button>
       </div>
+      <p class="text-sm mt-1 mb-5">Diga pra que é o dinheiro e quanto você quer juntar.</p>
+
+      <p *ngIf="erroModal()" role="alert" class="mb-4 border-[3px] border-fq-rosa-escura bg-[#fbe3e6] px-3 py-2 text-sm font-bold text-fq-rosa-escura">{{ erroModal() }}</p>
 
       <form [formGroup]="form" (ngSubmit)="criarObjetivo()" class="space-y-4">
-
-        <!-- Título -->
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">Título *</label>
-          <input
-            type="text"
-            formControlName="titulo"
-            placeholder="Ex: Fundo de emergência"
-            class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 text-sm outline-none transition-all focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
-            [class.border-red-500]="form.get('titulo')!.invalid && form.get('titulo')!.touched">
-          <p *ngIf="form.get('titulo')!.invalid && form.get('titulo')!.touched" class="mt-1 text-xs text-red-400">Mínimo 3 caracteres.</p>
+          <label for="obj-titulo" class="block text-sm font-bold mb-1.5">Nome do objetivo</label>
+          <input id="obj-titulo" type="text" formControlName="titulo" placeholder="Ex: Reserva de emergência"
+                 class="w-full min-h-[48px] bg-white border-[3px] border-fq-tinta px-3 text-base placeholder:text-fq-pontilhado"
+                 [class.!border-fq-rosa-escura]="form.get('titulo')!.invalid && form.get('titulo')!.touched">
+          <p *ngIf="form.get('titulo')!.invalid && form.get('titulo')!.touched" class="mt-1 text-sm font-bold text-fq-rosa-escura">Escreva pelo menos 3 letras.</p>
         </div>
 
-        <!-- Descrição -->
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">Descrição</label>
-          <textarea
-            formControlName="descricao"
-            placeholder="Para que serve este objetivo?"
-            rows="2"
-            class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 text-sm outline-none transition-all focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 resize-none">
-          </textarea>
+          <label for="obj-desc" class="block text-sm font-bold mb-1.5">Pra que serve <span class="font-normal">(opcional)</span></label>
+          <textarea id="obj-desc" formControlName="descricao" rows="2" placeholder="Ex: Pra não me apertar se algo quebrar"
+                    class="w-full bg-white border-[3px] border-fq-tinta px-3 py-2.5 text-base placeholder:text-fq-pontilhado resize-none"></textarea>
         </div>
 
-        <!-- Valor Meta + Prazo -->
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Valor da meta (R$) *</label>
-            <input
-              type="number"
-            inputmode="decimal"
-            step="0.01"
-              formControlName="valorMeta"
-              placeholder="1000"
-              min="1"
-              class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 text-sm outline-none transition-all focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
-              [class.border-red-500]="form.get('valorMeta')!.invalid && form.get('valorMeta')!.touched">
-            <p *ngIf="form.get('valorMeta')!.invalid && form.get('valorMeta')!.touched" class="mt-1 text-xs text-red-400">Valor inválido.</p>
+            <label for="obj-meta" class="block text-sm font-bold mb-1.5">Quanto quer juntar (R$)</label>
+            <input id="obj-meta" type="number" inputmode="decimal" step="0.01" min="1" formControlName="valorMeta" placeholder="1000"
+                   class="w-full min-h-[48px] bg-white border-[3px] border-fq-tinta px-3 text-base tabular-nums placeholder:text-fq-pontilhado"
+                   [class.!border-fq-rosa-escura]="form.get('valorMeta')!.invalid && form.get('valorMeta')!.touched">
+            <p *ngIf="form.get('valorMeta')!.invalid && form.get('valorMeta')!.touched" class="mt-1 text-sm font-bold text-fq-rosa-escura">Coloque um valor de pelo menos R$ 1,00.</p>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Prazo</label>
-            <input
-              type="date"
-              formControlName="prazo"
-              class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm outline-none transition-all focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 [color-scheme:dark]">
+            <label for="obj-prazo" class="block text-sm font-bold mb-1.5">Até quando <span class="font-normal">(opcional)</span></label>
+            <input id="obj-prazo" type="date" formControlName="prazo"
+                   class="w-full min-h-[48px] bg-white border-[3px] border-fq-tinta px-3 text-base [color-scheme:light]">
           </div>
         </div>
 
-        <!-- Botões -->
-        <div class="flex gap-3 pt-2">
+        <div class="flex flex-col-reverse sm:flex-row gap-3 pt-2">
           <button type="button" (click)="fecharModal()"
-            class="flex-1 py-3 rounded-xl border border-slate-600 text-slate-300 hover:text-white hover:border-slate-500 text-sm font-semibold transition-all">
-            Cancelar
-          </button>
+                  class="sm:flex-1 min-h-[48px] bg-fq-papel border-[3px] border-fq-tinta font-bold hover:bg-fq-creme">Cancelar</button>
           <button type="submit" [disabled]="criando()"
-            class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-900 font-bold text-sm transition-all flex items-center justify-center gap-2">
-            <svg *ngIf="!criando()" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <svg *ngIf="criando()" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
-            {{ criando() ? 'A criar...' : 'Criar Objetivo' }}
+                  class="fq-botao sm:flex-1 min-h-[48px] font-sans text-lg font-bold disabled:opacity-60 disabled:cursor-wait">
+            {{ criando() ? 'Criando...' : 'Criar objetivo' }}
           </button>
         </div>
       </form>
-    </div>
+    </section>
   </div>
 
-  <!-- ═══════════════════ MODAL ATUALIZAR PROGRESSO ═══════════════════ -->
-  <div *ngIf="objetivoEditando()"
-       class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
-       (click)="fecharProgresso()">
-    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
-
-    <div class="relative w-full max-w-sm bg-slate-800 border border-slate-700/60 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-8 shadow-2xl z-10 max-h-[92vh] overflow-y-auto"
-         (click)="$event.stopPropagation()">
-
-      <button (click)="fecharProgresso()"
-              aria-label="Fechar" class="absolute top-3 right-3 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white rounded-xl hover:bg-slate-700/60 transition-all">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-
-      <h2 class="text-xl font-bold text-white mb-1">Atualizar progresso</h2>
-      <p class="text-slate-400 text-sm mb-1">{{ objetivoEditando()?.titulo }}</p>
-      <p class="text-slate-500 text-xs mb-6">
-        Meta: <span class="text-white font-semibold">{{ objetivoEditando()?.valorMeta | currency:'BRL' }}</span>
-      </p>
+  <!-- MODAL: ATUALIZAR QUANTO GUARDOU -->
+  <div *ngIf="objetivoEditando()" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-fq-tinta/50" (click)="fecharProgresso()">
+    <section role="dialog" aria-modal="true" aria-labelledby="titulo-progresso" (click)="$event.stopPropagation()"
+             class="relative w-full max-w-sm fq-papel text-fq-tinta p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <h2 id="titulo-progresso" class="font-pixel text-2xl font-bold leading-tight">{{ objetivoEditando()?.titulo }}</h2>
+        <button (click)="fecharProgresso()" aria-label="Fechar" class="w-11 h-11 -m-2.5 shrink-0 flex items-center justify-center hover:bg-fq-creme">
+          <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
+        </button>
+      </div>
+      <p class="text-sm mt-1 mb-5 tabular-nums">Meta: <b>{{ objetivoEditando()?.valorMeta | currency:'BRL' }}</b></p>
 
       <form [formGroup]="formProgresso" (ngSubmit)="salvarProgresso()" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">Quanto você já guardou (R$)</label>
-          <input
-            type="number"
-            inputmode="decimal"
-            step="0.01"
-            formControlName="valorAtual"
-            placeholder="0"
-            min="0"
-            [max]="objetivoEditando()?.valorMeta || null"
-            class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3.5 text-white placeholder-slate-500 text-sm outline-none transition-all focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
+          <label for="obj-valor" class="block text-sm font-bold mb-1.5">Quanto você já guardou no total (R$)</label>
+          <input id="obj-valor" type="number" inputmode="decimal" step="0.01" min="0" [max]="objetivoEditando()?.valorMeta || null"
+                 formControlName="valorAtual" placeholder="0"
+                 class="w-full min-h-[52px] bg-white border-[3px] border-fq-tinta px-3 text-lg tabular-nums placeholder:text-fq-pontilhado">
         </div>
-        <div class="flex gap-3">
+        <div class="flex flex-col-reverse sm:flex-row gap-3">
           <button type="button" (click)="fecharProgresso()"
-            class="flex-1 py-3 rounded-xl border border-slate-600 text-slate-300 hover:text-white text-sm font-semibold transition-all">
-            Cancelar
-          </button>
+                  class="sm:flex-1 min-h-[48px] bg-fq-papel border-[3px] border-fq-tinta font-bold hover:bg-fq-creme">Cancelar</button>
           <button type="submit" [disabled]="atualizando()"
-            class="flex-1 py-3 rounded-xl bg-blue-500 hover:bg-blue-400 disabled:bg-slate-700 disabled:text-slate-500 text-white font-bold text-sm transition-all flex items-center justify-center gap-2">
-            <svg *ngIf="atualizando()" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+                  class="fq-botao sm:flex-1 min-h-[48px] font-sans text-lg font-bold disabled:opacity-60 disabled:cursor-wait">
             {{ atualizando() ? 'Salvando...' : 'Salvar' }}
           </button>
         </div>
       </form>
-    </div>
+    </section>
   </div>
 
-  <!-- Confirmar exclusão (prevenção de erro: apagar não tem volta) -->
-  <div *ngIf="objetivoApagando() as alvo" class="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center sm:p-4" (click)="objetivoApagando.set(null)">
-    <div role="alertdialog" aria-modal="true" aria-labelledby="titulo-apagar" (click)="$event.stopPropagation()"
-         class="w-full sm:max-w-sm bg-slate-800 border border-slate-600 rounded-t-3xl sm:rounded-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl">
-      <h3 id="titulo-apagar" class="text-lg font-bold text-white mb-2">Apagar "{{ alvo.titulo }}"?</h3>
-      <p class="text-sm text-slate-400 mb-5">O objetivo e o valor guardado nele ({{ alvo.valorAtual | currency:'BRL' }}) somem da lista. Não dá pra desfazer.</p>
+  <!-- Confirmar exclusão (apagar não tem volta) -->
+  <div *ngIf="objetivoApagando() as alvo" class="fixed inset-0 z-[60] bg-fq-tinta/50 flex items-end sm:items-center justify-center sm:p-4" (click)="objetivoApagando.set(null)">
+    <section role="alertdialog" aria-modal="true" aria-labelledby="titulo-apagar" (click)="$event.stopPropagation()"
+             class="w-full sm:max-w-sm fq-papel text-fq-tinta p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6">
+      <h2 id="titulo-apagar" class="font-pixel text-2xl font-bold mb-2 break-words">Apagar "{{ alvo.titulo }}"?</h2>
+      <p class="mb-5">O objetivo e o valor marcado nele ({{ alvo.valorAtual | currency:'BRL' }}) saem da lista. Não dá pra desfazer.</p>
       <div class="flex flex-col gap-3">
-        <button (click)="objetivoApagando.set(null)" class="btn-3d min-h-[48px] bg-slate-200 hover:bg-white text-slate-900 font-bold rounded-xl">Manter objetivo</button>
-        <button (click)="confirmarExclusao()" class="min-h-[48px] border border-red-500/40 text-red-300 hover:bg-red-500/10 font-bold rounded-xl">Apagar</button>
+        <button (click)="objetivoApagando.set(null)" class="fq-botao min-h-[48px] font-sans text-lg font-bold">Manter objetivo</button>
+        <button (click)="confirmarExclusao()" class="min-h-[48px] bg-fq-rosa-escura hover:bg-fq-rosa text-white border-[3px] border-fq-tinta font-bold">Apagar</button>
       </div>
-    </div>
+    </section>
   </div>
 
 </app-dashboard-layout>
