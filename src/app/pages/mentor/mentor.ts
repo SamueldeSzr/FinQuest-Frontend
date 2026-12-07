@@ -35,6 +35,15 @@ export class Mentor implements AfterViewChecked {
     this.askMentor();
   }
 
+  /** A IA responde em markdown simples: vira negrito e lista de verdade (texto escapado antes, sem HTML de fora) */
+  formatar(texto: string): string {
+    const esc = texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return esc
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/^[ \t]*[*-][ \t]+/gm, '▪ ')
+      .replace(/\*([^*\n]+)\*/g, '<i>$1</i>');
+  }
+
   get nivel() { return this.authService.getJogadorAtual()?.nivelAtual ?? 1; }
   get nome()  { return this.authService.getJogadorAtual()?.nomePlayer ?? 'Jogador'; }
 

@@ -1,2 +1,6 @@
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Digitando: blocos pulam em degraus (sem suavizar, cara de pixel) */
+.bloco-digitando { display: inline-block; animation: bloco-pula 900ms steps(2) infinite; }
+@keyframes bloco-pula { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }

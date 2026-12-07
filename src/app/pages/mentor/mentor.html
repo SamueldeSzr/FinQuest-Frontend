@@ -1,76 +1,75 @@
-<app-dashboard-layout title="Mentor de Inteligência Artificial">
-  <div class="flex flex-col h-full p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto">
+<app-dashboard-layout title="Mentor IA" tema="album">
+  <div class="flex flex-col h-full p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto text-fq-tinta">
 
-    <!-- Intro -->
-    <div class="mb-4 lg:mb-6 bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4 lg:p-5 flex items-start gap-3 lg:gap-4">
+    <!-- Intro: o cofrinho professor numa placa de papel -->
+    <div class="mb-4 lg:mb-6 fq-papel p-4 lg:p-5 flex items-start gap-3 lg:gap-4">
       <!-- Mentor = cofrinho professor em pixel art (Midjourney, ver docs/prompts_midjourney.md) -->
       <img src="/pixel/mentor.png" alt="" class="w-12 h-14 lg:w-14 lg:h-16 object-contain shrink-0 pixelado">
       <div class="min-w-0 flex-1">
-        <p class="text-white font-semibold text-sm">Mentor IA do FinQuest</p>
+        <h2 class="font-pixel text-xl lg:text-2xl font-bold leading-tight">Mentor do FinQuest</h2>
         <!-- No celular o aviso encolhe pra uma linha: o texto longo empurrava o chat pra um vão pequeno -->
-        <p class="text-slate-400 text-xs mt-0.5 leading-relaxed sm:hidden">Respostas geradas por IA: podem errar.</p>
-        <p class="hidden sm:block text-slate-400 text-xs mt-0.5 leading-relaxed">Pergunte o que quiser sobre finanças pessoais, investimentos ou economia. As respostas são geradas por IA e podem errar: confira o que for importante.</p>
+        <p class="text-fq-tinta-suave text-sm mt-1 leading-snug sm:hidden">Respostas geradas por IA: podem errar.</p>
+        <p class="hidden sm:block text-fq-tinta-suave text-sm mt-1 leading-relaxed">Pergunte o que quiser sobre finanças pessoais, investimentos ou economia. As respostas são geradas por IA e podem errar: confira o que for importante.</p>
       </div>
-      <span class="shrink-0 text-[10px] font-bold text-purple-400 bg-purple-500/10 border border-purple-500/20 rounded-full px-2.5 py-1">BETA</span>
+      <span class="shrink-0 text-[11px] font-bold bg-fq-creme border-2 border-fq-tinta px-2 py-0.5">BETA</span>
     </div>
 
     <!-- Chat -->
-    <div class="flex-1 overflow-y-auto space-y-4 mb-4 scrollbar-hide min-h-0" #chatScroll>
+    <div class="flex-1 overflow-y-auto space-y-4 mb-4 scrollbar-hide min-h-0 px-1" #chatScroll aria-live="polite">
 
       <!-- Mensagem de boas-vindas -->
       <div class="flex items-start gap-3">
-        <img src="/pixel/mentor.png" alt="" class="w-8 h-9 object-contain shrink-0 pixelado">
-        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%]">
-          <p class="text-slate-200 text-sm leading-relaxed">
-            Olá, <span class="text-white font-semibold">{{ nome }}</span>! Sou o Mentor IA do FinQuest. O que você quer aprender sobre finanças hoje?
+        <img src="/pixel/mentor.png" alt="" class="w-9 h-10 object-contain shrink-0 pixelado">
+        <div class="bg-fq-papel border-[3px] border-fq-tinta px-4 py-3 max-w-[85%]">
+          <p class="text-base leading-relaxed">
+            Olá, <b>{{ nome }}</b>! Sou o Mentor do FinQuest. O que você quer aprender sobre dinheiro hoje?
           </p>
         </div>
       </div>
 
       <!-- Sugestões de pergunta (somem depois da primeira) -->
-      <div *ngIf="chatHistory().length === 0" class="pl-11 flex flex-wrap gap-2" aria-label="Sugestões de pergunta">
+      <div *ngIf="chatHistory().length === 0" class="pl-12 flex flex-wrap gap-2" aria-label="Sugestões de pergunta">
         <button *ngFor="let s of sugestoes" (click)="perguntarSugestao(s)"
-                class="text-left text-sm text-purple-200 bg-purple-500/10 border border-purple-500/30 hover:bg-purple-500/20 rounded-full px-3.5 min-h-[40px]">
+                class="text-left text-sm font-bold bg-fq-creme border-2 border-fq-tinta hover:bg-fq-moeda px-3.5 min-h-[44px] transition-colors">
           {{ s }}
         </button>
       </div>
 
       <!-- Histórico -->
       <ng-container *ngFor="let msg of chatHistory()">
-        <!-- Mensagem do usuário -->
+        <!-- Mensagem do jogador: balão moeda clara, à direita, com o avatar dele -->
         <div *ngIf="msg.role === 'user'" class="flex items-start gap-3 flex-row-reverse">
-          <div class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          </div>
-          <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl rounded-tr-sm px-4 py-3 max-w-[85%]">
-            <p class="text-slate-100 text-sm leading-relaxed">{{ msg.text }}</p>
+          <img [src]="'https://api.dicebear.com/9.x/avataaars/svg?seed=' + nome" alt=""
+               class="w-9 h-9 border-[3px] border-fq-tinta bg-fq-papel shrink-0 object-cover">
+          <div class="bg-fq-creme border-[3px] border-fq-tinta px-4 py-3 max-w-[85%]">
+            <p class="text-base leading-relaxed">{{ msg.text }}</p>
           </div>
         </div>
 
-        <!-- Mensagem da IA -->
+        <!-- Resposta do mentor: balão de papel, à esquerda -->
         <div *ngIf="msg.role === 'ai'" class="flex items-start gap-3">
-          <img src="/pixel/mentor.png" alt="" class="w-8 h-9 object-contain shrink-0 pixelado">
-          <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%]">
-            <p class="text-slate-200 text-sm leading-relaxed whitespace-pre-wrap">{{ msg.text }}</p>
+          <img src="/pixel/mentor.png" alt="" class="w-9 h-10 object-contain shrink-0 pixelado">
+          <div class="bg-fq-papel border-[3px] border-fq-tinta px-4 py-3 max-w-[85%]">
+            <p class="text-base leading-relaxed whitespace-pre-wrap" [innerHTML]="formatar(msg.text)"></p>
           </div>
         </div>
       </ng-container>
 
-      <!-- Typing indicator -->
+      <!-- Digitando: três blocos pixel pulando -->
       <div *ngIf="isTyping()" class="flex items-start gap-3">
-        <img src="/pixel/mentor.png" alt="" class="w-8 h-9 object-contain shrink-0 pixelado">
-        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl rounded-tl-sm px-4 py-3">
+        <img src="/pixel/mentor.png" alt="" class="w-9 h-10 object-contain shrink-0 pixelado">
+        <div class="bg-fq-papel border-[3px] border-fq-tinta px-4 py-4" role="status" aria-label="O mentor está escrevendo">
           <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style="animation-delay:0ms"></span>
-            <span class="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style="animation-delay:150ms"></span>
-            <span class="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style="animation-delay:300ms"></span>
+            <span class="bloco-digitando w-2.5 h-2.5 bg-fq-tinta" style="animation-delay:0ms"></span>
+            <span class="bloco-digitando w-2.5 h-2.5 bg-fq-tinta" style="animation-delay:150ms"></span>
+            <span class="bloco-digitando w-2.5 h-2.5 bg-fq-tinta" style="animation-delay:300ms"></span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Input -->
-    <div class="flex items-center gap-2 lg:gap-3 bg-slate-800/60 border border-slate-700/50 rounded-2xl p-2.5 lg:p-3">
+    <!-- Campo da pergunta -->
+    <div class="flex items-center gap-2 lg:gap-3 fq-papel p-2.5 lg:p-3">
       <input
         type="text"
         [(ngModel)]="chatInput"
@@ -79,14 +78,15 @@
         placeholder="Escreva sua pergunta..."
         aria-label="Sua pergunta para o Mentor"
         enterkeyhint="send"
-        class="flex-1 bg-transparent text-slate-200 placeholder-slate-500 text-base sm:text-sm outline-none px-2 min-w-0 min-h-[44px]">
+        class="flex-1 bg-white border-[3px] border-fq-tinta text-fq-tinta placeholder:text-fq-pontilhado text-base px-3 min-w-0 min-h-[48px]">
       <button
         (click)="askMentor()"
         [disabled]="!chatInput.trim() || isTyping()"
         aria-label="Enviar pergunta"
-        class="w-11 h-11 bg-purple-500 hover:bg-purple-400 disabled:bg-slate-700 disabled:text-slate-500 text-white rounded-xl flex items-center justify-center transition-all shrink-0">
-        <svg *ngIf="!isTyping()" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-        <svg *ngIf="isTyping()" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+        class="fq-botao w-12 h-12 flex items-center justify-center shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+        <!-- seta pixel pra frente -->
+        <svg *ngIf="!isTyping()" class="w-5 h-5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h1v1h1v1h1v1h1v2H6v1H5v1H4v1H3V6h1V5H0V3h4V2H3z"/></svg>
+        <svg *ngIf="isTyping()" class="w-5 h-5 animate-spin" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v2H3zM6 3h2v2H6z"/><path fill="currentColor" opacity="0.35" d="M3 6h2v2H3zM0 3h2v2H0z"/></svg>
       </button>
     </div>
 
