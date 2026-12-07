@@ -654,6 +654,18 @@ export class Trilhas implements OnInit, OnDestroy {
     7: 'Os juros também podem trabalhar a seu favor. Veja no Simulador quanto as suas moedas rendem com o tempo.',
     8: 'Os juros compostos aparecem no gráfico do Simulador: quanto mais tempo investido, mais a linha sobe.',
     9: 'No crédito você paga juros; investindo, você recebe. Experimente esse outro lado no Simulador.',
+    10: 'Compare no Simulador: a renda fixa sobe devagar e firme, as ações sobem e descem. Qual combina com você?',
+    11: 'No Simulador, escolha um ativo pensando no prazo: dinheiro pra logo pede pouco risco.',
+    12: 'Monte uma carteira no Simulador com um pouco de cada tipo de ativo e veja como ela se comporta.',
+    13: 'No Simulador o dinheiro é de mentira, mas o cuidado é de verdade: ninguém de lá vai pedir PIX pra você.',
+    14: 'Dinheiro protegido é dinheiro que pode render. Veja no Simulador quanto as suas moedas crescem com o tempo.',
+    15: 'Com os dados seguros, é hora de fazer o dinheiro trabalhar: teste os investimentos no Simulador.',
+    16: 'Escolha uma meta e use o Simulador pra ver quanto tempo as suas moedas levam pra chegar lá.',
+    17: 'Antes de parcelar, compare: no Simulador você vê quanto aquele dinheiro renderia se ficasse investido.',
+    18: 'Planejar é testar antes. Use o Simulador pra montar o seu plano de longo prazo sem risco.',
+    19: 'Sair da dívida vem primeiro. No Simulador você vê, sem risco, como o dinheiro que hoje vai pros juros poderia render.',
+    20: 'Cada dívida quitada libera dinheiro. Dê uma olhada no Simulador pra ver o que ele pode virar no futuro.',
+    21: 'Negociou a dívida? Quando sobrar dinheiro, o Simulador mostra o caminho de fazer ele crescer.',
   };
   get convite(): string {
     return this.CONVITES[this.licaoAtiva()?.idLicao ?? 0]
