@@ -15,7 +15,9 @@ module.exports = {
           'tinta-suave': '#6b4a55',  // texto secundário em papel
           papel: '#f4fbfc',          // página do álbum
           grama: '#9bd759',          // fundo
-          'grama-escura': '#7bc454', // moldura
+          'grama-escura': '#7bc454', // moldura (antes; em teste o cinza)
+          cinza: '#e6e3e4',          // moldura: cabeçalho e menu (teste)
+          'cinza-escuro': '#d4ced1', // passar o mouse no menu
           'grama-funda': '#2f6b2a',  // aba ativa, texto verde legível
           ceu: '#a2d7e7',
           'ceu-escuro': '#7fc4dc',
