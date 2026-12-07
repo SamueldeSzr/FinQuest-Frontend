@@ -88,23 +88,38 @@ export class Conquistas implements OnInit {
   formatarData(data: string | null): string {
     if (!data) return '';
     try {
-      return new Date(data).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+      return new Date(data).toLocaleDateString('pt-BR');
     } catch {
       return data;
     }
   }
 
-  corClasses(cor: Cor): { bg: string; border: string; text: string; glow: string } {
-    const map: Record<Cor, { bg: string; border: string; text: string; glow: string }> = {
-      emerald: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/40', text: 'text-emerald-400', glow: 'shadow-[0_0_20px_rgba(16,185,129,0.3)]' },
-      purple:  { bg: 'bg-purple-500/20',  border: 'border-purple-500/40',  text: 'text-purple-400',  glow: 'shadow-[0_0_20px_rgba(168,85,247,0.3)]' },
-      yellow:  { bg: 'bg-yellow-500/20',  border: 'border-yellow-500/40',  text: 'text-yellow-400',  glow: 'shadow-[0_0_20px_rgba(234,179,8,0.3)]' },
-      blue:    { bg: 'bg-blue-500/20',    border: 'border-blue-500/40',    text: 'text-blue-400',    glow: 'shadow-[0_0_20px_rgba(59,130,246,0.3)]' },
-      rose:    { bg: 'bg-rose-500/20',    border: 'border-rose-500/40',    text: 'text-rose-400',    glow: 'shadow-[0_0_20px_rgba(244,63,94,0.3)]' },
-      orange:  { bg: 'bg-orange-500/20',  border: 'border-orange-500/40',  text: 'text-orange-400',  glow: 'shadow-[0_0_20px_rgba(249,115,22,0.3)]' },
+  /** Fundo pastel da figurinha (a cor do troféu vira um dos tons do álbum) */
+  fundo(cor: Cor): string {
+    const mapa: Record<Cor, string> = {
+      emerald: 'bg-fq-grama', blue: 'bg-fq-ceu', yellow: 'bg-fq-moeda',
+      purple: 'bg-fq-pessego', rose: 'bg-fq-pessego', orange: 'bg-fq-pessego',
     };
-    return map[cor];
+    return mapa[cor];
   }
+
+  /** Desenho pixel de cada tipo de troféu (public/pixel) */
+  iconePixel(icone: Icone): string {
+    const mapa: Record<Icone, string> = {
+      estrela: 'icone_estrela', fogo: 'icone_fogo', livro: 'icone_album', moeda: 'icone_moeda',
+      escudo: 'icone_cofrinho', trofeu: 'icone_trofeu', raio: 'icone_raio', alvo: 'icone_alvo',
+    };
+    return '/pixel/' + mapa[icone] + '.png';
+  }
+
+  /** Giro leve de figurinha colada à mão */
+  giro(i: number): string { return ['-2deg', '1.5deg', '-1deg', '2deg', '-1.5deg', '1deg'][i % 6]; }
+
+  /** Barra do álbum em 10 blocos */
+  blocosAlbum = computed(() => {
+    const cheios = Math.round(this.percentualConcluido() / 10);
+    return Array.from({ length: 10 }, (_, i) => i < cheios);
+  });
 
   // Cada item já traz o próprio visual (antes cruzava pelo título com uma lista fixa)
   catalogoDe(conquista: ConquistaCatalogo): ConquistaCatalogo {
