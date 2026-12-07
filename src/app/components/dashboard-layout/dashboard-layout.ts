@@ -154,6 +154,27 @@ export class DashboardLayout implements OnInit, OnDestroy {
 
   toggleSidebar()  { this.sidebarAberta.update(v => !v); }
   fecharSidebar()  { this.sidebarAberta.set(false); }
+  // ── Ovo de Páscoa: 10 toques no próprio nível (no perfil) e o cofrinho sai dançando e grita "Auuuu!" ──
+  festa = signal(false);
+  private toquesNivel = 0;
+  private ultimoToque = 0;
+  cliqueNivel() {
+    const agora = Date.now();
+    // toques com mais de 1,5 s de intervalo recomeçam a conta
+    this.toquesNivel = agora - this.ultimoToque > 1500 ? 1 : this.toquesNivel + 1;
+    this.ultimoToque = agora;
+    if (this.toquesNivel < 10) return;
+    this.toquesNivel = 0;
+    this.perfilAberto.set(false);
+    this.festa.set(true);
+    try {
+      const grito = new SpeechSynthesisUtterance('Auuuuuuu!');
+      grito.lang = 'pt-BR'; grito.pitch = 2; grito.rate = 0.7;
+      window.speechSynthesis?.cancel(); window.speechSynthesis?.speak(grito);
+    } catch {}
+    setTimeout(() => this.festa.set(false), 3500);
+  }
+
   togglePerfil()   { this.perfilAberto.update(v => !v); this.vidasAberto.set(false); }
   fecharPerfil()   { this.perfilAberto.set(false); }
 }

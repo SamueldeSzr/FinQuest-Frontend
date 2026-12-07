@@ -167,6 +167,22 @@
       </div>
     </header>
 
+    <!-- ══ OVO DE PÁSCOA: o cofrinho de óculos escuros dançando sob as luzes ══ -->
+    <div *ngIf="festa()" class="fixed inset-0 z-[1000] flex items-center justify-center bg-fq-tinta/70 festa" (click)="festa.set(false)" aria-hidden="true">
+      <div class="luz luz-1"></div><div class="luz luz-2"></div><div class="luz luz-3"></div><div class="luz luz-4"></div>
+      <div class="relative flex flex-col items-center">
+        <p class="grito font-pixel text-6xl sm:text-7xl font-bold text-fq-moeda mb-4">Auuuu!</p>
+        <div class="dancarino relative w-40 h-44 sm:w-48 sm:h-52">
+          <img src="/pixel/mentor.png" alt="" class="w-full h-full object-contain pixelado">
+          <!-- óculos escuros pixel por cima dos olhos -->
+          <svg class="absolute left-[27%] top-[25%] w-[46%]" viewBox="0 0 14 4" shape-rendering="crispEdges">
+            <path fill="#1d1218" d="M0 0h14v1H13v2H12v1H8V2H6v2H2V3H1V1H0z"/>
+            <path fill="#8fd3ea" d="M2 1h2v1H2zM9 1h2v1H9z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
     <!-- ══ JANELA DAS VIDAS ══ -->
     <ng-container *ngIf="vidasAberto() && vidas() as v">
       <div class="fixed inset-0 z-[998]" (click)="fecharVidas()"></div>
@@ -216,7 +232,7 @@
         <div class="p-3 space-y-2">
 
           <!-- Nível + Barra XP -->
-          <div class="bg-fq-creme border-2 border-fq-tinta p-3">
+          <div class="bg-fq-creme border-2 border-fq-tinta p-3 select-none" (click)="cliqueNivel()">
             <div class="flex items-center justify-between mb-2">
               <span class="font-pixel text-base font-bold">Nível <span class="font-sans">{{ jogador.nivelAtual || 1 }}</span></span>
               <span class="text-xs font-bold tabular-nums">{{ jogador.xpPlayer || 0 }} / {{ xpParaProximoNivel }} XP</span>
