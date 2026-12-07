@@ -8,8 +8,8 @@ export const TOTAL_AVATARES = 8;
 
 /**
  * Avatar pixel do jogador (troca o dicebear).
- * A escolha vai pro back (PUT /jogadores/{id}/avatar, campo `avatar` 1..8). Enquanto o back não tiver
- * o campo, ela fica guardada neste navegador; quem nunca escolheu recebe um avatar fixo pelo id.
+ * A escolha fica na conta (PUT /jogadores/{id}/avatar, campo `avatar` 1..8, que volta no login e no ranking)
+ * e numa cópia neste navegador; quem nunca escolheu recebe um avatar fixo pelo id.
  */
 @Injectable({ providedIn: 'root' })
 export class AvatarService {
@@ -35,14 +35,23 @@ export class AvatarService {
     if (!id || n < 1 || n > TOTAL_AVATARES) return;
     localStorage.setItem(this.chave(id), String(n));
     this.meu.set(n);
-    // Salva no back também (some sem erro na tela se a rota ainda não existir)
+    // Salva na conta (back) e na sessão guardada, pra valer no próximo carregamento e em outro aparelho
+    this.auth.atualizarSessao({ avatar: n });
     this.http.put(`${environment.apiUrl}/jogadores/${id}/avatar`, { avatar: n }).subscribe({ error: () => {} });
   }
 
   /** Chamado quando a sessão traz o avatar do back: ele vale mais que o guardado no navegador */
   sincronizar(avatarDoBack?: number | null): void {
     const id = this.auth.getJogadorAtual()?.id;
-    if (!id || !avatarDoBack || avatarDoBack < 1 || avatarDoBack > TOTAL_AVATARES) { this.meu.set(this.lerMeu()); return; }
+    if (!id) return;
+    if (!avatarDoBack || avatarDoBack < 1 || avatarDoBack > TOTAL_AVATARES) {
+      // A conta ainda não tem avatar: se a pessoa já tinha escolhido neste navegador, leva a escolha pra conta
+      const salvo = Number(localStorage.getItem(this.chave(id)));
+      if (salvo >= 1 && salvo <= TOTAL_AVATARES) this.escolher(salvo);
+      else this.meu.set(this.lerMeu());
+      return;
+    }
+    this.auth.atualizarSessao({ avatar: avatarDoBack });
     localStorage.setItem(this.chave(id), String(avatarDoBack));
     this.meu.set(avatarDoBack);
   }

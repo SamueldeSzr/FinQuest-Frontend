@@ -109,7 +109,7 @@ export class DashboardLayout implements OnInit, OnDestroy {
 
     this.sub.add(
       this.jogadorService.buscarPorId(id).subscribe({
-        next: d => { if (d) { this.jogador = { ...this.jogador, ...d }; this.authService.atualizarSessao(d); } }
+        next: d => { if (d) { this.jogador = { ...this.jogador, ...d }; this.authService.atualizarSessao(d); this.avatar.sincronizar((d as { avatar?: number | null }).avatar); } }
       })
     );
 
