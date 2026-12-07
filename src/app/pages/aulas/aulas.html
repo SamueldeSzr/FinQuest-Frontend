@@ -1,0 +1,60 @@
+<app-dashboard-layout title="Aulas" tema="album">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto flex flex-col gap-5 lg:gap-6 text-fq-tinta">
+
+    <!-- ══ LENDO UMA AULA ══ -->
+    <ng-container *ngIf="aberta() as a">
+      <button (click)="fechar()" class="self-start min-h-[44px] -ml-2 px-2 flex items-center gap-1.5 text-sm font-bold hover:bg-fq-creme">
+        <svg class="w-3.5 h-3.5 rotate-180" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
+        Todas as aulas
+      </button>
+      <h2 class="font-pixel text-3xl lg:text-4xl font-bold leading-tight -mt-2">{{ a.titulo }}</h2>
+      <app-aula-paginas [titulo]="a.titulo" [conteudo]="a.conteudo" [termos]="a.termos"
+                        [textoFim]="a.feita ? 'Refazer o quiz' : 'Fazer o quiz'" (terminou)="irProQuiz()"></app-aula-paginas>
+    </ng-container>
+
+    <!-- ══ LISTA DE AULAS ══ -->
+    <ng-container *ngIf="!aberta()">
+      <section class="fq-papel p-5 lg:p-6 flex items-start gap-4">
+        <img src="/pixel/mentor.png" alt="" class="w-14 h-16 object-contain shrink-0 pixelado">
+        <div>
+          <h2 class="font-pixel text-2xl lg:text-3xl font-bold leading-tight">Sala de aula</h2>
+          <p class="text-base mt-1 leading-relaxed">Leia a aula com calma antes do quiz. Dá pra voltar aqui e reler qualquer aula das trilhas abertas, quantas vezes quiser.</p>
+          <p *ngIf="!carregando() && totalAulas()" class="text-sm font-bold mt-2 tabular-nums">{{ totalFeitas() }} de {{ totalAulas() }} lições com quiz feito</p>
+        </div>
+      </section>
+
+      <div *ngIf="carregando()" class="space-y-3" aria-hidden="true">
+        <div *ngFor="let x of [1,2,3]" class="h-24 fq-esqueleto border-[3px] border-fq-tinta"></div>
+      </div>
+      <p *ngIf="erro()" class="font-bold text-fq-rosa-escura bg-[#fbe3e6] border-[3px] border-fq-tinta p-4">{{ erro() }}</p>
+
+      <section *ngFor="let t of trilhas()" [attr.aria-labelledby]="'trilha-' + t.numero">
+        <h3 [id]="'trilha-' + t.numero" class="font-pixel text-2xl font-bold mb-2 flex items-center gap-2">
+          <span class="text-sm font-sans font-bold bg-fq-moeda border-2 border-fq-tinta px-2 py-0.5">Trilha {{ t.numero }}</span>
+          {{ t.titulo }}
+          <img *ngIf="!t.liberada" src="/pixel/icone_cadeado.png" alt="trancada" class="w-6 h-6 object-contain">
+        </h3>
+        <p *ngIf="!t.liberada" class="text-sm mb-2">Abre quando você concluir a trilha anterior.</p>
+
+        <ul class="grid sm:grid-cols-2 gap-3">
+          <li *ngFor="let a of t.aulas; let i = index">
+            <button (click)="abrir(a)" [disabled]="!t.liberada"
+                    class="w-full text-left fq-papel p-4 flex items-start gap-3 hover:bg-fq-creme transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-fq-papel">
+              <img [src]="'/pixel/licao_' + a.id + '.png'" alt="" class="w-14 h-14 object-contain shrink-0 pixelado" [class.grayscale]="!t.liberada"
+                   onerror="this.src='/pixel/icone_album.png'">
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm font-bold tabular-nums">Aula {{ i + 1 }}</span>
+                <span class="block font-pixel text-xl font-bold leading-tight">{{ a.titulo }}</span>
+                <span class="block text-sm text-fq-tinta-suave mt-1">{{ a.secoes }} {{ a.secoes === 1 ? 'parte' : 'partes' }}<span *ngIf="a.termos.length"> · {{ a.termos.length }} palavras</span></span>
+                <span *ngIf="a.feita" class="inline-flex items-center gap-1 mt-1.5 text-xs font-bold text-fq-grama-funda bg-[#e3f5cf] border-2 border-fq-tinta px-2 py-0.5">
+                  <svg class="w-3 h-3" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
+                  Quiz feito
+                </span>
+              </span>
+            </button>
+          </li>
+        </ul>
+      </section>
+    </ng-container>
+  </div>
+</app-dashboard-layout>

@@ -12,6 +12,7 @@ import { Privacidade } from './pages/privacidade/privacidade';
 import { Ranking } from './pages/ranking/ranking';
 import { Missoes } from './pages/missoes/missoes';
 import { Simulador } from './pages/simulador/simulador';
+import { Aulas } from './pages/aulas/aulas';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -27,6 +28,7 @@ export const routes: Routes = [
   // Link velho continua funcionando: cai direto na lição pedida.
   { path: 'simulados/:licaoId', redirectTo: r => inject(Router).createUrlTree(['/trilhas'], { queryParams: { licao: r.params['licaoId'] } }) },
   { path: 'missoes',   component: Missoes,            canActivate: [authGuard] },
+  { path: 'aulas',     component: Aulas,              canActivate: [authGuard] },
   { path: 'simulador', component: Simulador,          canActivate: [authGuard] },
   { path: 'ranking',   component: Ranking,            canActivate: [authGuard] },
   // Porta de entrada: só a paisagem e os botões Criar conta / Já tenho conta

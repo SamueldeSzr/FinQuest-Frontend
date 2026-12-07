@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { DashboardLayout } from '../../components/dashboard-layout/dashboard-layout';
+import { AulaPaginas } from '../../components/aula-paginas/aula-paginas';
 import { AuthService } from '../../services/auth.service';
 import { JogadorService } from '../../services/jogador.service';
 import { environment } from '../../../environments/environment';
@@ -41,7 +42,7 @@ const COLUNAS = [160, 240, 160, 80];          // zigue-zague do caminho
 @Component({
   selector: 'app-trilhas',
   standalone: true,
-  imports: [CommonModule, DashboardLayout],
+  imports: [CommonModule, DashboardLayout, AulaPaginas],
   templateUrl: './trilhas.html',
   styleUrls: ['./trilhas.css']
 })
@@ -91,6 +92,9 @@ export class Trilhas implements OnInit, OnDestroy {
   andando        = signal(false);
   selecionado    = signal<PontoMapa | null>(null);  // ficha da lição tocada
   private ultimaFeita: number | null = null;        // lição que acabou de fazer (pra ele andar até a próxima)
+  private diretoProQuiz = false;                  // ?quiz=1: veio da aba Aulas, já leu a aula
+  /** Prévia da aula na ficha do mapa: tira as marcas "##" e "**" do texto */
+  previa(texto: string): string { return (texto ?? '').replace(/^##[ \t]+/gm, '').replace(/\*\*/g, '').replace(/\n+/g, ' ').trim(); }
   private licaoPedida: number | null = null;        // ?licao=ID vindo do Dashboard
   private quadro = 0;
 
@@ -203,7 +207,6 @@ export class Trilhas implements OnInit, OnDestroy {
   totalFeitas  = computed(() => this.mapa().pontos.filter(p => p.estado === 'feita').length);
 
   // Aula state
-  termoAtivo     = signal<number>(0);
 
   questaoAtual = computed(() => {
     const l = this.licaoAtiva();
@@ -218,6 +221,7 @@ export class Trilhas implements OnInit, OnDestroy {
   ngOnInit() {
     const pedida = Number(this.route.snapshot.queryParamMap.get('licao'));
     this.licaoPedida = pedida > 0 ? pedida : null;
+    this.diretoProQuiz = this.route.snapshot.queryParamMap.get('quiz') === '1';
     this.telaLarga?.addEventListener('change', this.aoMudarTela);
     this.carregarDados();
     // Comprou vida pelo cabeçalho no meio da lição: o coração daqui acompanha
@@ -337,6 +341,8 @@ export class Trilhas implements OnInit, OnDestroy {
       this.colocarEm(pedida.indice);
       this.router.navigate([], { queryParams: {}, replaceUrl: true });
       this.iniciarLicao(pedida.licao, pedida.nivel);
+      if (this.diretoProQuiz && this.fase() === 'aula') this.iniciarQuiz();
+      this.diretoProQuiz = false;
       return;
     }
     const origem = this.ultimaFeita !== null ? pontos.findIndex(p => p.licao.idLicao === this.ultimaFeita) : -1;
@@ -469,7 +475,6 @@ export class Trilhas implements OnInit, OnDestroy {
     this.resultado.set(null);
     this.erroConclusao.set('');
     this.semVidas.set(false);
-    this.termoAtivo.set(0);
     const temAula = (licao.conteudo?.trim().length > 0) || (licao.termos.length > 0);
     this.fase.set(temAula ? 'aula' : 'quiz');
     if (!temAula) this.iniciarQuiz();
@@ -488,16 +493,6 @@ export class Trilhas implements OnInit, OnDestroy {
     this.rolarAtePersonagem();
   }
 
-  // ── Aula ─────────────────────────────────────────────────────────────────
-  avancarTermo() {
-    const l = this.licaoAtiva();
-    if (!l) return;
-    if (this.termoAtivo() < l.termos.length - 1) this.termoAtivo.update(v => v + 1);
-  }
-
-  recuarTermo() {
-    if (this.termoAtivo() > 0) this.termoAtivo.update(v => v - 1);
-  }
 
   iniciarQuiz() {
     // Sem vidas não começa: mostra o aviso com o tempo da recarga e a opção de comprar

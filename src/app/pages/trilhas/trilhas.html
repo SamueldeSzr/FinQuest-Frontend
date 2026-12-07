@@ -132,7 +132,7 @@
       </ng-container>
 
       <ng-container *ngIf="p.estado !== 'trancada'">
-        <p *ngIf="p.licao.conteudo" class="text-sm line-clamp-3 mb-3">{{ p.licao.conteudo }}</p>
+        <p *ngIf="p.licao.conteudo" class="text-sm line-clamp-3 mb-3">{{ previa(p.licao.conteudo) }}</p>
         <ul class="flex flex-wrap gap-2 text-sm font-bold mb-4 tabular-nums">
           <li class="border-2 border-fq-tinta px-2.5 py-1">{{ p.licao.questoes.length }} questões</li>
           <li *ngIf="p.licao.termos.length" class="border-2 border-fq-tinta px-2.5 py-1">{{ p.licao.termos.length }} termos</li>
@@ -159,66 +159,18 @@
       <!-- ══ FASE: AULA ══ -->
       <div *ngIf="fase() === 'aula'" class="space-y-4 lg:space-y-5">
 
-        <section class="fq-papel p-5 lg:p-7">
-          <div class="flex items-center justify-between gap-3 mb-4">
-            <button (click)="pedirSaida()" class="min-h-[44px] -ml-2 px-2 flex items-center gap-1.5 text-sm font-bold hover:bg-fq-creme">
-              <svg class="w-3.5 h-3.5 rotate-180" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
-              Mapa
-            </button>
-            <p class="text-sm text-fq-tinta-suave tabular-nums">Depois, um quiz de {{ licaoAtiva()?.questoes?.length }} questões</p>
-          </div>
-          <h2 class="font-pixel text-2xl lg:text-3xl font-bold leading-tight mb-3">{{ licaoAtiva()?.titulo }}</h2>
-          <p *ngIf="licaoAtiva()?.conteudo" class="leading-relaxed text-base max-w-[65ch]">{{ licaoAtiva()?.conteudo }}</p>
-        </section>
-
-        <!-- Termos: um cartão por vez -->
-        <section *ngIf="licaoAtiva()!.termos.length > 0" aria-labelledby="titulo-termos">
-          <div class="flex items-baseline justify-between mb-2 px-1">
-            <h3 id="titulo-termos" class="font-pixel text-xl font-bold">Palavras da lição</h3>
-            <span class="text-sm font-bold tabular-nums">{{ termoAtivo() + 1 }} de {{ licaoAtiva()!.termos.length }}</span>
-          </div>
-
-          <div class="fq-papel p-5 lg:p-7 min-h-[220px] flex flex-col">
-            <h4 class="font-pixel text-2xl font-bold mb-3">{{ licaoAtiva()!.termos[termoAtivo()].nome }}</h4>
-            <p class="leading-relaxed text-base mb-4 flex-1 max-w-[65ch]">{{ licaoAtiva()!.termos[termoAtivo()].definicao }}</p>
-            <div *ngIf="licaoAtiva()!.termos[termoAtivo()].exemplo" class="flex items-start gap-3 border-[3px] border-fq-tinta bg-fq-creme p-4">
-              <img src="/pixel/mentor.png" alt="" class="w-10 h-12 object-contain shrink-0">
-              <div>
-                <p class="text-sm font-bold mb-1">Na vida real</p>
-                <p class="text-base leading-relaxed">{{ licaoAtiva()!.termos[termoAtivo()].exemplo }}</p>
-              </div>
-            </div>
-
-            <!-- posição: um quadradinho por termo -->
-            <div class="flex justify-center gap-1 mt-5">
-              <button *ngFor="let t of licaoAtiva()!.termos; let i = index" (click)="termoAtivo.set(i)"
-                      class="w-6 h-6 flex items-center justify-center" [attr.aria-label]="'Termo ' + (i + 1)" [attr.aria-current]="i === termoAtivo() ? 'step' : null">
-                <span class="block w-3 h-3 border-2 border-fq-tinta" [class.bg-fq-moeda]="i === termoAtivo()" [class.bg-white]="i !== termoAtivo()"></span>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between mt-3">
-            <button (click)="recuarTermo()" [disabled]="termoAtivo() === 0"
-                    class="min-h-[44px] px-4 flex items-center gap-2 text-sm font-bold border-[3px] border-fq-tinta bg-fq-papel hover:bg-fq-creme disabled:opacity-40 disabled:cursor-not-allowed">
-              <svg class="w-3.5 h-3.5 rotate-180" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
-              Anterior
-            </button>
-            <button (click)="avancarTermo()" [disabled]="termoAtivo() === licaoAtiva()!.termos.length - 1"
-                    class="min-h-[44px] px-4 flex items-center gap-2 text-sm font-bold border-[3px] border-fq-tinta bg-fq-papel hover:bg-fq-creme disabled:opacity-40 disabled:cursor-not-allowed">
-              Próximo
-              <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
-            </button>
-          </div>
-        </section>
-
-        <div class="flex justify-center pt-1">
-          <button (click)="iniciarQuiz()"
-                  class="fq-botao w-full sm:w-auto min-h-[56px] px-10 font-sans text-xl font-bold flex items-center justify-center gap-2">
-            Começar o quiz
-            <span class="font-sans text-sm font-bold">({{ licaoAtiva()?.questoes?.length }} questões)</span>
+        <div class="flex items-center justify-between gap-3">
+          <button (click)="pedirSaida()" class="min-h-[44px] -ml-2 px-2 flex items-center gap-1.5 text-sm font-bold hover:bg-fq-creme">
+            <svg class="w-3.5 h-3.5 rotate-180" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
+            Mapa
           </button>
+          <p class="text-sm text-fq-tinta-suave tabular-nums">Depois, um quiz de {{ licaoAtiva()?.questoes?.length }} questões</p>
         </div>
+
+        <!-- Aula em páginas: o botão do quiz só aparece na última, depois de passar por tudo -->
+        <app-aula-paginas [titulo]="licaoAtiva()!.titulo" [conteudo]="licaoAtiva()!.conteudo" [termos]="licaoAtiva()!.termos"
+                          [textoFim]="'Começar o quiz (' + (licaoAtiva()?.questoes?.length ?? 0) + ' questões)'"
+                          (terminou)="iniciarQuiz()"></app-aula-paginas>
       </div>
 
       <!-- ══ FASE: QUIZ ══ -->

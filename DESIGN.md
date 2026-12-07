@@ -261,6 +261,14 @@ Uma página de papel dividida em três colunas por linhas de tinta: Nível (barr
 ### Barra em Blocos
 Progresso nunca é barra lisa: uma fileira de blocos com contorno de tinta de 2 px e 2 px de intervalo, cheios em moeda (nível) ou grama (missões) e vazios em branco ou papel.
 
+### Aula jogável (aba Aulas e antes do quiz)
+A aula vem do back em seções "## " e vira páginas, uma ideia por vez, com a Barra em Blocos no topo. Cada página traz um desafio gerado do próprio texto, que trava o "Próxima" até ser resolvido:
+- **Encaixe as peças:** lista "**Nome:** explicação"; peça de quebra-cabeça (contorno de 3 px, sombra de 4 px, dente quadrado) vai pra vaga tracejada. Toque ou arraste.
+- **Complete a frase:** o primeiro **negrito** do parágrafo vira lacuna, com distratores tirados dos outros negritos e termos.
+- **Ligue os pares:** termos e definições, em duas colunas.
+- **Monte a frase:** o primeiro item do resumo quebrado em 3 a 5 peças.
+Acerto fica grama com blip quadrado; erro treme e fica rosado, nunca custa vida, só estrela (3 de primeira, 2 com até dois erros, 1 depois). No fim, faixa moeda com o placar de estrelas.
+
 ## Do's and Don'ts
 
 ### Do:
