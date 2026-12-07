@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { AuthService, JogadorSessao } from '../../services/auth.service';
 import { JogadorService } from '../../services/jogador.service';
+import { GamificacaoService, EstadoVidas } from '../../services/gamificacao.service';
 import { environment } from '../../../environments/environment';
 import { progressoNivel } from '../../utils/nivel';
 
@@ -29,6 +30,7 @@ export class DashboardLayout implements OnInit, OnDestroy {
   private authService   = inject(AuthService);
   private jogadorService = inject(JogadorService);
   private http          = inject(HttpClient);
+  private gamificacao   = inject(GamificacaoService);
   private sub = new Subscription();
 
   /** Abas da barra de baixo no celular: as 4 telas mais usadas + "Mais" (abre o menu completo) */
@@ -43,6 +45,50 @@ export class DashboardLayout implements OnInit, OnDestroy {
   moedas          = signal(0);
   sidebarAberta   = signal(false);
   perfilAberto    = signal(false);
+
+  // ── Vidas no cabeçalho: dá pra ver e comprar a qualquer hora (antes só aparecia ao zerar no meio da lição) ──
+  vidas        = signal<EstadoVidas | null>(null);
+  vidasAberto  = signal(false);
+  comprando    = signal(false);
+  erroCompra   = signal('');
+  avisoCompra  = signal('');
+  coracoes(): boolean[] {
+    const v = this.vidas(); if (!v) return [];
+    return Array.from({ length: v.vidasMax }, (_, i) => i < v.vidas);
+  }
+  get vidasCheias(): boolean { const v = this.vidas(); return !!v && v.vidas >= v.vidasMax; }
+  get moedasFaltando(): number { const v = this.vidas(); return v ? Math.max(0, Math.ceil(v.precoVida - this.moedas())) : 0; }
+  get tempoProximaVida(): string {
+    const seg = this.vidas()?.proximaVidaEmSegundos;
+    if (seg == null) return '';
+    const min = Math.ceil(seg / 60);
+    return min <= 1 ? 'menos de 1 minuto' : `${min} minutos`;
+  }
+
+  abrirVidas() {
+    this.erroCompra.set(''); this.avisoCompra.set('');
+    this.vidasAberto.set(true); this.perfilAberto.set(false);
+    // Atualiza na hora de abrir: as vidas recarregam com o tempo
+    this.gamificacao.vidas(this.authService.getJogadorId()).subscribe({ next: v => this.gamificacao.notificarVidas(v), error: () => {} });
+  }
+  fecharVidas() { if (!this.comprando()) this.vidasAberto.set(false); }
+
+  comprarVida() {
+    if (this.comprando() || this.vidasCheias || this.moedasFaltando > 0) return;
+    this.comprando.set(true); this.erroCompra.set(''); this.avisoCompra.set('');
+    const id = this.authService.getJogadorId();
+    this.gamificacao.comprarVida(id).subscribe({
+      next: v => {
+        this.gamificacao.notificarVidas(v);
+        this.avisoCompra.set('Pronto! Ganhou 1 vida.');
+        this.http.get<any>(`${environment.apiUrl}/carteiras/${id}`).subscribe({
+          next: c => this.jogadorService.notificarMoedas(c?.creditosTotais ?? 0), error: () => {}
+        });
+        this.comprando.set(false);
+      },
+      error: e => { this.erroCompra.set(e?.error?.erro ?? 'Não deu pra comprar a vida agora. Tente de novo.'); this.comprando.set(false); }
+    });
+  }
 
   // Curva de nível igual à do back (utils/nivel.ts)
   get xpParaProximoNivel(): number { return progressoNivel(this.jogador.nivelAtual, this.jogador.xpPlayer).proximo; }
@@ -72,6 +118,9 @@ export class DashboardLayout implements OnInit, OnDestroy {
         next: m => { if (m !== null) this.moedas.set(m); }
       })
     );
+
+    this.sub.add(this.gamificacao.vidas$.subscribe(v => { if (v) this.vidas.set(v); }));
+    this.gamificacao.vidas(id).subscribe({ next: v => this.gamificacao.notificarVidas(v), error: () => {} });
 
     // Busca saldo da carteira
     this.http.get<any>(`${environment.apiUrl}/carteiras/${id}`).subscribe({
@@ -105,6 +154,6 @@ export class DashboardLayout implements OnInit, OnDestroy {
 
   toggleSidebar()  { this.sidebarAberta.update(v => !v); }
   fecharSidebar()  { this.sidebarAberta.set(false); }
-  togglePerfil()   { this.perfilAberto.update(v => !v); }
+  togglePerfil()   { this.perfilAberto.update(v => !v); this.vidasAberto.set(false); }
   fecharPerfil()   { this.perfilAberto.set(false); }
 }

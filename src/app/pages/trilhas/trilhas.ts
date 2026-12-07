@@ -220,6 +220,8 @@ export class Trilhas implements OnInit, OnDestroy {
     this.licaoPedida = pedida > 0 ? pedida : null;
     this.telaLarga?.addEventListener('change', this.aoMudarTela);
     this.carregarDados();
+    // Comprou vida pelo cabeçalho no meio da lição: o coração daqui acompanha
+    this.subVidas = this.gamificacao.vidas$.subscribe(v => { if (v) this.estadoVidas.set(v); });
   }
 
   // Girou o tablet ou redimensionou a janela: troca o desenho do mapa e recoloca o personagem
@@ -231,7 +233,10 @@ export class Trilhas implements OnInit, OnDestroy {
     this.colocarEm(this.posicao());
   };
 
+  private subVidas?: { unsubscribe(): void };
+
   ngOnDestroy() {
+    this.subVidas?.unsubscribe();
     cancelAnimationFrame(this.quadro);
     this.telaLarga?.removeEventListener('change', this.aoMudarTela);
   }
@@ -248,6 +253,7 @@ export class Trilhas implements OnInit, OnDestroy {
     }).subscribe({
       next: ({ niveis: nd, licoes: ld, trilhas, feitos, vidas, trofeus }) => {
         this.estadoVidas.set(vidas);
+        this.gamificacao.notificarVidas(vidas);
         trofeus.forEach(t => this.nomesTrofeus[t.codigo] = t.titulo);
         const concluidas = new Set(feitos.filter(p => p.concluida).map(p => p.licaoId));
         const estado: Record<number, TrilhaDoJogador> = {};
@@ -520,7 +526,7 @@ export class Trilhas implements OnInit, OnDestroy {
       this.feedback.set('incorreta');
       // Errar gasta 1 vida de verdade no back
       this.gamificacao.perderVida(this.authService.getJogadorId()).subscribe({
-        next: v => this.estadoVidas.set(v),
+        next: v => { this.estadoVidas.set(v); this.gamificacao.notificarVidas(v); },
         error: () => {}
       });
     }
@@ -557,6 +563,7 @@ export class Trilhas implements OnInit, OnDestroy {
     this.gamificacao.comprarVida(this.authService.getJogadorId()).subscribe({
       next: v => {
         this.estadoVidas.set(v);
+        this.gamificacao.notificarVidas(v);
         this.semVidas.set(false);
         this.atualizarMoedas();
         // Se parou depois de um erro, segue pra próxima questão

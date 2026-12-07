@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 // Formatos que o back devolve (conferidos nas rotas em 06/12)
@@ -105,6 +105,11 @@ export interface Transacao {
 export class GamificacaoService {
   private http = inject(HttpClient);
   private api = environment.apiUrl;
+
+  // Vidas atuais: quem muda (lição que erra, compra no cabeçalho) avisa aqui e as outras telas acompanham
+  private _vidas$ = new BehaviorSubject<EstadoVidas | null>(null);
+  readonly vidas$ = this._vidas$.asObservable();
+  notificarVidas(v: EstadoVidas | null): void { if (v) this._vidas$.next(v); }
 
   trilhas(jogadorId: number): Observable<TrilhaDoJogador[]> {
     return this.http.get<TrilhaDoJogador[]>(`${this.api}/niveis/jogador/${jogadorId}`);

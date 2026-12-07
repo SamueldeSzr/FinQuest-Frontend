@@ -2,6 +2,7 @@ import { Component, signal, computed, ElementRef, ViewChild, AfterViewChecked, O
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../services/auth.service';
 import { MentorService } from '../../services/mentor.service';
 import { JogadorService } from '../../services/jogador.service';
@@ -42,6 +43,8 @@ export class DashboardComponent implements AfterViewChecked, OnInit {
 
   // Tudo vem do back (antes as conquistas e a "próxima lição" eram fixas no código)
   vidas         = signal<EstadoVidas | null>(null);
+  // Comprou vida no cabeçalho: o cartão de vidas daqui acompanha
+  private segueVidas = this.gamificacao.vidas$.pipe(takeUntilDestroyed()).subscribe(v => { if (v) this.vidas.set(v); });
   ofensiva      = signal<Ofensiva | null>(null);
   missoes       = signal<MissaoDoJogador[]>([]);
   trofeus       = signal<TrofeuDoCatalogo[]>([]);

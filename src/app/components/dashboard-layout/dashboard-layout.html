@@ -136,6 +136,13 @@
           <img src="/pixel/icone_moeda.png" alt="" class="w-6 h-6 object-contain" aria-hidden="true">
           <span class="text-base font-bold text-fq-tinta tabular-nums">{{ moedas() | number:'1.0-0' }}</span>
         </a>
+        <!-- Vidas: abre a janelinha pra ver a recarga e comprar com moedas -->
+        <button *ngIf="vidas() as v" (click)="vidasAberto() ? fecharVidas() : abrirVidas()" [attr.aria-expanded]="vidasAberto()"
+           class="flex items-center gap-1.5 min-h-[44px] bg-fq-papel border-[3px] border-fq-tinta hover:bg-fq-creme px-2.5 transition-colors"
+           [attr.aria-label]="'Vidas: ' + v.vidas + ' de ' + v.vidasMax + '. Ver recarga e comprar vida'">
+          <img src="/pixel/icone_coracao.png" alt="" class="w-6 h-6 object-contain" aria-hidden="true">
+          <span class="text-base font-bold text-fq-tinta tabular-nums">{{ v.vidas }}</span>
+        </button>
         <!-- Barra XP (só desktop): 10 blocos de pixel = o nível inteiro -->
         <div *ngIf="tema !== 'album'" class="hidden md:block" role="img" [attr.aria-label]="'Nível ' + (jogador.nivelAtual || 1) + ', ' + (jogador.xpPlayer || 0) + ' de ' + xpParaProximoNivel + ' XP'">
           <p class="font-pixel text-sm font-bold text-fq-tinta mb-1 flex justify-between gap-3"><span>Nível <span class="font-sans">{{ jogador.nivelAtual || 1 }}</span></span><span class="font-sans text-xs tabular-nums">{{ jogador.xpPlayer || 0 }}/{{ xpParaProximoNivel }} XP</span></p>
@@ -159,6 +166,33 @@
         </div>
       </div>
     </header>
+
+    <!-- ══ JANELA DAS VIDAS ══ -->
+    <ng-container *ngIf="vidasAberto() && vidas() as v">
+      <div class="fixed inset-0 z-[998]" (click)="fecharVidas()"></div>
+      <div role="dialog" aria-labelledby="titulo-vidas" class="fixed top-[4.25rem] lg:top-[5.25rem] right-4 left-4 sm:left-auto z-[999] sm:w-80 fq-papel text-fq-tinta p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="titulo-vidas" class="font-pixel text-2xl font-bold">Suas vidas</h3>
+          <button (click)="fecharVidas()" aria-label="Fechar" class="w-10 h-10 flex items-center justify-center hover:bg-fq-creme">
+            <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
+          </button>
+        </div>
+        <div class="flex gap-1.5" aria-hidden="true">
+          <img *ngFor="let cheio of coracoes()" src="/pixel/icone_coracao.png" alt="" class="w-8 h-8 object-contain" [class.grayscale]="!cheio" [class.opacity-40]="!cheio">
+        </div>
+        <p class="text-sm"><b class="tabular-nums">{{ v.vidas }} de {{ v.vidasMax }}</b>. Errar uma questão gasta 1 vida.</p>
+        <p *ngIf="!vidasCheias" class="text-sm">Uma vida volta a cada 30 minutos<span *ngIf="tempoProximaVida">: a próxima chega em <b>{{ tempoProximaVida }}</b></span>.</p>
+        <p *ngIf="avisoCompra()" class="text-sm font-bold text-fq-grama-funda bg-[#e3f5cf] border-2 border-fq-tinta px-3 py-2">{{ avisoCompra() }}</p>
+        <p *ngIf="erroCompra()" class="text-sm font-bold text-fq-rosa-escura bg-[#fbe3e6] border-2 border-fq-tinta px-3 py-2">{{ erroCompra() }}</p>
+        <button (click)="comprarVida()" [disabled]="comprando() || vidasCheias || moedasFaltando > 0"
+          class="fq-botao w-full min-h-[52px] px-4 font-bold inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+          <img src="/pixel/icone_moeda.png" alt="" class="w-5 h-5 object-contain">
+          {{ comprando() ? 'Comprando...' : 'Comprar 1 vida (' + (v.precoVida | number:'1.0-0') + ' moedas)' }}
+        </button>
+        <p *ngIf="vidasCheias" class="text-sm text-fq-tinta-suave text-center">Suas vidas estão cheias. Volte aqui quando precisar.</p>
+        <p *ngIf="!vidasCheias && moedasFaltando > 0" class="text-sm text-fq-tinta-suave text-center">Faltam <b class="text-fq-tinta">{{ moedasFaltando }} moedas</b>. Ganhe fazendo lições e missões.</p>
+      </div>
+    </ng-container>
 
     <!-- ══ POPUP DE PERFIL (fora do header para evitar stacking context do backdrop-blur) ══ -->
     <ng-container *ngIf="perfilAberto()">
@@ -206,7 +240,7 @@
             <div class="bg-fq-creme border-2 border-fq-tinta p-3 flex items-center gap-2">
               <img src="/pixel/icone_coracao.png" alt="" class="w-7 h-7 object-contain shrink-0" aria-hidden="true">
               <div>
-                <p class="font-bold text-base leading-none tabular-nums">{{ jogador.vidasJogador || 0 }}</p>
+                <p class="font-bold text-base leading-none tabular-nums">{{ vidas()?.vidas ?? jogador.vidasJogador ?? 0 }}</p>
                 <p class="text-fq-tinta-suave text-xs mt-0.5">vidas</p>
               </div>
             </div>
