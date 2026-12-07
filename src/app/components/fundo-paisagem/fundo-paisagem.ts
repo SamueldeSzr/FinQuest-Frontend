@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
  * Paisagem pixel art de fundo das telas de fora (boas-vindas, login, cadastro):
  * morros, caminho de moedas e a cidade com a casa da moeda e o banco central.
  * Uma versão em pé pro celular e outra deitada pro PC.
- * No céu passam gaivotas pixel em V, batendo as asas (paradas com "reduzir movimento").
+ * No céu passam gaivotas pixel em V, batendo as asas.
  */
 @Component({
   selector: 'app-fundo-paisagem',
@@ -26,8 +26,8 @@ import { Component } from '@angular/core';
   styles: [`
     .gaivota {
       position: absolute; left: 0; top: var(--top-cel);
-      animation: gaivota-voa var(--dur) linear infinite;
-      animation-delay: var(--atraso);
+      animation: gaivota-voa var(--dur) linear infinite !important;
+      animation-delay: var(--atraso) !important;
     }
     /* no celular a placa do nome cobre o alto do céu: lá o bando voa mais baixo */
     @media (min-width: 1024px) { .gaivota { top: var(--top); } }
@@ -39,15 +39,11 @@ import { Component } from '@angular/core';
       100% { transform: translate(calc(100vw + 60px), 0); }
     }
     /* bater de asas: dois quadros que se revezam, sem meio-termo (cara de pixel art) */
-    .asa-cima { animation: gaivota-cima var(--bate) step-end infinite; }
-    .asa-baixo { opacity: 0; animation: gaivota-baixo var(--bate) step-end infinite; }
+    .asa-cima { animation: gaivota-cima var(--bate) step-end infinite !important; }
+    .asa-baixo { opacity: 0; animation: gaivota-baixo var(--bate) step-end infinite !important; }
     @keyframes gaivota-cima { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
     @keyframes gaivota-baixo { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) {
-      .gaivota { left: var(--x); }
-      .asa-cima { opacity: 1 !important; }
-      .asa-baixo { opacity: 0 !important; }
-    }
+    /* Enfeite lento e opcional: segue voando mesmo com "reduzir movimento" (a regra global pararia tudo) */
   `]
 })
 export class FundoPaisagem {

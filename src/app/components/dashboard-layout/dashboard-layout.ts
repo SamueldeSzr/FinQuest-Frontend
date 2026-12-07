@@ -167,12 +167,36 @@ export class DashboardLayout implements OnInit, OnDestroy {
     this.toquesNivel = 0;
     this.perfilAberto.set(false);
     this.festa.set(true);
+    this.gritar();
+    setTimeout(() => this.festa.set(false), 4000);
+  }
+
+  /** O "Auuuu!" agudo: um apito que sobe rápido, segura lá em cima tremendo e desce no fim (Web Audio, sem arquivo) */
+  private gritar() {
     try {
-      const grito = new SpeechSynthesisUtterance('Auuuuuuu!');
-      grito.lang = 'pt-BR'; grito.pitch = 2; grito.rate = 0.7;
-      window.speechSynthesis?.cancel(); window.speechSynthesis?.speak(grito);
+      const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx(); const t = ctx.currentTime;
+      const voz = ctx.createOscillator(); voz.type = 'sawtooth';
+      voz.frequency.setValueAtTime(700, t);
+      voz.frequency.exponentialRampToValueAtTime(1900, t + 0.18);   // sobe pro agudo
+      voz.frequency.setValueAtTime(1900, t + 1.2);
+      voz.frequency.exponentialRampToValueAtTime(1300, t + 1.6);    // cai no fim do "uuu"
+      // tremido (vibrato) pra parecer grito e não apito
+      const tremor = ctx.createOscillator(); tremor.frequency.value = 7;
+      const forca = ctx.createGain(); forca.gain.value = 45;
+      tremor.connect(forca); forca.connect(voz.frequency);
+      // filtro tira a aspereza do serrote
+      const filtro = ctx.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 4000;
+      const volume = ctx.createGain();
+      volume.gain.setValueAtTime(0.0001, t);
+      volume.gain.exponentialRampToValueAtTime(0.25, t + 0.06);
+      volume.gain.setValueAtTime(0.25, t + 1.3);
+      volume.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+      voz.connect(filtro); filtro.connect(volume); volume.connect(ctx.destination);
+      voz.start(t); tremor.start(t); voz.stop(t + 1.75); tremor.stop(t + 1.75);
+      voz.onended = () => ctx.close();
     } catch {}
-    setTimeout(() => this.festa.set(false), 3500);
   }
 
   togglePerfil()   { this.perfilAberto.update(v => !v); this.vidasAberto.set(false); }

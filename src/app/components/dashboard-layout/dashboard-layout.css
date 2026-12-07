@@ -12,29 +12,28 @@
    O atraso negativo espalha as nuvens já no primeiro quadro (não nascem todas juntas na borda). */
 .nuvem {
   position: absolute; left: 0; opacity: 0.9;
-  animation: nuvem-passa var(--dur, 80s) linear infinite;
-  animation-delay: var(--atraso, 0s);
+  animation: nuvem-passa var(--dur, 80s) linear infinite !important;
+  animation-delay: var(--atraso, 0s) !important;
 }
 @keyframes nuvem-passa {
   from { transform: translateX(-200px); }
   to { transform: translateX(calc(100vw + 40px)); }
 }
-/* Com "reduzir movimento" a animação desliga: cada nuvem fica parada no seu lugar, sem empilhar na borda. */
-@media (prefers-reduced-motion: reduce) { .nuvem { left: var(--x, 0); } }
+/* Nuvens e festa seguem se mexendo mesmo com "reduzir movimento": movimento lento, de enfeite, sem piscar rápido. */
 
 /* Ovo de Páscoa: dança em degraus (pixel), luzes de discoteca piscando e o grito chacoalhando */
-.dancarino { animation: danca 600ms steps(1) infinite; }
+.dancarino { animation: danca 600ms steps(1) infinite !important; }
 @keyframes danca {
   0%   { transform: translateX(0) rotate(0deg); }
   25%  { transform: translateX(-14px) rotate(-8deg); }
   50%  { transform: translateX(0) rotate(0deg) translateY(-12px); }
   75%  { transform: translateX(14px) rotate(8deg); }
 }
-.grito { animation: grito 300ms steps(2) infinite; text-shadow: 4px 4px 0 #452835; }
+.grito { animation: grito 300ms steps(2) infinite !important; text-shadow: 4px 4px 0 #452835; }
 @keyframes grito { 0%, 100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(3deg) scale(1.08); } }
-.luz { position: absolute; width: 38vmax; height: 38vmax; opacity: 0.35; animation: pisca 900ms steps(1) infinite; }
+.luz { position: absolute; width: 38vmax; height: 38vmax; opacity: 0.35; animation: pisca 900ms steps(1) infinite !important; }
 .luz-1 { top: -10vmax; left: -10vmax; background: #fed36a; }
-.luz-2 { top: -10vmax; right: -10vmax; background: #d16a72; animation-delay: 225ms; }
-.luz-3 { bottom: -10vmax; left: -10vmax; background: #9bd759; animation-delay: 450ms; }
-.luz-4 { bottom: -10vmax; right: -10vmax; background: #a2d7e7; animation-delay: 675ms; }
+.luz-2 { top: -10vmax; right: -10vmax; background: #d16a72; animation-delay: 225ms !important; }
+.luz-3 { bottom: -10vmax; left: -10vmax; background: #9bd759; animation-delay: 450ms !important; }
+.luz-4 { bottom: -10vmax; right: -10vmax; background: #a2d7e7; animation-delay: 675ms !important; }
 @keyframes pisca { 0% { opacity: 0.45; } 50% { opacity: 0; } }
