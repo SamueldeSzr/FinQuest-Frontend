@@ -65,9 +65,9 @@
         <g *ngFor="let f of mapa().faixas">
           <rect x="8" [attr.y]="f.y" [attr.width]="mapa().largura - 16" [attr.height]="f.altura"
                 [attr.fill]="'url(#chao-' + f.chao + ')'" stroke="#452835" stroke-width="4"/>
-          <!-- trilha trancada fica apagada: dá pra ver que existe, mas não chama -->
+          <!-- trilha trancada fica desbotada (véu de papel, não sombra): dá pra ver que existe, mas não chama -->
           <rect *ngIf="!f.nivel.liberada" x="8" [attr.y]="f.y" [attr.width]="mapa().largura - 16" [attr.height]="f.altura"
-                fill="#452835" fill-opacity="0.45"/>
+                fill="#f4fbfc" fill-opacity="0.4"/>
         </g>
 
         <!-- Enfeites (cenário): árvore de moedas, cofrinho, banco central, casa da moeda... -->
