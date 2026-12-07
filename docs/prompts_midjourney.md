@@ -242,6 +242,12 @@ https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker
 https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker sheet, 3 separate stickers in one row with wide empty space between them, same size and same style, each one a simple small scene: 19) a long paper receipt unrolling with a heavy iron ball and chain attached to it, a small round gold coin character with two simple dark eyes looking at it with a magnifying glass; 20) a short stack of three paper bills tied in order with a red ribbon, the top one with a big red tag, a small round gold coin character with two simple dark eyes pointing at the top one; 21) two hands shaking over a small paper contract with a green checkmark, a small shield beside it, a small round gold coin character with two simple dark eyes smiling between them, thick dark outline, flat soft colors, top-down 3/4 view, no shadows, isolated sprites on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers, shadow --sref https://cdn.midjourney.com/a59a5d41-02c1-4830-9f0c-909f60c0c31c/0_0.png --ar 3:1 --raw --v 8.2
 ```
 
+**21 sozinha** (o aperto de mão da folha 19 a 21 saiu torto; sem mãos agora)
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game sticker, a small paper contract with a big green checkmark and a signature line, a small round gold coin character with two simple dark eyes holding a big pen and signing it, a small blue shield standing beside the paper, simple scene centered with empty space around it, thick dark outline, flat soft colors, top-down 3/4 view, no shadows, isolated sprite on a solid flat pure magenta background #FF00FF, crisp pixels, no text --no signature, watermark, letters, numbers, shadow, hands --sref https://cdn.midjourney.com/a59a5d41-02c1-4830-9f0c-909f60c0c31c/0_0.png --ar 1:1 --raw --v 8.2
+```
+
 **2. Renda e despesas** (salvar como `licao_2.png`)
 
 ```
