@@ -93,3 +93,6 @@ details.ajuda[open] > summary { color: #fff; border-color: #38bdf8; }
 
 /* Esqueleto de carregamento (no lugar de "Carregando...") */
 .fq-esqueleto { background: repeating-linear-gradient(90deg, #e3eef0 0 8px, #edf5f7 8px 16px); }
+
+/* Pixelify Sans junta "fi" num desenho quebrado ("financeiras" virava "Ananceiras"): ligaduras desligadas */
+.font-pixel { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }

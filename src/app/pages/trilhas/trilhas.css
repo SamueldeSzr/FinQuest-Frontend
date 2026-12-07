@@ -2,7 +2,7 @@
 .animate-fade-in { animation: fade-in 0.3s ease-out forwards; }
 
 /* ── Mapa de lições ── */
-.mapa:focus-visible { outline: 3px solid #38bdf8; outline-offset: 4px; }
+.mapa:focus-visible { outline: 3px solid #452835; outline-offset: 4px; }
 .no-mapa { cursor: pointer; outline: none; }
 .no-mapa--trancado { cursor: not-allowed; }
 /* botão do mapa afunda quando aperta (some a base escura) */
@@ -10,8 +10,6 @@
 .no-mapa:active .tampa { transform: translateY(4px); }
 .no-mapa:hover:not(.no-mapa--trancado) .tampa { filter: brightness(1.15); }
 /* Pulso calmo (2,4 s, vai e volta suave), sem sumir e reaparecer de uma vez */
-.pulso { transform-box: fill-box; transform-origin: center; animation: pulso 2.4s ease-in-out infinite; opacity: 0.5; }
-@keyframes pulso { 0%, 100% { transform: scale(0.95); opacity: 0.55; } 50% { transform: scale(1.12); opacity: 0.15; } }
 /* personagem: dá pulinhos enquanto anda */
 .andando .corpo { animation: quica 0.34s ease-in-out infinite; }
 @keyframes quica { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }

@@ -48,11 +48,7 @@
           </details>
         </p>
         <p class="flex items-center gap-1 text-lg lg:text-xl font-bold leading-none tabular-nums mt-2">
-          <!-- foguinho pixel (desenhado em quadradinhos) -->
-          <svg class="w-5 h-5 shrink-0" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
-            <path fill="#e37d44" d="M3 0h1v1h1v1h1v2h1v3h-1v1H2v-1H1V4h1V2h1z"/>
-            <path fill="#fed36a" d="M3 4h1v1h1v2H3z"/>
-          </svg>
+          <img src="/pixel/icone_fogo.png" alt="" class="w-5 h-5 object-contain shrink-0">
           {{ ofensiva()?.ofensivaAtual ?? 0 }} <span class="text-xs lg:text-sm font-normal">{{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'dia' : 'dias' }}<span class="hidden sm:inline"> {{ (ofensiva()?.ofensivaAtual ?? 0) === 1 ? 'seguido' : 'seguidos' }}</span></span></p>
         <p class="text-xs lg:text-sm mt-1.5 font-bold" [class.text-fq-grama-funda]="ofensiva()?.feitaHoje">
           <ng-container *ngIf="ofensiva()?.feitaHoje"><svg class="inline w-3.5 h-3.5 -mt-0.5 mr-1" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg> Hoje feito</ng-container>
@@ -116,7 +112,7 @@
                   <span class="inline-flex items-center gap-1"><img src="/pixel/icone_moeda.png" alt="" class="w-4 h-4 object-contain">+{{ p.moedas }} moedas</span>
                 </p>
                 <a routerLink="/trilhas" [queryParams]="{ licao: f.id }"
-                   class="fq-botao mt-auto pt-0 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 font-pixel text-xl font-bold">
+                   class="fq-botao mt-auto pt-0 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 font-sans text-xl font-bold">
                   Começar
                   <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v1h1v1h1v1h1v0H5v1H4v1H3v1H2z"/></svg>
                 </a>
@@ -135,7 +131,7 @@
           <div *ngIf="tudoConcluido()" class="mt-5 border-[3px] border-fq-tinta bg-fq-creme p-4">
             <p class="font-pixel text-xl font-bold">Álbum completo!</p>
             <p class="text-sm mt-1">Você colou todas as figurinhas. Refaça lições pra treinar: elas contam pras missões e pra ofensiva.</p>
-            <a routerLink="/trilhas" class="fq-botao inline-flex items-center mt-3 min-h-[48px] px-5 font-pixel text-lg font-bold">Ir para o mapa</a>
+            <a routerLink="/trilhas" class="fq-botao inline-flex items-center mt-3 min-h-[48px] px-5 font-sans text-lg font-bold">Ir para o mapa</a>
           </div>
         </ng-container>
 
@@ -143,7 +139,7 @@
         <div *ngIf="!carregandoPainel() && !paginaAlbum()" class="text-center py-6">
           <p class="font-pixel text-xl font-bold">Seu álbum não carregou</p>
           <p class="text-sm mt-1 max-w-sm mx-auto">O servidor pode estar acordando. Espere uns segundos e abra o mapa.</p>
-          <a routerLink="/trilhas" class="fq-botao inline-flex items-center mt-4 min-h-[48px] px-5 font-pixel text-lg font-bold">Ir para o mapa</a>
+          <a routerLink="/trilhas" class="fq-botao inline-flex items-center mt-4 min-h-[48px] px-5 font-sans text-lg font-bold">Ir para o mapa</a>
         </div>
       </section>
 

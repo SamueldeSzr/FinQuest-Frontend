@@ -210,6 +210,18 @@ https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game mascot,
 
 ---
 
+## Ícones da interface 2 (menu, ofensiva, sair)
+
+Arquivos: `icone_casa`, `icone_mapa`, `icone_missoes`, `icone_podio`, `icone_fogo`, `icone_porta`, `icone_album`, `icone_ajuda` (fundo rosa e sombra recortados).
+
+```
+https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art icon set, 8 icons in a 4x2 grid, same size, thick dark outline, readable at 24 pixels: small house, folded paper map, clipboard with green checkmark, winners podium with three steps, orange flame, open wooden door, open sticker album book, round question mark bubble, solid flat magenta background #FF00FF, crisp pixels, no text --sref https://cdn.midjourney.com/ad75f0f5-570b-47de-af56-dcde08109a34/0_3.png https://cdn.midjourney.com/ad75f0f5-570b-47de-af56-dcde08109a34/0_2.png https://cdn.midjourney.com/ad75f0f5-570b-47de-af56-dcde08109a34/0_0.png --ar 2:1 --raw --v 8.2
+```
+
+**✅ Ícones 2 escolhidos em 06/12:** `https://cdn.midjourney.com/c89860f1-3f2b-4000-9391-5f5175cc67c9/0_2.png`
+
+---
+
 ## Lista final pra baixar (salvar em `src/assets/pixel/` com estes nomes)
 
 | Arquivo | Link |
@@ -229,6 +241,7 @@ https://s.mj.run/ayzZsbXl8D0 https://s.mj.run/CvjZO0R3qR4 pixel art game mascot,
 | login_celular.png | https://cdn.midjourney.com/2466ac66-52c0-4dd7-97d4-9fbdb371c39a/0_1.png |
 | login_pc.png | https://cdn.midjourney.com/506156d3-6406-43fb-94d0-970bb640c2b0/0_3.png |
 | mentor.png | https://cdn.midjourney.com/7f89f11f-e358-41c4-9b63-e4088a33f84d/0_0.png |
+| icones_2.png | https://cdn.midjourney.com/c89860f1-3f2b-4000-9391-5f5175cc67c9/0_2.png |
 
 ---
 

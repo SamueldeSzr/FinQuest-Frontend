@@ -122,13 +122,13 @@ components:
 
 # Design System: FinQuest
 
-<!-- Mundo novo em migração. Já carregam este sistema: a moldura do app (cabeçalho, menu lateral, barra de baixo do celular, popup de perfil, confirmação de exclusão) e o Início. As demais telas ainda usam o visual antigo escuro (slate com roxo) e estão pendentes de migração; não servem de referência. -->
+<!-- Mundo novo em migração. Já carregam este sistema: a moldura do app (cabeçalho, menu lateral, barra de baixo do celular, popup de perfil, confirmação de exclusão), o Início e o Mapa (mapa, ficha da lição, aula, quiz e resultado). No Mapa, a lição atual tem um quadrado tracejado rosa ameixa parado em volta (sem pulsar), e os letreiros das trilhas são papel com contorno, sem faixa colorida nem sombra dura. As demais telas ainda usam o visual antigo escuro (slate com roxo) e estão pendentes de migração; não servem de referência. -->
 
 ## Overview
 
-**Creative North Star: "O Álbum de Figurinhas no Gramado"**
+**Creative North Star: "O Álbum de Figurinhas no Céu"**
 
-O FinQuest é um jogo de pixel art pastel com cara de lápis de cor. O fundo é grama, as áreas de leitura são páginas de papel com contorno grosso de tinta, e o progresso aparece como coisa que se coleciona: lição feita é figurinha colada, a próxima lição é o espaço pontilhado que falta colar. Toda a arte vem do Midjourney (peças em `public/pixel/`, prompts registrados em `docs/prompts_midjourney.md`), e o código imita a mesma gramática: cores em poucos degraus fixos, contorno escuro de 2 a 4 px, cantos retos, nada de degradê.
+O FinQuest é um jogo de pixel art pastel com cara de lápis de cor. O fundo é céu pastel dentro de uma moldura de grama, as áreas de leitura são páginas de papel com contorno grosso de tinta, e o progresso aparece como coisa que se coleciona: lição feita é figurinha colada, a próxima lição é o espaço pontilhado que falta colar. Toda a arte vem do Midjourney (peças em `public/pixel/`, prompts registrados em `docs/prompts_midjourney.md`), e o código imita a mesma gramática: cores em poucos degraus fixos, contorno escuro de 2 a 4 px, cantos retos, nada de degradê.
 
 A densidade é de app de celular: blocos grandes, alvos de toque de 44 a 60 px, texto curto. A leitura vem antes do enfeite. Os títulos falam a língua do jogo em Pixelify Sans; tudo que precisa ser lido com precisão (frases, números, saldo) fica em Atkinson Hyperlegible, feita para leitura fácil.
 
@@ -151,12 +151,13 @@ Paleta pastel tirada das próprias peças do Midjourney: verdes de gramado, pape
 - **Tijolo de Degrau** (moeda-escura): só o degrau embaixo do botão principal, a parte de baixo da moeda.
 
 ### Secondary
-- **Gramado** (grama): fundo da área principal e blocos cheios das barras de missão.
+- **Gramado** (grama): blocos cheios das barras de missão e hover do menu. Não é mais fundo de página: verde demais cansava.
 - **Grama da Moldura** (grama-escura): cabeçalho e menu lateral, a moldura em volta da página.
 - **Grama Funda** (grama-funda): o verde legível. Aba ativa da barra de baixo, "Hoje feito", missão concluída, hover de link.
 
 ### Tertiary
-- **Céu Pastel** (ceu) e **Pêssego** (pessego): fundos das figurinhas coladas, em rodízio com moeda e grama. Céu também é o topo do popup de perfil.
+- **Céu Pastel** (ceu): fundo da área principal nas telas do álbum (`tema="album"`), alternativa selecionada no quiz, fundo de figurinha em rodízio e topo do popup de perfil.
+- **Pêssego** (pessego): fundos das figurinhas coladas, em rodízio com moeda, céu e grama.
 - **Rosa Ameixa** (rosa-escura): o espaço da próxima lição (borda tracejada e número grande) e tudo que é destrutivo ou de erro (botão e aviso de excluir conta). **Rosa** (rosa) é só o hover do botão destrutivo.
 
 ### Neutral
@@ -183,7 +184,7 @@ Paleta pastel tirada das próprias peças do Midjourney: verdes de gramado, pape
 
 ### Hierarchy
 - **Headline** (Pixelify 700, 1.5rem no celular e 1.875rem no PC, 1.25): título da página do álbum e de modais.
-- **Title** (Pixelify 700, 1.25rem): título do cabeçalho, título de seção (Missões), texto do botão principal, nome da próxima lição. Rótulos da faixa de progresso (Nível, Vidas, Ofensiva) usam 1rem a 1.25rem.
+- **Title** (Pixelify 700, 1.25rem): título do cabeçalho, título de seção (Missões), nome da próxima lição. Rótulos da faixa de progresso (Nível, Vidas, Ofensiva) usam 1rem a 1.25rem.
 - **Numeral Display** (Atkinson 700, 2.25rem no celular e 3rem no PC, 1): número da próxima lição.
 - **Numeral** (Atkinson 700, 1.125rem a 1.25rem, 1, algarismos tabulares): nível, vidas, ofensiva, saldo, ordem das figurinhas.
 - **Body** (Atkinson 400, 0.875rem): frases de apoio, ajudas, contagem de figurinhas.
@@ -192,7 +193,7 @@ Paleta pastel tirada das próprias peças do Midjourney: verdes de gramado, pape
 ### Named Rules
 **The Número Não É Pixel Rule.** Todo algarismo usa Atkinson Hyperlegible, mesmo dentro de um título em Pixelify (como em "Nível 3", onde o 3 vai em `font-sans`). No Pixelify o 5 parece S e outros dígitos se confundem; em app de dinheiro isso não pode acontecer.
 
-**The Pixel Só Para Curto Rule.** Pixelify vai em títulos, rótulos e botões de poucas palavras. Frase corrida, ajuda e qualquer coisa com mais de uma linha de leitura vai em Atkinson.
+**The Pixel Só Para Curto Rule.** Pixelify vai em títulos e rótulos de poucas palavras. Texto de botão vai em Atkinson negrito: o C maiúsculo da Pixelify é quase fechado e "Começar" virava "Oomeçar". As ligaduras da Pixelify ficam desligadas (`.font-pixel`), porque "fi" quebrava. Frase corrida, ajuda e qualquer coisa com mais de uma linha de leitura vai em Atkinson.
 
 ## Layout
 
@@ -207,7 +208,7 @@ A grade de figurinhas tem 3 colunas no celular e 4 a partir de 640 px, com 12 a 
 O mundo é chapado, como pixel art. Profundidade vem de contorno de tinta e de dois recursos de sombra, cada um com papel definido. Não há brilho, desfoque de fundo nem sombra colorida decorativa.
 
 ### Shadow Vocabulary
-- **Sombra da página** (`box-shadow: 0 6px 12px -4px rgba(69, 40, 53, 0.35)`): embaixo de toda página de papel (cartões, popup, modal). Diz "isto é uma folha sobre a grama".
+- **Sombra da página** (`box-shadow: 0 6px 12px -4px rgba(69, 40, 53, 0.35)`): embaixo de toda página de papel (cartões, popup, modal). Diz "isto é uma folha sobre o céu".
 - **Degrau da moeda** (`box-shadow: 0 4px 0 0 #b35739`): só no botão principal. Ao apertar, o botão desce 3 px e o degrau encolhe para 1 px, como uma tecla.
 
 ### Named Rules
@@ -222,7 +223,7 @@ Cantos retos em tudo (0 px): cartões, botões, campos, chips, selos, figurinhas
 ### Buttons
 Apertáveis e sólidos, como botão de fliperama.
 - **Shape:** canto reto (0 px), contorno de tinta de 3 px, altura mínima de 48 px.
-- **Primary:** fundo moeda, texto tinta em Pixelify 1.125rem a 1.25rem, degrau tijolo de 4 px embaixo. Usado para Começar e Ir para o mapa.
+- **Primary:** fundo moeda, texto tinta em Atkinson negrito 1.125rem a 1.25rem, degrau tijolo de 4 px embaixo. Usado para Começar e Ir para o mapa.
 - **Hover / Active:** hover clareia o amarelo; active desce 3 px e o degrau vira 1 px (80 ms).
 - **Secondary:** fundo papel, contorno de tinta de 3 px, texto tinta em negrito 0.875rem, altura 44 px; hover em creme.
 - **Destructive:** fundo rosa ameixa, texto branco, contorno de tinta; hover em rosa; desabilitado em cinza claro com texto tinta suave.
@@ -241,8 +242,8 @@ Apertáveis e sólidos, como botão de fliperama.
 - **Error:** mensagem em rosa ameixa e negrito abaixo do campo.
 
 ### Navigation
-- **Menu lateral (PC e gaveta no celular):** fundo grama da moldura, divisórias de tinta de 3 px. Itens em Atkinson negrito 15px com ícone de 20 px; hover em grama; item ativo vira um retângulo de papel com contorno de tinta de 3 px. No rodapé, cartão de papel do Mentor IA com o cofrinho professor.
-- **Barra de baixo (celular):** papel com contorno superior de tinta, 5 abas (Início, Mapa, Objetivos, Investir, Mais) com ícone de 24 px e rótulo de 0.75rem. Inativa em tinta suave; ativa em grama funda com um traço de 5 px no topo, para não depender só da cor.
+- **Menu lateral (PC e gaveta no celular):** fundo grama da moldura, divisórias de tinta de 3 px. Itens em Atkinson negrito 15px com ícone pixel PNG de 24 px (`public/pixel/icone_*.png`, recortados da folha "Ícones da interface 2"); hover em grama; item ativo vira um retângulo de papel com contorno de tinta de 3 px. No rodapé, cartão de papel do Mentor IA com o cofrinho professor.
+- **Barra de baixo (celular):** papel com contorno superior de tinta, 5 abas (Início, Mapa, Objetivos, Investir, Mais) com ícone pixel PNG de 28 px e rótulo de 0.75rem. "Mais" são três quadradinhos de tinta. Inativa em tinta suave; ativa em grama funda com um traço de 5 px no topo, para não depender só da cor.
 - **Cabeçalho:** grama da moldura, título em Pixelify, saudação em Atkinson, chip de saldo (moeda pixel e número em papel com contorno, leva ao extrato) e avatar quadrado com selo do nível em moeda.
 
 ### Faixa de Progresso

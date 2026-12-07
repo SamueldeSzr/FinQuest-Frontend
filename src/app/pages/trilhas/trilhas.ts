@@ -27,7 +27,7 @@ interface PontoMapa {
   indice: number; licao: Licao; nivel: Nivel; ordem: number;
   x: number; y: number; estado: EstadoPonto; rotulo: string;
 }
-interface FaixaMapa { nivel: Nivel; y: number; altura: number; cor: string; titulo: string; chao: number; }
+interface FaixaMapa { nivel: Nivel; y: number; altura: number; titulo: string; chao: number; }
 interface TrechoMapa { d: string; feito: boolean; }
 interface EnfeiteMapa { x: number; y: number; tipo: string; }
 
@@ -37,7 +37,6 @@ const ENFEITES = ['arvore', 'cofrinho', 'moita', 'banco', 'moedas', 'casa', 'pla
 const LARGURA_MAPA = 320;
 const LARGURA_LARGA = 900;          // menor que a tela: o SVG escala e tudo fica maior
 const COLUNAS = [160, 240, 160, 80];          // zigue-zague do caminho
-const CORES_TRILHA = ['#10b981', '#0ea5e9', '#f59e0b', '#a855f7', '#f43f5e', '#14b8a6'];
 
 @Component({
   selector: 'app-trilhas',
@@ -154,7 +153,7 @@ export class Trilhas implements OnInit, OnDestroy {
         y += 104;
       });
       y += 8;
-      faixas.push({ nivel, y: inicio, altura: y - inicio - 16, cor: CORES_TRILHA[n % CORES_TRILHA.length],
+      faixas.push({ nivel, y: inicio, altura: y - inicio - 16,
                     titulo: this.encurtar(nivel.titulo, 26), chao: n % 6 + 1 });
     });
     return { largura: LARGURA_MAPA, pontos, faixas, trechos: this.trechosDe(pontos), enfeites, altura: y + 10 };
@@ -193,7 +192,7 @@ export class Trilhas implements OnInit, OnDestroy {
         y += 215;
         linhaGlobal++;
       }
-      faixas.push({ nivel, y: inicio, altura: y - inicio - 40, cor: CORES_TRILHA[n % CORES_TRILHA.length],
+      faixas.push({ nivel, y: inicio, altura: y - inicio - 40,
                     titulo: this.encurtar(nivel.titulo, 26), chao: n % 6 + 1 });
       y += 10;
     });
@@ -396,6 +395,22 @@ export class Trilhas implements OnInit, OnDestroy {
   }
 
   /** Tocou numa lição do mapa: trancada só explica; aberta faz o personagem andar até lá e abre a ficha */
+  // No PC a ficha fica do lado oposto da lição tocada, pra não tapar o ponto nem o personagem.
+  fichaNaEsquerda(p: PontoMapa) { return p.x > this.mapa().largura / 2; }
+
+  // Rótulo fica centrado embaixo da lição e só desliza o necessário pra não ser cortado na borda do mapa.
+  // Largura estimada: Atkinson negrito 14px dá uns 7,7px por letra (no espaço do ponto, antes da escala).
+  ancoraRotulo(p: PontoMapa): { x: number; a: string } {
+    const e = this.esc(), w = this.mapa().largura, borda = 12;
+    const meio = (p.rotulo.length * 7.7) / 2;
+    const sobraDir = w - borda - (p.x + meio * e);
+    const sobraEsq = (p.x - meio * e) - borda;
+    let x = 0;
+    if (sobraDir < 0) x = sobraDir / e;
+    else if (sobraEsq < 0) x = -sobraEsq / e;
+    return { x, a: 'middle' };
+  }
+
   tocarPonto(p: PontoMapa) {
     if (this.andando()) return;
     this.aviso.set('');
@@ -592,20 +607,30 @@ export class Trilhas implements OnInit, OnDestroy {
   }
 
   /** Cores da alternativa. Semiótica fixa no app inteiro: azul = escolhida, verde = certa, vermelho = errada */
+  // Cores do quiz (mundo álbum): azul céu = escolhida, verde = certa, rosa = errada. Sempre com ✓/✗ junto (não só cor).
   classeAlternativa(i: number): string {
     const fb = this.feedback(), sel = this.resposta(), certa = this.questaoAtual()?.respostaCorreta;
-    if (fb === null) return sel === i ? 'border-sky-400 bg-sky-500/15' : 'border-slate-600 bg-slate-900/50 hover:border-sky-400/60';
-    if (i === certa) return 'border-emerald-500 bg-emerald-500/10';
-    if (fb === 'incorreta' && i === sel) return 'border-red-500 bg-red-500/15';
-    return 'border-slate-700 bg-slate-900/30 opacity-50';
+    if (fb === null) return sel === i ? 'border-fq-tinta bg-fq-ceu font-bold' : 'border-fq-tinta bg-white hover:bg-fq-creme';
+    if (i === certa) return 'border-fq-grama-funda bg-[#e3f5cf] font-bold';
+    if (fb === 'incorreta' && i === sel) return 'border-fq-rosa-escura bg-[#fbe3e6]';
+    return 'border-fq-pontilhado bg-white opacity-60';
   }
 
   classeLetra(i: number): string {
     const fb = this.feedback(), sel = this.resposta(), certa = this.questaoAtual()?.respostaCorreta;
-    if (fb === null) return sel === i ? 'bg-sky-400 text-slate-900' : 'bg-slate-800 text-slate-400';
-    if (i === certa) return 'bg-emerald-500 text-slate-900';
-    if (fb === 'incorreta' && i === sel) return 'bg-red-500 text-white';
-    return 'bg-slate-800 text-slate-500';
+    if (fb === null) return sel === i ? 'bg-fq-papel' : 'bg-fq-creme';
+    if (i === certa) return 'bg-fq-grama';
+    if (fb === 'incorreta' && i === sel) return 'bg-fq-rosa text-white';
+    return 'bg-white';
+  }
+
+  /** Progresso geral em blocos de pixel: um bloco por lição (até 20; acima disso, 20 blocos proporcionais) */
+  blocosProgresso(): boolean[] {
+    const total = this.totalLicoes(), feitas = this.totalFeitas();
+    if (!total) return [];
+    const n = Math.min(total, 20);
+    const cheios = Math.round((feitas / total) * n);
+    return Array.from({ length: n }, (_, i) => i < cheios);
   }
 
   /** Resultado honesto: comemoração proporcional aos acertos (não pinta de verde quem errou tudo) */

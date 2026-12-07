@@ -1,53 +1,49 @@
-<app-dashboard-layout title="Mapa das trilhas">
-  <div class="p-4 sm:p-6 lg:p-8 max-w-5xl lg:max-w-none mx-auto">
+<app-dashboard-layout title="Mapa" tema="album">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-5xl lg:max-w-none mx-auto text-fq-tinta">
 
-    <!-- Loading -->
-    <div *ngIf="carregando()" class="flex flex-col items-center justify-center py-24 gap-4">
-      <svg class="w-10 h-10 text-emerald-400 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
-        <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
-      </svg>
-      <p class="text-slate-400 text-sm">Carregando trilhas...</p>
+    <!-- Carregando: esqueleto no formato do mapa -->
+    <div *ngIf="carregando()" class="space-y-5" aria-busy="true">
+      <div class="fq-papel p-4"><div class="h-6 w-1/2 fq-esqueleto"></div><div class="h-4 w-full fq-esqueleto mt-3"></div></div>
+      <div class="h-[60vh] fq-papel fq-esqueleto"></div>
+      <p class="sr-only">Carregando trilhas</p>
     </div>
 
     <!-- ══ MAPA DE LIÇÕES ══ -->
-    <div *ngIf="!carregando() && !licaoAtiva()" class="space-y-5 animate-fade-in pb-40 lg:pb-8">
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h2 class="text-xl lg:text-2xl font-bold text-white mb-1">Mapa das trilhas</h2>
-          <p class="text-slate-400 text-sm">Toque numa lição e o personagem anda até ela. A próxima trilha abre quando você conclui a anterior.</p>
-        </div>
-        <div *ngIf="estadoVidas()" class="flex items-center gap-2 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-xl w-fit shrink-0"
-             title="Errar uma questão gasta 1 vida. Uma vida volta a cada 30 minutos.">
-          <svg class="w-4 h-4 text-red-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-          <span class="text-red-300 text-sm font-bold">{{ vidas() }}/{{ estadoVidas()!.vidasMax }} vidas</span>
-          <span *ngIf="tempoProximaVida" class="text-[11px] text-slate-400">· +1 em {{ tempoProximaVida }}</span>
-        </div>
-      </div>
+    <div *ngIf="!carregando() && !licaoAtiva()" class="space-y-4 lg:space-y-5 animate-fade-in pb-40 lg:pb-8">
 
       <!-- Progresso geral + legenda (signos metalinguísticos: o mapa explica os próprios símbolos) -->
-      <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between text-sm">
-          <span class="text-slate-300 font-medium">Seu progresso</span>
-          <span class="text-white font-bold">{{ totalFeitas() }} de {{ totalLicoes() }} lições</span>
+      <section class="fq-papel p-4 lg:p-5" aria-label="Seu progresso no mapa">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 class="font-pixel text-xl lg:text-2xl font-bold">Seu caminho</h2>
+          <p class="text-sm font-bold tabular-nums">{{ totalFeitas() }} de {{ totalLicoes() }} lições</p>
         </div>
-        <div class="h-2 bg-slate-900 rounded-full overflow-hidden">
-          <div class="h-full bg-emerald-500 rounded-full transition-all duration-700" [style.width.%]="totalLicoes() ? totalFeitas() / totalLicoes() * 100 : 0"></div>
+        <div class="flex gap-0.5 mt-2" aria-hidden="true">
+          <i *ngFor="let cheio of blocosProgresso()" class="flex-1 h-3 border-2 border-fq-tinta" [class.bg-fq-grama]="cheio" [class.bg-white]="!cheio"></i>
         </div>
-        <ul class="flex flex-wrap gap-x-4 gap-y-2 text-xs lg:text-sm text-slate-300" aria-label="Legenda do mapa">
-          <li class="flex items-center gap-1.5"><img src="/pixel/no_concluido.png" alt="" class="w-7 h-7 lg:w-10 lg:h-10 pixelado"> Concluída</li>
-          <li class="flex items-center gap-1.5"><img src="/pixel/no_atual.png" alt="" class="w-7 h-7 lg:w-10 lg:h-10 pixelado"> Próxima</li>
-          <li class="flex items-center gap-1.5"><img src="/pixel/no_disponivel.png" alt="" class="w-7 h-7 lg:w-10 lg:h-10 pixelado"> Disponível</li>
-          <li class="flex items-center gap-1.5"><img src="/pixel/no_bloqueado.png" alt="" class="w-7 h-7 lg:w-10 lg:h-10 pixelado"> Trancada</li>
-        </ul>
-      </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+          <ul class="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Legenda do mapa">
+            <li class="flex items-center gap-1.5"><img src="/pixel/no_concluido.png" alt="" class="w-7 h-7 lg:w-9 lg:h-9 pixelado"> Concluída</li>
+            <li class="flex items-center gap-1.5"><img src="/pixel/no_atual.png" alt="" class="w-7 h-7 lg:w-9 lg:h-9 pixelado"> Próxima</li>
+            <li class="flex items-center gap-1.5"><img src="/pixel/no_disponivel.png" alt="" class="w-7 h-7 lg:w-9 lg:h-9 pixelado"> Disponível</li>
+            <li class="flex items-center gap-1.5"><img src="/pixel/no_bloqueado.png" alt="" class="w-7 h-7 lg:w-9 lg:h-9 pixelado"> Trancada</li>
+          </ul>
+          <p *ngIf="estadoVidas()" class="flex items-center gap-1.5 text-sm font-bold tabular-nums" title="Errar uma questão gasta 1 vida. Uma vida volta a cada 30 minutos.">
+            <img src="/pixel/icone_coracao.png" alt="" class="w-5 h-5 object-contain">
+            {{ vidas() }}/{{ estadoVidas()!.vidasMax }} vidas
+            <span *ngIf="tempoProximaVida" class="font-normal">· +1 em {{ tempoProximaVida }}</span>
+          </p>
+        </div>
+        <p class="text-sm text-fq-tinta-suave mt-2">Toque numa lição e o personagem anda até ela. A próxima trilha abre quando você conclui a anterior.</p>
+      </section>
 
-      <div *ngIf="aviso()" class="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm rounded-2xl px-4 py-3" role="status">
+      <div *ngIf="aviso()" class="flex items-start gap-3 border-[3px] border-fq-tinta bg-fq-creme text-sm px-4 py-3" role="status">
         <span class="flex-1">{{ aviso() }}</span>
-        <button (click)="aviso.set('')" class="text-amber-300 hover:text-white w-8 h-8 -m-1" aria-label="Fechar aviso">✕</button>
+        <button (click)="aviso.set('')" class="w-9 h-9 -m-1.5 flex items-center justify-center font-bold hover:bg-fq-moeda" aria-label="Fechar aviso">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
+        </button>
       </div>
 
-      <p *ngIf="totalLicoes() === 0" class="text-slate-400 text-sm text-center py-10">Nenhuma lição cadastrada ainda.</p>
+      <p *ngIf="totalLicoes() === 0" class="fq-papel text-sm text-center p-8">Nenhuma lição cadastrada ainda.</p>
 
       <!-- O mapa -->
       <svg *ngIf="totalLicoes() > 0" [attr.viewBox]="'0 0 ' + mapa().largura + ' ' + mapa().altura"
@@ -67,11 +63,11 @@
 
         <!-- Regiões de cada trilha: cada uma com seu chão, contorno na cor da trilha -->
         <g *ngFor="let f of mapa().faixas">
-          <rect x="8" [attr.y]="f.y" [attr.width]="mapa().largura - 16" [attr.height]="f.altura" rx="28"
-                [attr.fill]="'url(#chao-' + f.chao + ')'" [attr.stroke]="f.cor" stroke-width="4"/>
+          <rect x="8" [attr.y]="f.y" [attr.width]="mapa().largura - 16" [attr.height]="f.altura"
+                [attr.fill]="'url(#chao-' + f.chao + ')'" stroke="#452835" stroke-width="4"/>
           <!-- trilha trancada fica apagada: dá pra ver que existe, mas não chama -->
-          <rect *ngIf="!f.nivel.liberada" x="8" [attr.y]="f.y" [attr.width]="mapa().largura - 16" [attr.height]="f.altura" rx="28"
-                fill="#0f172a" fill-opacity="0.55"/>
+          <rect *ngIf="!f.nivel.liberada" x="8" [attr.y]="f.y" [attr.width]="mapa().largura - 16" [attr.height]="f.altura"
+                fill="#452835" fill-opacity="0.45"/>
         </g>
 
         <!-- Enfeites (cenário): árvore de moedas, cofrinho, banco central, casa da moeda... -->
@@ -82,20 +78,14 @@
         <path *ngFor="let t of mapa().trechos" [attr.d]="t.d" fill="none" stroke="#5b3a1e" stroke-width="24" stroke-linecap="round"/>
         <path *ngFor="let t of mapa().trechos" [attr.d]="t.d" fill="none" stroke="url(#terra)" stroke-width="18" stroke-linecap="round"/>
         <path *ngFor="let t of mapa().trechos" [attr.d]="t.d" fill="none"
-              [attr.stroke]="t.feito ? '#15803d' : '#8a6a48'" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11"/>
+              [attr.stroke]="t.feito ? '#2f6b2a' : '#8a6a48'" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11"/>
 
         <!-- Letreiro de cada trilha -->
         <g *ngFor="let f of mapa().faixas">
-          <rect x="36" [attr.y]="f.y + 14" width="248" height="52" rx="14" fill="#0f172a" [attr.stroke]="f.cor" stroke-width="2"/>
-          <text x="54" [attr.y]="f.y + 34" [attr.fill]="f.cor" font-size="9.5" font-weight="800" letter-spacing="1.5">TRILHA {{ f.nivel.numNivel }}</text>
-          <text x="54" [attr.y]="f.y + 54" fill="#f8fafc" font-size="12.5" font-weight="700">{{ f.titulo }}</text>
-          <g *ngIf="f.nivel.liberada" [attr.transform]="'translate(262,' + (f.y + 40) + ')'">
-            <text text-anchor="end" y="4" fill="#94a3b8" font-size="11" font-weight="700">{{ f.nivel.concluidas }}/{{ f.nivel.total }}</text>
-          </g>
-          <g *ngIf="!f.nivel.liberada" [attr.transform]="'translate(258,' + (f.y + 40) + ')'" aria-hidden="true">
-            <rect x="-7" y="-2" width="14" height="11" rx="2" fill="#f59e0b"/>
-            <path d="M-4 -2 v-4 a4 4 0 0 1 8 0 v4" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
-          </g>
+          <rect x="34" [attr.y]="f.y + 14" width="256" height="62" fill="#f4fbfc" stroke="#452835" stroke-width="3"/>
+          <text x="48" [attr.y]="f.y + 40" fill="#452835" font-size="16" font-weight="700" font-family="Pixelify Sans, sans-serif" style="font-variant-ligatures:none">{{ f.titulo }}</text>
+          <text x="48" [attr.y]="f.y + 63" fill="#6b4a55" font-size="13" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif">Trilha {{ f.nivel.numNivel }}<tspan *ngIf="f.nivel.liberada" fill="#452835"> · {{ f.nivel.concluidas }} de {{ f.nivel.total }} feitas</tspan></text>
+          <image *ngIf="!f.nivel.liberada" href="/pixel/icone_cadeado.png" x="258" [attr.y]="f.y + 46" width="20" height="22" aria-hidden="true"/>
         </g>
 
         <!-- Lições -->
@@ -103,12 +93,12 @@
            role="button" tabindex="-1" [attr.aria-label]="descricaoPonto(p)"
            [class.no-mapa--trancado]="p.estado === 'trancada'"
            (click)="tocarPonto(p)">
-          <circle *ngIf="p.estado === 'atual'" r="36" fill="none" stroke="#fde047" stroke-width="4" class="pulso"/>
+          <rect *ngIf="p.estado === 'atual'" x="-36" y="-36" width="72" height="72" fill="none" stroke="#a8485f" stroke-width="3" stroke-dasharray="6 4"/>
           <!-- botão pixel art: pedra com cadeado, verde, âmbar ou dourado com check (estado não depende só da cor) -->
           <image class="tampa" [attr.href]="imagemPonto(p.estado)" x="-30" y="-30" width="60" height="60"/>
-          <text y="46" text-anchor="middle" font-size="10.5" font-weight="700" paint-order="stroke"
-                stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"
-                [attr.fill]="p.estado === 'trancada' ? '#cbd5e1' : '#ffffff'">{{ p.rotulo }}</text>
+          <text y="48" [attr.x]="ancoraRotulo(p).x" [attr.text-anchor]="ancoraRotulo(p).a" font-size="14" font-weight="700" paint-order="stroke" font-family="Atkinson Hyperlegible, sans-serif"
+                stroke="#f4fbfc" stroke-width="4" stroke-linejoin="miter"
+                [attr.fill]="p.estado === 'trancada' ? '#6b4a55' : '#452835'">{{ p.rotulo }}</text>
         </g>
 
         <!-- Personagem: a moeda de R$ (pixel art). Não espelha (o cifrão ficaria ao contrário): inclina pro lado que anda -->
@@ -122,324 +112,258 @@
     </div>
 
     <!-- Ficha da lição tocada (folha que sobe de baixo no celular) -->
-    <div *ngIf="selecionado() as p" class="fixed inset-x-0 top-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-40 lg:hidden bg-black/40" (click)="selecionado.set(null)" aria-hidden="true"></div>
+    <div *ngIf="selecionado() as p" class="fixed inset-x-0 top-0 bottom-[calc(63px+env(safe-area-inset-bottom))] z-40 lg:hidden bg-fq-tinta/40" (click)="selecionado.set(null)" aria-hidden="true"></div>
     <section *ngIf="selecionado() as p" role="dialog" aria-modal="false" [attr.aria-label]="p.licao.titulo"
-             class="fixed z-50 inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] lg:bottom-6 lg:left-auto lg:right-6 lg:w-[380px] max-h-[70vh] overflow-y-auto bg-slate-800 border border-slate-600 rounded-t-3xl lg:rounded-3xl shadow-2xl p-5 animate-fade-in">
-      <div class="w-10 h-1.5 bg-slate-600 rounded-full mx-auto mb-3 lg:hidden" aria-hidden="true"></div>
-      <div class="flex items-start justify-between gap-3 mb-2">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Trilha {{ p.nivel.numNivel }} · Lição {{ p.ordem + 1 }}</p>
-        <button (click)="selecionado.set(null)" class="w-11 h-11 -m-2.5 flex items-center justify-center text-slate-400 hover:text-white rounded-full" aria-label="Fechar">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+             class="fixed z-50 inset-x-0 bottom-[calc(63px+env(safe-area-inset-bottom))] lg:bottom-6 lg:w-[400px] max-h-[70vh] overflow-y-auto fq-papel text-fq-tinta p-5 animate-fade-in"
+             [ngClass]="fichaNaEsquerda(p) ? 'lg:right-auto lg:left-[312px]' : 'lg:left-auto lg:right-6'">
+      <div class="flex items-start justify-between gap-3">
+        <h3 class="font-pixel text-2xl font-bold leading-tight">{{ p.licao.titulo }}</h3>
+        <button (click)="selecionado.set(null)" class="w-11 h-11 -m-2.5 flex items-center justify-center hover:bg-fq-creme" aria-label="Fechar">
+          <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
         </button>
       </div>
-      <h3 class="text-lg font-bold text-white mb-2 leading-snug">{{ p.licao.titulo }}</h3>
+      <p class="text-sm text-fq-tinta-suave mt-1 mb-3">Lição {{ p.ordem + 1 }} da trilha {{ p.nivel.numNivel }}</p>
 
       <ng-container *ngIf="p.estado === 'trancada'">
-        <div class="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3 text-sm text-amber-200">
-          <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <div class="flex items-start gap-3 border-[3px] border-fq-tinta bg-fq-creme p-3 text-sm">
+          <img src="/pixel/icone_cadeado.png" alt="" class="w-6 h-7 object-contain shrink-0">
           <span>Esta lição está trancada. Ela abre quando você concluir todas as lições da trilha {{ p.nivel.numNivel - 1 }}.</span>
         </div>
       </ng-container>
 
       <ng-container *ngIf="p.estado !== 'trancada'">
-        <p *ngIf="p.licao.conteudo" class="text-sm text-slate-400 line-clamp-3 mb-3">{{ p.licao.conteudo }}</p>
-        <div class="flex flex-wrap gap-2 text-xs font-bold mb-4">
-          <span class="bg-slate-900/60 border border-slate-700 text-slate-300 rounded-lg px-2.5 py-1.5">{{ p.licao.questoes.length }} questões</span>
-          <span *ngIf="p.licao.termos.length" class="bg-slate-900/60 border border-slate-700 text-sky-300 rounded-lg px-2.5 py-1.5">{{ p.licao.termos.length }} termos</span>
+        <p *ngIf="p.licao.conteudo" class="text-sm line-clamp-3 mb-3">{{ p.licao.conteudo }}</p>
+        <ul class="flex flex-wrap gap-2 text-sm font-bold mb-4 tabular-nums">
+          <li class="border-2 border-fq-tinta px-2.5 py-1">{{ p.licao.questoes.length }} questões</li>
+          <li *ngIf="p.licao.termos.length" class="border-2 border-fq-tinta px-2.5 py-1">{{ p.licao.termos.length }} termos</li>
           <ng-container *ngIf="!p.licao.concluida">
-            <span class="bg-slate-900/60 border border-emerald-500/30 text-emerald-300 rounded-lg px-2.5 py-1.5">⚡ +{{ p.licao.recompensaXP }} XP</span>
-            <span class="bg-slate-900/60 border border-yellow-500/30 text-yellow-300 rounded-lg px-2.5 py-1.5" title="1 moeda vale R$ 1,00">🪙 +{{ p.licao.recompensaCredito }} moedas ({{ p.licao.recompensaCredito | currency:'BRL' }})</span>
+            <li class="border-2 border-fq-tinta bg-fq-creme px-2.5 py-1 inline-flex items-center gap-1"><img src="/pixel/icone_raio.png" alt="" class="w-4 h-4 object-contain">+{{ p.licao.recompensaXP }} XP</li>
+            <li class="border-2 border-fq-tinta bg-fq-creme px-2.5 py-1 inline-flex items-center gap-1" title="1 moeda vale R$ 1,00"><img src="/pixel/icone_moeda.png" alt="" class="w-4 h-4 object-contain">+{{ p.licao.recompensaCredito }} moedas ({{ p.licao.recompensaCredito | currency:'BRL' }})</li>
           </ng-container>
-        </div>
-        <p *ngIf="p.licao.concluida" class="text-xs text-slate-400 mb-4">✓ Você já concluiu. Refazer é treino: não paga XP nem moedas de novo, mas conta pras missões e pra ofensiva.</p>
+        </ul>
+        <p *ngIf="p.licao.concluida" class="flex items-start gap-2 text-sm mb-4">
+          <img src="/pixel/icone_bandeira.png" alt="" class="w-5 h-6 object-contain shrink-0">
+          <span>Você já concluiu. Refazer é treino: não paga XP nem moedas de novo, mas conta pras missões e pra ofensiva.</span>
+        </p>
         <button (click)="comecarSelecionada()"
-                class="btn-3d w-full min-h-[48px] bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold rounded-2xl flex items-center justify-center gap-2">
+                class="fq-botao w-full min-h-[52px] font-sans text-xl font-bold flex items-center justify-center gap-2">
           {{ p.licao.concluida ? 'Refazer lição' : 'Começar lição' }}
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v1h1v1h1v1h1v0H5v1H4v1H3v1H2z"/></svg>
         </button>
       </ng-container>
     </section>
 
-    <!-- ══════════════════════════════════════════════ -->
-    <!-- ══ LIÇÃO ATIVA                             ══ -->
-    <!-- ══════════════════════════════════════════════ -->
-    <div *ngIf="!carregando() && licaoAtiva()" class="max-w-3xl mx-auto animate-fade-in">
+    <!-- ══ LIÇÃO ATIVA ══ -->
+    <div *ngIf="!carregando() && licaoAtiva()" class="max-w-3xl mx-auto animate-fade-in pb-8">
 
       <!-- ══ FASE: AULA ══ -->
-      <div *ngIf="fase() === 'aula'" class="space-y-5">
+      <div *ngIf="fase() === 'aula'" class="space-y-4 lg:space-y-5">
 
-        <!-- Cabeçalho da aula -->
-        <div class="bg-slate-800/80 backdrop-blur-xl border border-slate-600 rounded-3xl p-5 lg:p-7 shadow-2xl">
-          <div class="flex items-center justify-between mb-5 border-b border-slate-700/50 pb-4">
-            <button (click)="pedirSaida()" class="min-h-[44px] -ml-2 px-2 text-slate-400 hover:text-white flex items-center gap-1 text-sm font-medium transition-colors">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Mapa</span>
+        <section class="fq-papel p-5 lg:p-7">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <button (click)="pedirSaida()" class="min-h-[44px] -ml-2 px-2 flex items-center gap-1.5 text-sm font-bold hover:bg-fq-creme">
+              <svg class="w-3.5 h-3.5 rotate-180" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
+              Mapa
             </button>
-            <div class="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-3 py-1.5 rounded-lg">
-              <svg class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-              <span class="text-blue-400 text-xs font-bold uppercase tracking-wider">Aula</span>
-            </div>
-            <div class="text-xs text-slate-400 font-medium">{{ licaoAtiva()?.questoes?.length }} questões a seguir</div>
+            <p class="text-sm text-fq-tinta-suave tabular-nums">Depois, um quiz de {{ licaoAtiva()?.questoes?.length }} questões</p>
+          </div>
+          <h2 class="font-pixel text-2xl lg:text-3xl font-bold leading-tight mb-3">{{ licaoAtiva()?.titulo }}</h2>
+          <p *ngIf="licaoAtiva()?.conteudo" class="leading-relaxed text-base max-w-[65ch]">{{ licaoAtiva()?.conteudo }}</p>
+        </section>
+
+        <!-- Termos: um cartão por vez -->
+        <section *ngIf="licaoAtiva()!.termos.length > 0" aria-labelledby="titulo-termos">
+          <div class="flex items-baseline justify-between mb-2 px-1">
+            <h3 id="titulo-termos" class="font-pixel text-xl font-bold">Palavras da lição</h3>
+            <span class="text-sm font-bold tabular-nums">{{ termoAtivo() + 1 }} de {{ licaoAtiva()!.termos.length }}</span>
           </div>
 
-          <!-- Título -->
-          <h2 class="text-xl lg:text-2xl font-bold text-white mb-3">{{ licaoAtiva()?.titulo }}</h2>
-
-          <!-- Introdução -->
-          <p *ngIf="licaoAtiva()?.conteudo" class="text-slate-300 leading-relaxed text-sm lg:text-base">
-            {{ licaoAtiva()?.conteudo }}
-          </p>
-        </div>
-
-        <!-- Termos ─ carrossel de cards -->
-        <div *ngIf="licaoAtiva()!.termos.length > 0">
-          <div class="flex items-center justify-between mb-3 px-1">
-            <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-              <svg class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              Conceitos-chave
-            </h3>
-            <span class="text-xs text-slate-500 font-medium">{{ termoAtivo() + 1 }} / {{ licaoAtiva()!.termos.length }}</span>
-          </div>
-
-          <!-- Card do termo -->
-          <div class="bg-slate-800/80 backdrop-blur-xl border border-blue-500/20 rounded-3xl p-6 lg:p-7 shadow-xl relative overflow-hidden min-h-[200px] flex flex-col">
-            <div class="absolute -right-8 -top-8 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl"></div>
-
-            <div class="relative z-10 flex-1 flex flex-col">
-              <!-- Nome do termo -->
-              <div class="flex items-start justify-between mb-4 gap-3">
-                <div class="flex items-center gap-2">
-                  <div class="w-2 h-2 bg-blue-400 rounded-full shrink-0 mt-0.5"></div>
-                  <h4 class="text-lg lg:text-xl font-bold text-white">{{ licaoAtiva()!.termos[termoAtivo()].nome }}</h4>
-                </div>
-                <span class="text-[10px] font-bold text-blue-400 bg-blue-500/10 border border-blue-500/20 rounded-full px-2.5 py-1 shrink-0">
-                  TERMO {{ termoAtivo() + 1 }}
-                </span>
-              </div>
-
-              <!-- Definição -->
-              <p class="text-slate-300 leading-relaxed text-sm lg:text-base mb-4 flex-1">
-                {{ licaoAtiva()!.termos[termoAtivo()].definicao }}
-              </p>
-
-              <!-- Exemplo -->
-              <div *ngIf="licaoAtiva()!.termos[termoAtivo()].exemplo"
-                   class="bg-emerald-500/5 border border-emerald-500/20 rounded-xl p-4">
-                <p class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  Exemplo prático
-                </p>
-                <p class="text-slate-300 text-sm leading-relaxed italic">
-                  "{{ licaoAtiva()!.termos[termoAtivo()].exemplo }}"
-                </p>
+          <div class="fq-papel p-5 lg:p-7 min-h-[220px] flex flex-col">
+            <h4 class="font-pixel text-2xl font-bold mb-3">{{ licaoAtiva()!.termos[termoAtivo()].nome }}</h4>
+            <p class="leading-relaxed text-base mb-4 flex-1 max-w-[65ch]">{{ licaoAtiva()!.termos[termoAtivo()].definicao }}</p>
+            <div *ngIf="licaoAtiva()!.termos[termoAtivo()].exemplo" class="flex items-start gap-3 border-[3px] border-fq-tinta bg-fq-creme p-4">
+              <img src="/pixel/mentor.png" alt="" class="w-10 h-12 object-contain shrink-0">
+              <div>
+                <p class="text-sm font-bold mb-1">Na vida real</p>
+                <p class="text-base leading-relaxed">{{ licaoAtiva()!.termos[termoAtivo()].exemplo }}</p>
               </div>
             </div>
 
-            <!-- Indicadores de posição -->
-            <div class="flex justify-center gap-1.5 mt-5">
-              <button *ngFor="let t of licaoAtiva()!.termos; let i = index"
-                      (click)="termoAtivo.set(i)"
-                      [class]="'w-2 h-2 rounded-full transition-all duration-300 ' + (i === termoAtivo() ? 'bg-blue-400 w-6' : 'bg-slate-600 hover:bg-slate-500')">
+            <!-- posição: um quadradinho por termo -->
+            <div class="flex justify-center gap-1 mt-5">
+              <button *ngFor="let t of licaoAtiva()!.termos; let i = index" (click)="termoAtivo.set(i)"
+                      class="w-6 h-6 flex items-center justify-center" [attr.aria-label]="'Termo ' + (i + 1)" [attr.aria-current]="i === termoAtivo() ? 'step' : null">
+                <span class="block w-3 h-3 border-2 border-fq-tinta" [class.bg-fq-moeda]="i === termoAtivo()" [class.bg-white]="i !== termoAtivo()"></span>
               </button>
             </div>
           </div>
 
-          <!-- Navegação dos termos -->
-          <div class="flex items-center justify-between mt-3 px-1">
-            <button (click)="recuarTermo()"
-                    [disabled]="termoAtivo() === 0"
-                    class="flex items-center gap-2 text-sm font-medium text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors px-3 py-2 rounded-xl hover:bg-slate-800/60">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <div class="flex items-center justify-between mt-3">
+            <button (click)="recuarTermo()" [disabled]="termoAtivo() === 0"
+                    class="min-h-[44px] px-4 flex items-center gap-2 text-sm font-bold border-[3px] border-fq-tinta bg-fq-papel hover:bg-fq-creme disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="w-3.5 h-3.5 rotate-180" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
               Anterior
             </button>
-            <button (click)="avancarTermo()"
-                    [disabled]="termoAtivo() === licaoAtiva()!.termos.length - 1"
-                    class="flex items-center gap-2 text-sm font-medium text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors px-3 py-2 rounded-xl hover:bg-slate-800/60">
+            <button (click)="avancarTermo()" [disabled]="termoAtivo() === licaoAtiva()!.termos.length - 1"
+                    class="min-h-[44px] px-4 flex items-center gap-2 text-sm font-bold border-[3px] border-fq-tinta bg-fq-papel hover:bg-fq-creme disabled:opacity-40 disabled:cursor-not-allowed">
               Próximo
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
             </button>
           </div>
-        </div>
+        </section>
 
-        <!-- Botão iniciar quiz -->
-        <div class="flex justify-center pt-2 pb-4">
+        <div class="flex justify-center pt-1">
           <button (click)="iniciarQuiz()"
-                  class="btn-3d w-full sm:w-auto justify-center flex items-center gap-3 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold min-h-[52px] py-4 px-10 rounded-2xl text-base">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  class="fq-botao w-full sm:w-auto min-h-[56px] px-10 font-sans text-xl font-bold flex items-center justify-center gap-2">
             Começar o quiz
-            <span class="text-sm font-medium opacity-75">({{ licaoAtiva()?.questoes?.length }} questões)</span>
+            <span class="font-sans text-sm font-bold">({{ licaoAtiva()?.questoes?.length }} questões)</span>
           </button>
         </div>
       </div>
 
       <!-- ══ FASE: QUIZ ══ -->
       <div *ngIf="fase() === 'quiz'">
-        <div class="bg-slate-800/80 backdrop-blur-xl border border-slate-600 rounded-3xl p-5 lg:p-8 shadow-2xl relative overflow-hidden">
+        <section class="fq-papel p-5 lg:p-8">
 
-          <!-- Barra de progresso + vidas -->
-          <div class="flex items-center justify-between mb-6 border-b border-slate-700/50 pb-5 gap-3">
-            <button (click)="pedirSaida()" class="min-h-[44px] -ml-2 px-2 text-slate-400 hover:text-white flex items-center gap-1 text-sm font-medium shrink-0 transition-colors" aria-label="Sair da lição">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <!-- Sair, progresso e vidas -->
+          <div class="flex items-center justify-between gap-3 mb-6">
+            <button (click)="pedirSaida()" class="min-h-[44px] -ml-2 px-2 flex items-center gap-1.5 text-sm font-bold hover:bg-fq-creme shrink-0" aria-label="Sair da lição">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
               <span class="hidden sm:inline">Sair</span>
             </button>
-
-            <div class="flex-1 mx-2 lg:mx-6 min-w-0">
-              <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-                <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" [style.width.%]="progressoLicao()"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex gap-0.5" aria-hidden="true">
+                <i *ngFor="let q of licaoAtiva()?.questoes; let i = index" class="flex-1 h-3 border-2 border-fq-tinta"
+                   [class.bg-fq-grama]="i < questaoIndex()" [class.bg-fq-moeda]="i === questaoIndex()" [class.bg-white]="i > questaoIndex()"></i>
               </div>
-              <p class="text-center text-[10px] text-slate-400 mt-1.5 font-medium uppercase tracking-widest">
-                Questão {{ questaoIndex() + 1 }} de {{ licaoAtiva()?.questoes?.length }}
-              </p>
+              <p class="text-center text-sm mt-1.5 font-bold tabular-nums">Questão {{ questaoIndex() + 1 }} de {{ licaoAtiva()?.questoes?.length }}</p>
             </div>
-
-            <div class="flex items-center gap-1.5 text-red-400 font-bold bg-red-500/10 px-2.5 py-1.5 rounded-lg border border-red-500/20 shrink-0"
-                 [attr.aria-label]="vidas() + ' vidas'" title="Errar gasta 1 vida">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-              {{ vidas() }}
-            </div>
+            <p class="flex items-center gap-1 font-bold tabular-nums shrink-0" [attr.aria-label]="vidas() + ' vidas'" title="Errar gasta 1 vida">
+              <img src="/pixel/icone_coracao.png" alt="" class="w-6 h-6 object-contain">{{ vidas() }}
+            </p>
           </div>
 
           <!-- Sem vidas: espera a recarga ou compra com moedas -->
-          <div *ngIf="semVidas()" class="text-center py-8">
-            <div class="w-14 h-14 mx-auto rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center mb-4">
-              <svg class="w-7 h-7 text-red-400" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-            </div>
-            <h3 class="text-xl font-bold text-white mb-2">Você ficou sem vidas</h3>
-            <p class="text-slate-400 text-sm mb-1">Uma vida volta a cada 30 minutos<span *ngIf="tempoProximaVida">: a próxima chega em {{ tempoProximaVida }}</span>.</p>
-            <p class="text-slate-400 text-sm mb-5">Ou troque {{ estadoVidas()?.precoVida }} moedas por 1 vida agora.</p>
-            <p *ngIf="erroVidas()" class="text-red-400 text-sm mb-4">{{ erroVidas() }}</p>
+          <div *ngIf="semVidas()" class="text-center py-6">
+            <img src="/pixel/icone_coracao.png" alt="" class="w-16 h-16 object-contain mx-auto mb-4 grayscale opacity-50">
+            <h3 class="font-pixel text-2xl font-bold mb-2">Você ficou sem vidas</h3>
+            <p class="text-base mb-1">Uma vida volta a cada 30 minutos<span *ngIf="tempoProximaVida">: a próxima chega em {{ tempoProximaVida }}</span>.</p>
+            <p class="text-base mb-5">Ou troque {{ estadoVidas()?.precoVida }} moedas por 1 vida agora.</p>
+            <p *ngIf="erroVidas()" class="text-fq-rosa-escura font-bold text-sm mb-4">{{ erroVidas() }}</p>
             <div class="flex flex-col sm:flex-row gap-3 justify-center">
-              <button (click)="comprarVida()" class="btn-3d min-h-[48px] bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold py-3 px-6 rounded-xl transition-colors">
+              <button (click)="comprarVida()" class="fq-botao min-h-[52px] px-6 font-bold inline-flex items-center justify-center gap-2">
+                <img src="/pixel/icone_moeda.png" alt="" class="w-5 h-5 object-contain">
                 Comprar 1 vida ({{ estadoVidas()?.precoVida }} moedas)
               </button>
-              <button (click)="sairLicao()" class="border border-slate-600 text-slate-300 hover:text-white hover:border-slate-500 font-medium py-3 px-6 rounded-xl transition-colors">
-                Voltar ao mapa
-              </button>
+              <button (click)="sairLicao()" class="min-h-[52px] px-6 font-bold border-[3px] border-fq-tinta bg-fq-papel hover:bg-fq-creme">Voltar ao mapa</button>
             </div>
           </div>
 
           <ng-container *ngIf="!semVidas()">
-          <!-- Questão -->
-          <h3 class="text-lg lg:text-xl font-bold text-white mb-5 leading-relaxed">{{ questaoAtual()?.enunciado }}</h3>
+            <h3 class="font-sans text-xl lg:text-2xl font-bold mb-5 leading-snug">{{ questaoAtual()?.enunciado }}</h3>
 
-          <div class="space-y-3">
-            <button *ngFor="let alt of questaoAtual()?.alternativas; let i = index"
-              (click)="selecionarAlternativa(i)"
-              [disabled]="feedback() !== null"
-              [attr.aria-pressed]="resposta() === i"
-              class="w-full text-left min-h-[56px] p-3.5 lg:p-4 rounded-xl border-2 transition-all flex items-center gap-3 lg:gap-4"
-              [ngClass]="classeAlternativa(i)">
+            <div class="space-y-3">
+              <button *ngFor="let alt of questaoAtual()?.alternativas; let i = index"
+                (click)="selecionarAlternativa(i)"
+                [disabled]="feedback() !== null"
+                [attr.aria-pressed]="resposta() === i"
+                class="w-full text-left min-h-[56px] p-3 lg:p-4 border-[3px] transition-colors flex items-center gap-3"
+                [ngClass]="classeAlternativa(i)">
+                <span class="w-9 h-9 flex items-center justify-center font-bold text-base shrink-0 border-2 border-fq-tinta" [ngClass]="classeLetra(i)">{{ ['A','B','C','D'][i] }}</span>
+                <span class="text-base leading-snug">{{ alt }}</span>
+                <svg *ngIf="feedback() !== null && i === questaoAtual()?.respostaCorreta" class="w-5 h-5 ml-auto shrink-0 text-fq-grama-funda" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
+                <svg *ngIf="feedback() === 'incorreta' && resposta() === i" class="w-5 h-5 ml-auto shrink-0 text-fq-rosa-escura" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
+              </button>
+            </div>
 
-              <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 transition-colors"
-                    [ngClass]="classeLetra(i)">
-                {{ ['A','B','C','D'][i] }}
-              </span>
-              <span class="font-medium text-slate-200 text-sm lg:text-base leading-snug">{{ alt }}</span>
+            <div *ngIf="feedback()" role="status" class="mt-5 border-[3px] px-4 py-3 text-base font-bold flex items-center gap-3"
+                 [ngClass]="feedback() === 'correta' ? 'border-fq-grama-funda bg-[#e3f5cf] text-fq-grama-funda' : 'border-fq-rosa-escura bg-[#fbe3e6] text-fq-rosa-escura'">
+              <svg *ngIf="feedback() === 'correta'" class="w-5 h-5 shrink-0" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
+              <svg *ngIf="feedback() !== 'correta'" class="w-5 h-5 shrink-0" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
+              {{ feedback() === 'correta' ? 'Resposta certa!' : 'Não foi dessa vez. A certa está marcada em verde. Você perdeu 1 vida.' }}
+            </div>
 
-              <svg *ngIf="feedback() !== null && i === questaoAtual()?.respostaCorreta"
-                   class="w-5 h-5 text-emerald-400 ml-auto shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <svg *ngIf="feedback() === 'incorreta' && resposta() === i"
-                   class="w-5 h-5 text-red-400 ml-auto shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>
-
-          <div *ngIf="feedback()" role="status" class="mt-5 rounded-xl px-4 py-3 text-sm font-bold flex items-center gap-2"
-               [ngClass]="feedback() === 'correta' ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-red-500/15 text-red-300 border border-red-500/30'">
-            <span class="text-lg" aria-hidden="true">{{ feedback() === 'correta' ? '✓' : '✗' }}</span>
-            {{ feedback() === 'correta' ? 'Resposta certa!' : 'Não foi dessa vez. A certa está marcada em verde. Você perdeu 1 vida.' }}
-          </div>
-
-          <!-- Ações -->
-          <div class="flex justify-end pt-5 border-t border-slate-700/50 mt-5">
-            <button *ngIf="feedback() === null"
-              (click)="confirmarResposta()"
-              [disabled]="resposta() === null"
-              class="btn-3d w-full sm:w-auto min-h-[48px] bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-900 font-bold py-3 px-8 rounded-xl">
-              {{ resposta() === null ? 'Escolha uma alternativa' : 'Confirmar' }}
-            </button>
-            <button *ngIf="feedback() !== null"
-              (click)="proximaQuestao()"
-              class="btn-3d w-full sm:w-auto min-h-[48px] font-bold py-3 px-8 rounded-xl"
-              [ngClass]="feedback() === 'correta' ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-900' : 'bg-slate-200 hover:bg-white text-slate-900'">
-              Continuar
-              <svg class="w-4 h-4 inline-block ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-          </div>
+            <div class="flex justify-end pt-5 mt-5 border-t-[3px] border-fq-tinta">
+              <button *ngIf="feedback() === null" (click)="confirmarResposta()" [disabled]="resposta() === null"
+                class="fq-botao w-full sm:w-auto min-h-[52px] px-8 font-sans text-lg font-bold disabled:bg-gray-200 disabled:text-fq-tinta-suave disabled:shadow-none disabled:cursor-not-allowed disabled:translate-y-0">
+                {{ resposta() === null ? 'Escolha uma alternativa' : 'Confirmar' }}
+              </button>
+              <button *ngIf="feedback() !== null" (click)="proximaQuestao()"
+                class="fq-botao w-full sm:w-auto min-h-[52px] px-8 font-sans text-lg font-bold inline-flex items-center justify-center gap-2">
+                Continuar
+                <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v1h1v1h1v1h1v0H5v1H4v1H3v1H2z"/></svg>
+              </button>
+            </div>
           </ng-container>
-        </div>
+        </section>
       </div>
 
       <!-- ══ FASE: CONCLUÍDA ══ -->
       <div *ngIf="fase() === 'concluida'">
-        <div class="bg-slate-800/80 backdrop-blur-xl border border-slate-600 rounded-3xl p-5 lg:p-8 shadow-2xl">
-          <div class="text-center py-6 lg:py-8 animate-fade-in">
-            <div class="w-16 h-16 lg:w-20 lg:h-20 mx-auto rounded-full flex items-center justify-center mb-5"
-                 [ngClass]="desempenho === 'revisar' ? 'bg-gradient-to-br from-amber-400 to-amber-600' : 'bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-[0_0_30px_rgba(16,185,129,0.4)]'">
-              <svg class="w-8 h-8 lg:w-10 lg:h-10 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            </div>
-            <h2 class="text-2xl lg:text-3xl font-bold text-white mb-2">{{ desempenho === 'otimo' ? 'Mandou bem! Gabaritou!' : desempenho === 'bom' ? 'Lição concluída!' : 'Lição concluída, mas vale revisar' }}</h2>
-            <p class="text-slate-400 mb-6">Você acertou {{ acertos() }} de {{ licaoAtiva()?.questoes?.length }} questões.</p>
+        <section class="fq-papel p-5 lg:p-8 text-center">
+          <!-- comemoração proporcional: personagem com bandeira se foi bem; o cofrinho professor se vale revisar -->
+          <img [src]="desempenho === 'revisar' ? '/pixel/mentor.png' : '/pixel/personagem.png'" alt=""
+               class="h-28 lg:h-32 mx-auto object-contain mb-4 pixelado fq-colar">
+          <h2 class="font-pixel text-2xl lg:text-3xl font-bold mb-2">{{ desempenho === 'otimo' ? 'Mandou bem! Gabaritou!' : desempenho === 'bom' ? 'Lição concluída!' : 'Lição concluída, mas vale revisar' }}</h2>
+          <p class="text-base mb-6 tabular-nums">Você acertou {{ acertos() }} de {{ licaoAtiva()?.questoes?.length }} questões.</p>
 
-            <p *ngIf="concluindo()" class="text-slate-400 text-sm mb-6">Salvando seu progresso...</p>
-
-            <div *ngIf="erroConclusao()" class="mb-6">
-              <p class="text-red-400 text-sm mb-3">{{ erroConclusao() }}</p>
-              <button (click)="tentarConcluirDeNovo()" class="text-emerald-400 hover:text-emerald-300 text-sm font-bold">Tentar de novo</button>
-            </div>
-
-            <ng-container *ngIf="resultado() as r">
-              <p *ngIf="!r.primeiraVez" class="text-slate-400 text-sm mb-4">
-                Você já tinha concluído esta lição: refazer é treino e não paga XP nem moedas de novo.
-              </p>
-              <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6 max-w-md mx-auto">
-                <div class="bg-slate-900/50 border border-emerald-500/30 p-4 lg:p-5 rounded-2xl">
-                  <p class="text-xs text-slate-400 uppercase font-bold mb-1">⚡ XP</p>
-                  <p class="text-xl lg:text-2xl font-bold text-emerald-400">+{{ r.xpGanho }}</p>
-                </div>
-                <div class="bg-slate-900/50 border border-yellow-500/30 p-4 lg:p-5 rounded-2xl">
-                  <p class="text-xs text-slate-400 uppercase font-bold mb-1">Moedas</p>
-                  <p class="text-xl lg:text-2xl font-bold text-yellow-500">+{{ r.moedasGanhas }}</p>
-                </div>
-                <div class="bg-slate-900/50 border border-orange-500/30 p-4 lg:p-5 rounded-2xl">
-                  <p class="text-xs text-slate-400 uppercase font-bold mb-1">Ofensiva</p>
-                  <p class="text-xl lg:text-2xl font-bold text-orange-400">{{ r.ofensivaAtual }} {{ r.ofensivaAtual === 1 ? 'dia' : 'dias' }}</p>
-                </div>
-              </div>
-
-              <div *ngIf="r.trofeusNovos.length" class="mb-4">
-                <p class="text-xs text-slate-400 uppercase font-bold mb-2">Troféus novos</p>
-                <div class="flex flex-wrap justify-center gap-2">
-                  <span *ngFor="let t of r.trofeusNovos" class="text-sm font-bold text-purple-200 bg-purple-500/15 border border-purple-500/30 rounded-full px-3 py-1">🏆 {{ nomeTrofeu(t) }}</span>
-                </div>
-              </div>
-
-              <div *ngIf="r.missoesCumpridas.length" class="mb-6">
-                <p class="text-xs text-slate-400 uppercase font-bold mb-2">Missões cumpridas</p>
-                <div class="flex flex-wrap justify-center gap-2">
-                  <span *ngFor="let m of r.missoesCumpridas" class="text-sm font-bold text-sky-200 bg-sky-500/15 border border-sky-500/30 rounded-full px-3 py-1">🎯 {{ m }}</span>
-                </div>
-              </div>
-            </ng-container>
-
-            <button (click)="finalizarEvolucao()"
-              class="btn-3d w-full sm:w-auto min-h-[48px] bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-3.5 px-10 rounded-xl">
-              Voltar ao mapa
-            </button>
+          <div *ngIf="concluindo()" class="max-w-md mx-auto grid grid-cols-3 gap-2 mb-6" aria-hidden="true">
+            <div *ngFor="let x of [1,2,3]" class="h-20 fq-esqueleto border-2 border-fq-tinta"></div>
           </div>
-        </div>
+          <p *ngIf="concluindo()" class="sr-only">Salvando seu progresso</p>
+
+          <div *ngIf="erroConclusao()" class="mb-6">
+            <p class="text-fq-rosa-escura font-bold text-sm mb-3">{{ erroConclusao() }}</p>
+            <button (click)="tentarConcluirDeNovo()" class="min-h-[44px] px-4 font-bold border-[3px] border-fq-tinta hover:bg-fq-creme">Tentar de novo</button>
+          </div>
+
+          <ng-container *ngIf="resultado() as r">
+            <p *ngIf="!r.primeiraVez" class="text-sm mb-4">Você já tinha concluído esta lição: refazer é treino e não paga XP nem moedas de novo.</p>
+            <dl class="grid grid-cols-3 max-w-md mx-auto mb-6 border-[3px] border-fq-tinta divide-x-[3px] divide-fq-tinta bg-fq-creme">
+              <div class="p-3 lg:p-4">
+                <dt class="text-sm font-bold flex items-center justify-center gap-1"><img src="/pixel/icone_raio.png" alt="" class="w-4 h-4 object-contain">XP</dt>
+                <dd class="text-2xl font-bold tabular-nums mt-1">+{{ r.xpGanho }}</dd>
+              </div>
+              <div class="p-3 lg:p-4">
+                <dt class="text-sm font-bold flex items-center justify-center gap-1"><img src="/pixel/icone_moeda.png" alt="" class="w-4 h-4 object-contain">Moedas</dt>
+                <dd class="text-2xl font-bold tabular-nums mt-1">+{{ r.moedasGanhas }}</dd>
+              </div>
+              <div class="p-3 lg:p-4">
+                <dt class="text-sm font-bold flex items-center justify-center gap-1"><img src="/pixel/icone_fogo.png" alt="" class="w-4 h-4 object-contain">Ofensiva</dt>
+                <dd class="text-2xl font-bold tabular-nums mt-1">{{ r.ofensivaAtual }} <span class="text-sm">{{ r.ofensivaAtual === 1 ? 'dia' : 'dias' }}</span></dd>
+              </div>
+            </dl>
+
+            <div *ngIf="r.trofeusNovos.length" class="mb-4">
+              <p class="font-pixel text-lg font-bold mb-2">Troféus novos</p>
+              <ul class="flex flex-wrap justify-center gap-2">
+                <li *ngFor="let t of r.trofeusNovos" class="inline-flex items-center gap-1.5 text-sm font-bold border-2 border-fq-tinta bg-fq-moeda px-3 py-1"><img src="/pixel/icone_trofeu.png" alt="" class="w-4 h-4 object-contain">{{ nomeTrofeu(t) }}</li>
+              </ul>
+            </div>
+
+            <div *ngIf="r.missoesCumpridas.length" class="mb-6">
+              <p class="font-pixel text-lg font-bold mb-2">Missões cumpridas</p>
+              <ul class="flex flex-wrap justify-center gap-2">
+                <li *ngFor="let m of r.missoesCumpridas" class="inline-flex items-center gap-1.5 text-sm font-bold border-2 border-fq-tinta bg-fq-ceu px-3 py-1"><img src="/pixel/icone_missoes.png" alt="" class="w-4 h-4 object-contain">{{ m }}</li>
+              </ul>
+            </div>
+          </ng-container>
+
+          <button (click)="finalizarEvolucao()" class="fq-botao w-full sm:w-auto min-h-[52px] px-10 font-sans text-xl font-bold">Voltar ao mapa</button>
+        </section>
       </div>
 
     </div><!-- /licaoAtiva -->
 
     <!-- Confirmar saída (prevenção de erro) -->
-    <div *ngIf="confirmarSaida()" class="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center p-4" (click)="confirmarSaida.set(false)">
+    <div *ngIf="confirmarSaida()" class="fixed inset-0 z-[60] bg-fq-tinta/60 flex items-end sm:items-center justify-center p-4" (click)="confirmarSaida.set(false)">
       <div role="alertdialog" aria-modal="true" aria-labelledby="titulo-sair" (click)="$event.stopPropagation()"
-           class="w-full max-w-sm bg-slate-800 border border-slate-600 rounded-3xl p-6 shadow-2xl animate-fade-in">
-        <h3 id="titulo-sair" class="text-lg font-bold text-white mb-2">Sair da lição?</h3>
-        <p class="text-sm text-slate-400 mb-5">As respostas desta lição não ficam salvas e você vai ter que começar de novo. As vidas que você perdeu continuam perdidas.</p>
+           class="w-full max-w-sm fq-papel text-fq-tinta p-6 animate-fade-in">
+        <h3 id="titulo-sair" class="font-pixel text-2xl font-bold mb-2">Sair da lição?</h3>
+        <p class="text-base mb-5">As respostas desta lição não ficam salvas e você vai ter que começar de novo. As vidas que você perdeu continuam perdidas.</p>
         <div class="flex flex-col gap-3">
-          <button (click)="confirmarSaida.set(false)" class="btn-3d min-h-[48px] bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold rounded-xl">Continuar a lição</button>
-          <button (click)="sairLicao()" class="min-h-[48px] border border-red-500/40 text-red-300 hover:bg-red-500/10 font-bold rounded-xl">Sair mesmo assim</button>
+          <button (click)="confirmarSaida.set(false)" class="fq-botao min-h-[52px] font-sans text-lg font-bold">Continuar a lição</button>
+          <button (click)="sairLicao()" class="min-h-[52px] font-bold border-[3px] border-fq-rosa-escura text-fq-rosa-escura bg-fq-papel hover:bg-[#fbe3e6]">Sair mesmo assim</button>
         </div>
       </div>
     </div>
