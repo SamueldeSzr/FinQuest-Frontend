@@ -16,6 +16,13 @@ export interface TrilhaDoJogador {
   totalLicoes: number;
 }
 
+/** POST /questoes/{id}/conferir */
+export interface RespostaConferida {
+  correta: boolean;
+  respostaCorreta: string;   // letra: "A", "B", "C" ou "D"
+  vidas?: EstadoVidas;       // só vem quando errou (a vida já foi descontada)
+}
+
 /** GET /niveis/mapa/{id}: uma lição do mapa, já com termos e questões */
 export interface LicaoDoMapa {
   id: number;
@@ -145,6 +152,11 @@ export class GamificacaoService {
 
   vidas(jogadorId: number): Observable<EstadoVidas> {
     return this.http.get<EstadoVidas>(`${this.api}/jogadores/${jogadorId}/vidas`);
+  }
+
+  /** POST /questoes/{id}/conferir: o back confere (o gabarito não vem mais pro navegador). Errar já tira 1 vida lá. */
+  conferirResposta(jogadorId: number, questaoId: number, resposta: string): Observable<RespostaConferida> {
+    return this.http.post<RespostaConferida>(`${this.api}/questoes/${questaoId}/conferir`, { jogadorId, resposta });
   }
 
   perderVida(jogadorId: number): Observable<EstadoVidas> {

@@ -217,13 +217,13 @@
             <div class="space-y-3">
               <button *ngFor="let alt of questaoAtual()?.alternativas; let i = index"
                 (click)="selecionarAlternativa(i)"
-                [disabled]="feedback() !== null"
+                [disabled]="feedback() !== null || conferindo()"
                 [attr.aria-pressed]="resposta() === i"
                 class="w-full text-left min-h-[56px] p-3 lg:p-4 border-[3px] transition-colors flex items-center gap-3"
                 [ngClass]="classeAlternativa(i)">
                 <span class="w-9 h-9 flex items-center justify-center font-bold text-base shrink-0 border-2 border-fq-tinta" [ngClass]="classeLetra(i)">{{ ['A','B','C','D'][i] }}</span>
                 <span class="text-base leading-snug">{{ alt }}</span>
-                <svg *ngIf="feedback() !== null && i === questaoAtual()?.respostaCorreta" class="w-5 h-5 ml-auto shrink-0 text-fq-grama-funda" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
+                <svg *ngIf="feedback() !== null && i === certa()" class="w-5 h-5 ml-auto shrink-0 text-fq-grama-funda" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
                 <svg *ngIf="feedback() === 'incorreta' && resposta() === i" class="w-5 h-5 ml-auto shrink-0 text-fq-rosa-escura" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
               </button>
             </div>
@@ -235,10 +235,12 @@
               {{ feedback() === 'correta' ? 'Resposta certa!' : 'Não foi dessa vez. A certa está marcada em verde. Você perdeu 1 vida.' }}
             </div>
 
+            <p *ngIf="erroResposta()" role="alert" class="mt-5 border-[3px] border-fq-rosa-escura bg-[#fbe3e6] text-fq-rosa-escura px-4 py-3 text-base font-bold">{{ erroResposta() }}</p>
+
             <div class="flex justify-end pt-5 mt-5 border-t-[3px] border-fq-tinta">
-              <button *ngIf="feedback() === null" (click)="confirmarResposta()" [disabled]="resposta() === null"
+              <button *ngIf="feedback() === null" (click)="confirmarResposta()" [disabled]="resposta() === null || conferindo()"
                 class="fq-botao w-full sm:w-auto min-h-[52px] px-8 font-sans text-lg font-bold disabled:bg-gray-200 disabled:text-fq-tinta-suave disabled:shadow-none disabled:cursor-not-allowed disabled:translate-y-0">
-                {{ resposta() === null ? 'Escolha uma alternativa' : 'Confirmar' }}
+                {{ resposta() === null ? 'Escolha uma alternativa' : conferindo() ? 'Conferindo...' : 'Confirmar' }}
               </button>
               <button *ngIf="feedback() !== null" (click)="proximaQuestao()"
                 class="fq-botao w-full sm:w-auto min-h-[52px] px-8 font-sans text-lg font-bold inline-flex items-center justify-center gap-2">

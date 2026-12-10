@@ -12,6 +12,7 @@ import { environment } from '../../../environments/environment';
 import { GamificacaoService, EstadoVidas, ResultadoLicao, TrilhaDoJogador, ProgressoLicao } from '../../services/gamificacao.service';
 
 interface Termo    { id: number; nome: string; definicao: string; exemplo?: string; ordem: number; }
+// respostaCorreta: índice da certa. -1 = o back não manda o gabarito (o normal agora): quem confere é POST /questoes/{id}/conferir
 interface Questao  { idQuestao: number; enunciado: string; alternativas: string[]; respostaCorreta: number; }
 interface Licao    { idLicao: number; titulo: string; conteudo: string; recompensaXP: number; recompensaCredito: number; concluida: boolean; questoes: Questao[]; termos: Termo[]; }
 // liberada/concluidas/total vêm do back (GET /niveis/jogador/{id}): a trilha abre quando a anterior é concluída
@@ -38,6 +39,8 @@ const ENFEITES = ['arvore', 'cofrinho', 'moita', 'banco', 'moedas', 'casa', 'pla
 const LARGURA_MAPA = 320;
 const LARGURA_LARGA = 900;          // menor que a tela: o SVG escala e tudo fica maior
 const COLUNAS = [160, 240, 160, 80];          // zigue-zague do caminho
+
+const LETRAS = ['A', 'B', 'C', 'D'];
 
 @Component({
   selector: 'app-trilhas',
@@ -66,6 +69,9 @@ export class Trilhas implements OnInit, OnDestroy {
   resposta       = signal<number | null>(null);
   feedback       = signal<'correta' | 'incorreta' | null>(null);
   acertos        = signal(0);
+  certa          = signal<number | null>(null);   // índice da alternativa certa, revelado depois de responder
+  conferindo     = signal(false);                 // esperando o back conferir a resposta
+  erroResposta   = signal('');
 
   // Vidas reais do jogador (back): errar gasta 1, recarregam com o tempo, dá pra comprar com moedas
   estadoVidas    = signal<EstadoVidas | null>(null);
@@ -501,6 +507,8 @@ export class Trilhas implements OnInit, OnDestroy {
     this.acertos.set(0);
     this.resposta.set(null);
     this.feedback.set(null);
+    this.certa.set(null);
+    this.erroResposta.set('');
     this.resultado.set(null);
     this.erroConclusao.set('');
     this.semVidas.set(false);
@@ -530,6 +538,8 @@ export class Trilhas implements OnInit, OnDestroy {
     this.acertos.set(0);
     this.resposta.set(null);
     this.feedback.set(null);
+    this.certa.set(null);
+    this.erroResposta.set('');
     this.fase.set('quiz');
   }
 
@@ -541,19 +551,47 @@ export class Trilhas implements OnInit, OnDestroy {
 
   confirmarResposta() {
     const sel = this.resposta();
-    if (sel === null) return;
     const q = this.questaoAtual();
-    if (sel === q?.respostaCorreta) {
-      this.feedback.set('correta');
-      this.acertos.update(a => a + 1);
-    } else {
-      this.feedback.set('incorreta');
-      // Errar gasta 1 vida de verdade no back
-      this.gamificacao.perderVida(this.authService.getJogadorId()).subscribe({
-        next: v => { this.estadoVidas.set(v); this.gamificacao.notificarVidas(v); },
-        error: () => {}
-      });
+    if (sel === null || !q || this.conferindo()) return;
+    // Back antigo ainda mandava o gabarito: confere aqui mesmo (só enquanto o deploy novo do back não sai)
+    if (q.respostaCorreta >= 0) {
+      this.mostrarResultado(sel === q.respostaCorreta, q.respostaCorreta);
+      if (sel !== q.respostaCorreta) {
+        this.gamificacao.perderVida(this.authService.getJogadorId()).subscribe({
+          next: v => { this.estadoVidas.set(v); this.gamificacao.notificarVidas(v); },
+          error: () => {}
+        });
+      }
+      return;
     }
+    this.conferindo.set(true);
+    this.erroResposta.set('');
+    this.gamificacao.conferirResposta(this.authService.getJogadorId(), q.idQuestao, LETRAS[sel]).subscribe({
+      next: r => {
+        this.conferindo.set(false);
+        // Errar já gastou 1 vida no back
+        if (r.vidas) { this.estadoVidas.set(r.vidas); this.gamificacao.notificarVidas(r.vidas); }
+        this.mostrarResultado(r.correta, LETRAS.indexOf(r.respostaCorreta));
+      },
+      error: e => {
+        this.conferindo.set(false);
+        if (e?.status === 409) {
+          // Sem vidas: relê as vidas pra mostrar o tempo da recarga e a opção de comprar
+          this.gamificacao.vidas(this.authService.getJogadorId()).subscribe({
+            next: v => { this.estadoVidas.set(v); this.gamificacao.notificarVidas(v); }, error: () => {}
+          });
+          this.semVidas.set(true);
+          return;
+        }
+        this.erroResposta.set(e?.error?.erro ?? 'Não deu pra conferir a resposta agora. Tente de novo.');
+      }
+    });
+  }
+
+  private mostrarResultado(correta: boolean, certa: number) {
+    this.certa.set(certa);
+    this.feedback.set(correta ? 'correta' : 'incorreta');
+    if (correta) this.acertos.update(a => a + 1);
   }
 
   proximaQuestao() {
@@ -568,6 +606,8 @@ export class Trilhas implements OnInit, OnDestroy {
       this.questaoIndex.set(next);
       this.resposta.set(null);
       this.feedback.set(null);
+    this.certa.set(null);
+    this.erroResposta.set('');
     } else {
       this.concluir();
     }
@@ -640,7 +680,7 @@ export class Trilhas implements OnInit, OnDestroy {
   /** Cores da alternativa. Semiótica fixa no app inteiro: azul = escolhida, verde = certa, vermelho = errada */
   // Cores do quiz (mundo álbum): azul céu = escolhida, verde = certa, rosa = errada. Sempre com ✓/✗ junto (não só cor).
   classeAlternativa(i: number): string {
-    const fb = this.feedback(), sel = this.resposta(), certa = this.questaoAtual()?.respostaCorreta;
+    const fb = this.feedback(), sel = this.resposta(), certa = this.certa();
     if (fb === null) return sel === i ? 'border-fq-tinta bg-fq-ceu font-bold' : 'border-fq-tinta bg-white hover:bg-fq-creme';
     if (i === certa) return 'border-fq-grama-funda bg-[#e3f5cf] font-bold';
     if (fb === 'incorreta' && i === sel) return 'border-fq-rosa-escura bg-[#fbe3e6]';
@@ -648,7 +688,7 @@ export class Trilhas implements OnInit, OnDestroy {
   }
 
   classeLetra(i: number): string {
-    const fb = this.feedback(), sel = this.resposta(), certa = this.questaoAtual()?.respostaCorreta;
+    const fb = this.feedback(), sel = this.resposta(), certa = this.certa();
     if (fb === null) return sel === i ? 'bg-fq-papel' : 'bg-fq-creme';
     if (i === certa) return 'bg-fq-grama';
     if (fb === 'incorreta' && i === sel) return 'bg-fq-rosa text-white';
