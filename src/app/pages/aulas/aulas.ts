@@ -39,6 +39,41 @@ export class Aulas implements OnInit {
   readonly totalAulas = computed(() => this.trilhas().reduce((n, t) => n + t.aulas.length, 0));
 
   ngOnInit() {
+    // Tudo numa chamada só (GET /niveis/mapa). Se o back ainda não tiver essa rota, usa o jeito antigo.
+    this.gamificacao.mapa(this.auth.getJogadorId()).subscribe({
+      next: mapa => {
+        this.trilhas.set(mapa
+          .map(t => this.trilhaAulas(t, t.licoes, t.liberada, t.licoes.map(l => [l.id, l.termos] as [number, any[]]),
+                                     new Set(t.licoes.filter(l => l.concluida).map(l => l.id))))
+          .sort((a, b) => a.numero - b.numero));
+        this.carregando.set(false);
+      },
+      error: () => this.carregarLicaoPorLicao()
+    });
+  }
+
+  private trilhaAulas(n: any, licoes: any[], liberada: boolean, termosPorLicao: [number, any[]][], feitas: Set<number>): TrilhaAulas {
+    const termos: Record<number, any[]> = Object.fromEntries(termosPorLicao);
+    return {
+      numero: n.numeroNivel,
+      titulo: n.titulo,
+      liberada,
+      aulas: licoes.filter((l: any) => l.nivelId === n.id)
+        .sort((a: any, b: any) => (a.ordemNoNivel ?? 0) - (b.ordemNoNivel ?? 0))
+        .map((l: any) => ({
+          id: l.id,
+          titulo: l.titulo,
+          conteudo: l.conteudo ?? '',
+          termos: [...(termos[l.id] ?? [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
+            .map(t => ({ nome: t.nome, definicao: t.definicao, exemplo: t.exemplo ?? null })),
+          feita: feitas.has(l.id),
+          secoes: Math.max(1, ((l.conteudo ?? '').match(/^##[ \t]+/gm) ?? []).length),
+        }))
+    };
+  }
+
+  /** Jeito antigo (uma requisição de termos por lição): só como reserva. */
+  private carregarLicaoPorLicao() {
     const id = this.auth.getJogadorId();
     forkJoin({
       niveis:  this.http.get<any[]>(`${this.api}/niveis/listar`),
@@ -55,22 +90,8 @@ export class Aulas implements OnInit {
           const porId: Record<number, TrilhaDoJogador> = {};
           estado.forEach(t => porId[t.id] = t);
           this.trilhas.set(niveis
-            .map((n: any) => ({
-              numero: n.numeroNivel,
-              titulo: n.titulo,
-              liberada: porId[n.id]?.liberada ?? n.numeroNivel === 1,
-              aulas: licoes.filter((l: any) => l.nivelId === n.id)
-                .sort((a: any, b: any) => (a.ordemNoNivel ?? 0) - (b.ordemNoNivel ?? 0))
-                .map((l: any) => ({
-                  id: l.id,
-                  titulo: l.titulo,
-                  conteudo: l.conteudo ?? '',
-                  termos: ((termos[l.id] ?? []) as any[]).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
-                    .map(t => ({ nome: t.nome, definicao: t.definicao, exemplo: t.exemplo ?? null })),
-                  feita: feitas.has(l.id),
-                  secoes: Math.max(1, ((l.conteudo ?? '').match(/^##[ \t]+/gm) ?? []).length),
-                }))
-            }))
+            .map((n: any) => this.trilhaAulas(n, licoes, porId[n.id]?.liberada ?? n.numeroNivel === 1,
+                                              Object.entries(termos).map(([k, v]) => [Number(k), v as any[]]), feitas))
             .sort((a: TrilhaAulas, b: TrilhaAulas) => a.numero - b.numero));
           this.carregando.set(false);
         });

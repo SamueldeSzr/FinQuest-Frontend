@@ -245,7 +245,36 @@ export class Trilhas implements OnInit, OnDestroy {
     this.telaLarga?.removeEventListener('change', this.aoMudarTela);
   }
 
+  /**
+   * Mapa inteiro numa chamada só (GET /niveis/mapa): trilhas, lições, termos, questões e o que já foi concluído.
+   * Se o back ainda não tiver essa rota (deploy do back atrasado), cai no jeito antigo, lição por lição.
+   */
   carregarDados() {
+    const jogadorId = this.authService.getJogadorId();
+    forkJoin({
+      mapa:    this.gamificacao.mapa(jogadorId),
+      vidas:   this.gamificacao.vidas(jogadorId).pipe(catchError(() => of(null))),
+      trofeus: this.gamificacao.catalogoTrofeus(jogadorId).pipe(catchError(() => of([])))
+    }).subscribe({
+      next: ({ mapa, vidas, trofeus }) => {
+        this.estadoVidas.set(vidas);
+        this.gamificacao.notificarVidas(vidas);
+        trofeus.forEach(t => this.nomesTrofeus[t.codigo] = t.titulo);
+        const licoes = mapa.flatMap(t => t.licoes);
+        const questoes: Record<number, any[]> = {};
+        const termos: Record<number, any[]> = {};
+        licoes.forEach(l => { questoes[l.id] = l.questoes; termos[l.id] = l.termos; });
+        const estado: Record<number, TrilhaDoJogador> = {};
+        mapa.forEach(t => estado[t.id] = t);
+        const concluidas = new Set(licoes.filter(l => l.concluida).map(l => l.id));
+        this.montar(mapa, licoes, questoes, termos, estado, concluidas);
+      },
+      error: () => this.carregarDadosLicaoPorLicao()
+    });
+  }
+
+  /** Jeito antigo (uma requisição de questões e uma de termos por lição): só como reserva. */
+  private carregarDadosLicaoPorLicao() {
     const jogadorId = this.authService.getJogadorId();
     forkJoin({
       niveis:   this.http.get<any[]>(`${this.apiUrl}/niveis/listar`),

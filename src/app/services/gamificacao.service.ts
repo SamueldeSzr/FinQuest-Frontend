@@ -16,6 +16,25 @@ export interface TrilhaDoJogador {
   totalLicoes: number;
 }
 
+/** GET /niveis/mapa/{id}: uma lição do mapa, já com termos e questões */
+export interface LicaoDoMapa {
+  id: number;
+  nivelId: number;
+  ordemNoNivel: number;
+  titulo: string;
+  conteudo: string;
+  xpRecompensa: number;
+  moedaRecompensa: number;
+  concluida: boolean;
+  termos: any[];
+  questoes: any[];
+}
+
+/** GET /niveis/mapa/{id}: trilha com as lições dentro (tudo que o mapa e as aulas precisam numa chamada só) */
+export interface TrilhaDoMapa extends TrilhaDoJogador {
+  licoes: LicaoDoMapa[];
+}
+
 /** GET /progresso/jogador/{id} */
 export interface ProgressoLicao {
   id: number;
@@ -113,6 +132,11 @@ export class GamificacaoService {
 
   trilhas(jogadorId: number): Observable<TrilhaDoJogador[]> {
     return this.http.get<TrilhaDoJogador[]>(`${this.api}/niveis/jogador/${jogadorId}`);
+  }
+
+  /** Trilhas + lições + termos + questões numa chamada só (antes eram ~50 requisições). */
+  mapa(jogadorId: number): Observable<TrilhaDoMapa[]> {
+    return this.http.get<TrilhaDoMapa[]>(`${this.api}/niveis/mapa/${jogadorId}`);
   }
 
   progresso(jogadorId: number): Observable<ProgressoLicao[]> {

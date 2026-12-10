@@ -2,35 +2,26 @@ import { Router, Routes } from '@angular/router';
 import { inject } from '@angular/core';
 import { BoasVindas } from './pages/boas-vindas/boas-vindas';
 import { Login } from './pages/login/login';
-import { Cadastro } from './pages/cadastro/cadastro';
-import { DashboardComponent } from './pages/dashboard/dashboard';
-import { Trilhas } from './pages/trilhas/trilhas';
-import { Conquistas } from './pages/conquistas/conquistas';
-import { Objetivos } from './pages/objetivos/objetivos';
-import { Mentor } from './pages/mentor/mentor';
-import { Privacidade } from './pages/privacidade/privacidade';
-import { Ranking } from './pages/ranking/ranking';
-import { Missoes } from './pages/missoes/missoes';
-import { Simulador } from './pages/simulador/simulador';
-import { Aulas } from './pages/aulas/aulas';
 import { authGuard } from './guards/auth.guard';
 
+// Telas de dentro do app carregam só quando abertas (lazy): o primeiro carregamento baixa bem menos JS.
+// Boas-vindas e login ficam no pacote inicial porque são a porta de entrada.
 export const routes: Routes = [
   { path: 'login',     component: Login },
-  { path: 'cadastro',  component: Cadastro },
-  { path: 'privacidade', component: Privacidade },
-  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
-  { path: 'trilhas',   component: Trilhas,            canActivate: [authGuard] },
-  { path: 'conquistas',component: Conquistas,         canActivate: [authGuard] },
-  { path: 'objetivos', component: Objetivos,          canActivate: [authGuard] },
-  { path: 'mentor',    component: Mentor,             canActivate: [authGuard] },
+  { path: 'cadastro',  loadComponent: () => import('./pages/cadastro/cadastro').then(m => m.Cadastro) },
+  { path: 'privacidade', loadComponent: () => import('./pages/privacidade/privacidade').then(m => m.Privacidade) },
+  { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.DashboardComponent), canActivate: [authGuard] },
+  { path: 'trilhas',   loadComponent: () => import('./pages/trilhas/trilhas').then(m => m.Trilhas),            canActivate: [authGuard] },
+  { path: 'conquistas',loadComponent: () => import('./pages/conquistas/conquistas').then(m => m.Conquistas),         canActivate: [authGuard] },
+  { path: 'objetivos', loadComponent: () => import('./pages/objetivos/objetivos').then(m => m.Objetivos),          canActivate: [authGuard] },
+  { path: 'mentor',    loadComponent: () => import('./pages/mentor/mentor').then(m => m.Mentor),             canActivate: [authGuard] },
   // O quiz é um só (o da lição, no mapa): o antigo "simulados" tinha outra mecânica e outro resultado (heurística 4).
   // Link velho continua funcionando: cai direto na lição pedida.
   { path: 'simulados/:licaoId', redirectTo: r => inject(Router).createUrlTree(['/trilhas'], { queryParams: { licao: r.params['licaoId'] } }) },
-  { path: 'missoes',   component: Missoes,            canActivate: [authGuard] },
-  { path: 'aulas',     component: Aulas,              canActivate: [authGuard] },
-  { path: 'simulador', component: Simulador,          canActivate: [authGuard] },
-  { path: 'ranking',   component: Ranking,            canActivate: [authGuard] },
+  { path: 'missoes',   loadComponent: () => import('./pages/missoes/missoes').then(m => m.Missoes),            canActivate: [authGuard] },
+  { path: 'aulas',     loadComponent: () => import('./pages/aulas/aulas').then(m => m.Aulas),              canActivate: [authGuard] },
+  { path: 'simulador', loadComponent: () => import('./pages/simulador/simulador').then(m => m.Simulador),          canActivate: [authGuard] },
+  { path: 'ranking',   loadComponent: () => import('./pages/ranking/ranking').then(m => m.Ranking),            canActivate: [authGuard] },
   // Porta de entrada: só a paisagem e os botões Criar conta / Já tenho conta
   { path: '',          component: BoasVindas, pathMatch: 'full' },
   { path: '**',        redirectTo: '' }
