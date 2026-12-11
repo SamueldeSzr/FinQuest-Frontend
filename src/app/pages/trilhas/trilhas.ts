@@ -9,11 +9,15 @@ import { AulaPaginas } from '../../components/aula-paginas/aula-paginas';
 import { AuthService } from '../../services/auth.service';
 import { JogadorService } from '../../services/jogador.service';
 import { environment } from '../../../environments/environment';
-import { GamificacaoService, EstadoVidas, ResultadoLicao, TrilhaDoJogador, ProgressoLicao } from '../../services/gamificacao.service';
+import { GamificacaoService, EstadoVidas, ResultadoLicao, TrilhaDoJogador, ProgressoLicao, ItemConferido } from '../../services/gamificacao.service';
 
 interface Termo    { id: number; nome: string; definicao: string; exemplo?: string; ordem: number; }
 // respostaCorreta: índice da certa. -1 = o back não manda o gabarito (o normal agora): quem confere é POST /questoes/{id}/conferir
-interface Questao  { idQuestao: number; enunciado: string; alternativas: string[]; respostaCorreta: number; }
+// tipo: escolha (A a D), golpe (cada item é uma mensagem: golpe ou seguro), ordenar (pôr os itens em ordem), calcular (digita o valor).
+// alternativas: as alternativas, as mensagens ou os itens a ordenar. dados: extras do tipo (rótulos do ordenar, prefixo do calcular).
+type TipoQuestao = 'escolha' | 'golpe' | 'ordenar' | 'calcular';
+interface DadosQuestao { topo?: string; base?: string; prefixo?: string; sufixo?: string; }
+interface Questao  { idQuestao: number; tipo: TipoQuestao; enunciado: string; alternativas: string[]; respostaCorreta: number; dados: DadosQuestao; }
 interface Licao    { idLicao: number; titulo: string; conteudo: string; recompensaXP: number; recompensaCredito: number; concluida: boolean; questoes: Questao[]; termos: Termo[]; }
 // liberada/concluidas/total vêm do back (GET /niveis/jogador/{id}): a trilha abre quando a anterior é concluída
 interface Nivel    { numNivel: number; titulo: string; liberada: boolean; concluidas: number; total: number; licoes: Licao[]; }
@@ -78,6 +82,14 @@ export class Trilhas implements OnInit, OnDestroy {
   certa          = signal<number | null>(null);   // índice da alternativa certa, revelado depois de responder
   conferindo     = signal(false);                 // esperando o back conferir a resposta
   erroResposta   = signal('');
+
+  // Novos tipos de questão
+  ordemItens     = signal<number[]>([]);          // golpe: ordem das mensagens na tela; ordenar: a ordem que o jogador montou
+  golpeResp      = signal<('G' | 'S' | null)[]>([]); // golpe: G ou S por mensagem, no índice original
+  valorDigitado  = signal('');                    // calcular
+  itensConferidos = signal<ItemConferido[] | null>(null); // golpe/ordenar: o que o back devolveu, item por item
+  valorCerto     = signal<string | null>(null);   // calcular: o valor certo, revelado depois de responder
+  arrastando     = signal<number | null>(null);   // ordenar: posição do item sendo arrastado (mouse)
 
   // Vidas reais do jogador (back): errar gasta 1, recarregam com o tempo, dá pra comprar com moedas
   estadoVidas    = signal<EstadoVidas | null>(null);
@@ -232,6 +244,24 @@ export class Trilhas implements OnInit, OnDestroy {
     return q ? this.ordemAlt().filter(i => i < q.alternativas.length).map(i => q.alternativas[i]) : [];
   });
 
+  tipoAtual = computed<TipoQuestao>(() => this.questaoAtual()?.tipo ?? 'escolha');
+
+  /** Dá pra confirmar: escolheu a alternativa, classificou todas as mensagens ou digitou um valor */
+  podeConfirmar = computed(() => {
+    switch (this.tipoAtual()) {
+      case 'golpe':    return this.golpeResp().length > 0 && this.golpeResp().every(x => x !== null);
+      case 'ordenar':  return this.ordemItens().length > 0;
+      case 'calcular': return this.valorDigitado().trim().length > 0;
+      default:         return this.resposta() !== null;
+    }
+  });
+
+  textoConfirmar = computed(() => {
+    if (this.conferindo()) return 'Conferindo...';
+    if (this.podeConfirmar()) return 'Confirmar';
+    return ({ golpe: 'Classifique todas as mensagens', calcular: 'Digite o valor', ordenar: 'Confirmar', escolha: 'Escolha uma alternativa' } as Record<TipoQuestao, string>)[this.tipoAtual()];
+  });
+
   /** Já passou da primeira rodada: agora são as questões erradas voltando */
   emRevisao = computed(() => this.questaoIndex() >= (this.licaoAtiva()?.questoes.length ?? 0));
   faltamNaRevisao = computed(() => this.fila().length - this.questaoIndex());
@@ -365,9 +395,11 @@ export class Trilhas implements OnInit, OnDestroy {
         })),
         questoes: (qPorLicao[l.id] ?? []).map((q: any) => ({
           idQuestao:       q.id,
+          tipo:            (['golpe', 'ordenar', 'calcular'].includes(q.tipo) ? q.tipo : 'escolha') as TipoQuestao,
           enunciado:       q.enunciado,
           alternativas:    [q.alternativaA, q.alternativaB, q.alternativaC, q.alternativaD].filter(Boolean),
-          respostaCorreta: ['A','B','C','D'].indexOf(q.respostaCorreta)
+          respostaCorreta: ['A','B','C','D'].indexOf(q.respostaCorreta),
+          dados:           this.lerDados(q.dados)
         }))
       }))
     }));
@@ -375,6 +407,11 @@ export class Trilhas implements OnInit, OnDestroy {
     this.niveis.set(niveis);
     this.carregando.set(false);
     this.posicionarPersonagem();
+  }
+
+  private lerDados(texto: any): DadosQuestao {
+    if (!texto) return {};
+    try { return typeof texto === 'string' ? JSON.parse(texto) : texto; } catch { return {}; }
   }
 
   // ── Mapa: personagem ─────────────────────────────────────────────────────
@@ -568,6 +605,83 @@ export class Trilhas implements OnInit, OnDestroy {
     this.ordemAlt.set([0, 1, 2, 3]);
     this.explicacao.set(null);
     this.explicacaoCerta.set(null);
+    this.prepararTipo(false);
+  }
+
+  /** Zera o que é de cada tipo de questão. Na revisão (e sempre no ordenar) os itens vêm embaralhados. */
+  private prepararTipo(revisao: boolean) {
+    const q = this.questaoAtual();
+    const n = q && q.tipo !== 'escolha' ? q.alternativas.length : 0;
+    const base = Array.from({ length: n }, (_, i) => i);
+    let ordem = base;
+    if (q?.tipo === 'ordenar' || (q?.tipo === 'golpe' && revisao)) {
+      // Embaralha até sair diferente da ordem do arquivo (a do arquivo pode ser justo a certa)
+      for (let t = 0; t < 10 && n > 1 && ordem.every((x, i) => x === base[i]); t++) ordem = this.embaralhar(n);
+    }
+    this.ordemItens.set(ordem);
+    this.golpeResp.set(Array(n).fill(null));
+    this.valorDigitado.set('');
+    this.itensConferidos.set(null);
+    this.valorCerto.set(null);
+    this.arrastando.set(null);
+  }
+
+  // ── Golpe ou não? ──
+  classificar(original: number, v: 'G' | 'S') {
+    if (this.feedback() !== null || this.conferindo()) return;
+    this.golpeResp.update(r => r.map((x, i) => i === original ? v : x));
+  }
+
+  /** Resultado de uma mensagem depois de conferir (no índice original) */
+  itemGolpe(original: number): ItemConferido | undefined {
+    return this.itensConferidos()?.find(it => it.letra === LETRAS[original]);
+  }
+
+  // ── Ordenar ──
+  mover(pos: number, passo: number) {
+    if (this.feedback() !== null || this.conferindo()) return;
+    const destino = pos + passo;
+    const ordem = [...this.ordemItens()];
+    if (destino < 0 || destino >= ordem.length) return;
+    [ordem[pos], ordem[destino]] = [ordem[destino], ordem[pos]];
+    this.ordemItens.set(ordem);
+    // Mantém o foco no item que andou (teclado e leitor de tela)
+    setTimeout(() => document.getElementById(`ordenar-${destino}-${passo < 0 ? 'sobe' : 'desce'}`)?.focus());
+  }
+
+  // Arrastar com o mouse (no celular, as setas fazem o mesmo)
+  comecarArrastar(pos: number) { if (this.feedback() === null) this.arrastando.set(pos); }
+  soltarEm(pos: number) {
+    const de = this.arrastando();
+    this.arrastando.set(null);
+    if (de === null || de === pos || this.feedback() !== null) return;
+    const ordem = [...this.ordemItens()];
+    const [item] = ordem.splice(de, 1);
+    ordem.splice(pos, 0, item);
+    this.ordemItens.set(ordem);
+  }
+
+  /** "575" com prefixo "R$" vira "R$ 575"; "1210.5" vira "R$ 1.210,50" */
+  formatarValor(v: string | null): string {
+    const d = this.questaoAtual()?.dados ?? {};
+    const n = Number(v);
+    const num = v === null ? '' : isNaN(n) ? v
+      : n.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+    return [d.prefixo, num, d.sufixo].filter(Boolean).join(' ');
+  }
+
+  textoItem(letra: string): string {
+    return this.questaoAtual()?.alternativas[LETRAS.indexOf(letra)] ?? '';
+  }
+
+  /** Monta a resposta no formato que o back espera */
+  private respostaDoTipo(q: Questao): string {
+    switch (q.tipo) {
+      case 'golpe':    return this.golpeResp().join('');
+      case 'ordenar':  return this.ordemItens().map(i => LETRAS[i]).join('');
+      case 'calcular': return this.valorDigitado().trim();
+      default:         return LETRAS[this.original(this.resposta()!)];
+    }
   }
 
   /** i é a posição na tela; volta o índice original da alternativa */
@@ -581,10 +695,10 @@ export class Trilhas implements OnInit, OnDestroy {
   confirmarResposta() {
     const sel = this.resposta();
     const q = this.questaoAtual();
-    if (sel === null || !q || this.conferindo()) return;
-    const escolhida = this.original(sel);
+    if (!q || !this.podeConfirmar() || this.conferindo() || this.feedback() !== null) return;
+    const escolhida = sel === null ? -1 : this.original(sel);
     // Back antigo ainda mandava o gabarito: confere aqui mesmo (só enquanto o deploy novo do back não sai)
-    if (q.respostaCorreta >= 0) {
+    if (q.tipo === 'escolha' && q.respostaCorreta >= 0) {
       this.mostrarResultado(escolhida === q.respostaCorreta, q.respostaCorreta);
       if (escolhida !== q.respostaCorreta) {
         this.gamificacao.perderVida(this.authService.getJogadorId()).subscribe({
@@ -596,13 +710,20 @@ export class Trilhas implements OnInit, OnDestroy {
     }
     this.conferindo.set(true);
     this.erroResposta.set('');
-    this.gamificacao.conferirResposta(this.authService.getJogadorId(), q.idQuestao, LETRAS[escolhida], this.emRevisao()).subscribe({
+    this.gamificacao.conferirResposta(this.authService.getJogadorId(), q.idQuestao, this.respostaDoTipo(q), this.emRevisao()).subscribe({
       next: r => {
         this.conferindo.set(false);
         // Errar já gastou 1 vida no back
         if (r.vidas) { this.estadoVidas.set(r.vidas); this.gamificacao.notificarVidas(r.vidas); }
-        this.explicacao.set(r.explicacao ?? null);
-        this.explicacaoCerta.set(r.correta ? null : this.semIsso(r.explicacaoCorreta));
+        this.itensConferidos.set(r.itens ?? null);
+        if (q.tipo === 'calcular') {
+          this.valorCerto.set(r.respostaCorreta);
+          this.explicacao.set(r.explicacao ?? null);   // a conta resolvida
+          this.explicacaoCerta.set(null);
+        } else {
+          this.explicacao.set(r.explicacao ?? null);
+          this.explicacaoCerta.set(r.correta ? null : this.semIsso(r.explicacaoCorreta));
+        }
         this.mostrarResultado(r.correta, LETRAS.indexOf(r.respostaCorreta));
       },
       error: e => {
@@ -637,8 +758,8 @@ export class Trilhas implements OnInit, OnDestroy {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  private embaralhar(): number[] {
-    const a = [0, 1, 2, 3];
+  private embaralhar(n = 4): number[] {
+    const a = Array.from({ length: n }, (_, i) => i);
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
@@ -664,6 +785,7 @@ export class Trilhas implements OnInit, OnDestroy {
       this.explicacao.set(null);
       this.explicacaoCerta.set(null);
       this.erroResposta.set('');
+      this.prepararTipo(next >= l.questoes.length);
     } else {
       this.concluir();
     }
@@ -820,7 +942,7 @@ export class Trilhas implements OnInit, OnDestroy {
             { id: 2, nome: 'Liquidez', definicao: 'Facilidade com que um ativo pode ser convertido em dinheiro sem perda de valor.', exemplo: 'Dinheiro em conta corrente tem alta liquidez; um imóvel tem baixa liquidez.', ordem: 1 },
             { id: 3, nome: 'Orçamento Pessoal', definicao: 'Plano que organiza receitas e despesas para um período, ajudando a controlar o dinheiro.', exemplo: 'Anotar salário, aluguel, alimentação e separar o restante para poupança.', ordem: 2 }
           ],
-          questoes: [{ idQuestao: 1, enunciado: 'O que representa o conceito de "Reserva de Emergência"?', alternativas: ['Dinheiro para viagens.','Valor poupado para gastos imprevistos.','Limite do cartão de crédito.','Montante na bolsa de valores.'], respostaCorreta: 1 }]
+          questoes: [{ idQuestao: 1, tipo: 'escolha', dados: {}, enunciado: 'O que representa o conceito de "Reserva de Emergência"?', alternativas: ['Dinheiro para viagens.','Valor poupado para gastos imprevistos.','Limite do cartão de crédito.','Montante na bolsa de valores.'], respostaCorreta: 1 }]
         }
       ]
     }]);
