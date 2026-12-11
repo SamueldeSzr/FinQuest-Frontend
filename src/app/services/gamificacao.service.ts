@@ -23,6 +23,18 @@ export interface RespostaConferida {
   vidas?: EstadoVidas;       // só vem quando errou (a vida já foi descontada)
   explicacao?: string | null;        // por que a alternativa escolhida está certa ou errada
   explicacaoCorreta?: string | null; // por que a certa é a certa
+  // Tipos "golpe" e "ordenar": um por item, com a explicação e se o jogador acertou aquele item.
+  // golpe: na ordem A, B, C, D, com resposta/certa = "G" (golpe) ou "S" (seguro). ordenar: já na ordem certa.
+  itens?: ItemConferido[];
+}
+
+export interface ItemConferido {
+  letra: string;
+  acertou: boolean;
+  explicacao?: string | null;
+  resposta?: string;  // golpe
+  certa?: string;     // golpe
+  posicao?: number;   // ordenar
 }
 
 /** GET /niveis/mapa/{id}: uma lição do mapa, já com termos e questões */
@@ -159,6 +171,7 @@ export class GamificacaoService {
   /**
    * POST /questoes/{id}/conferir: o back confere (o gabarito não vem mais pro navegador). Errar já tira 1 vida lá.
    * revisao = true na rodada do fim da lição em que as erradas voltam: o erro continua contando, acertar só "corrige".
+   * resposta: escolha "B"; golpe "GSSG" (uma letra por mensagem, na ordem A a D); ordenar "CADB"; calcular o número digitado.
    */
   conferirResposta(jogadorId: number, questaoId: number, resposta: string, revisao = false): Observable<RespostaConferida> {
     return this.http.post<RespostaConferida>(`${this.api}/questoes/${questaoId}/conferir`, { jogadorId, resposta, revisao });

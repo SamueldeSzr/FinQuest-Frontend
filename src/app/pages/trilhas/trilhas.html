@@ -214,11 +214,114 @@
 
           <ng-container *ngIf="!semVidas()">
             <p *ngIf="emRevisao() && feedback() === null" class="mb-4 border-[3px] border-fq-tinta bg-fq-creme px-4 py-3 text-base">
-              <b>Essa você errou antes.</b> As alternativas mudaram de lugar. Pra concluir a lição, acerte cada questão que errou.
+              <b>Essa você errou antes.</b> <ng-container *ngIf="tipoAtual() !== 'calcular'">Os itens mudaram de lugar. </ng-container>Pra concluir a lição, acerte cada questão que errou.
+            </p>
+            <!-- Selo do tipo: avisa que a mecânica mudou antes de ler o enunciado -->
+            <p *ngIf="tipoAtual() !== 'escolha'" class="inline-flex items-center gap-1.5 mb-3 border-2 border-fq-tinta bg-fq-moeda px-2.5 py-0.5 text-sm font-bold">
+              {{ tipoAtual() === 'golpe' ? 'Golpe ou não?' : tipoAtual() === 'ordenar' ? 'Coloque em ordem' : 'Faça a conta' }}
             </p>
             <h3 class="font-sans text-xl lg:text-2xl font-bold mb-5 leading-snug">{{ questaoAtual()?.enunciado }}</h3>
 
-            <div class="space-y-3">
+            <ng-container [ngSwitch]="tipoAtual()">
+
+            <!-- ── Golpe ou não?: cada mensagem é golpe ou seguro ── -->
+            <ul *ngSwitchCase="'golpe'" class="space-y-3">
+              <li *ngFor="let i of ordemItens()" class="border-[3px] p-3 lg:p-4"
+                  [ngClass]="!itemGolpe(i) ? 'border-fq-tinta bg-white' : itemGolpe(i)!.acertou ? 'border-fq-grama-funda bg-[#e3f5cf]' : 'border-fq-rosa-escura bg-[#fbe3e6]'">
+                <p class="text-base leading-snug mb-3 flex items-start gap-2">
+                  <img src="/pixel/icone_missoes.png" alt="" class="w-5 h-5 object-contain mt-0.5 shrink-0">
+                  <span>{{ questaoAtual()?.alternativas?.[i] }}</span>
+                </p>
+                <div class="grid grid-cols-2 gap-2" role="group" [attr.aria-label]="'Mensagem ' + (i + 1) + ': golpe ou seguro?'">
+                  <button type="button" (click)="classificar(i, 'G')" [disabled]="feedback() !== null || conferindo()"
+                          [attr.aria-pressed]="golpeResp()[i] === 'G'"
+                          class="min-h-[48px] px-3 font-bold border-[3px] flex items-center justify-center gap-1.5"
+                          [ngClass]="golpeResp()[i] === 'G' ? 'border-fq-rosa-escura bg-fq-rosa text-white' : 'border-fq-tinta bg-white hover:bg-[#fbe3e6]'">
+                    <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v5H3zM3 6h2v2H3z"/></svg>
+                    Golpe
+                  </button>
+                  <button type="button" (click)="classificar(i, 'S')" [disabled]="feedback() !== null || conferindo()"
+                          [attr.aria-pressed]="golpeResp()[i] === 'S'"
+                          class="min-h-[48px] px-3 font-bold border-[3px] flex items-center justify-center gap-1.5"
+                          [ngClass]="golpeResp()[i] === 'S' ? 'border-fq-grama-funda bg-fq-grama' : 'border-fq-tinta bg-white hover:bg-[#e3f5cf]'">
+                    <svg class="w-4 h-4" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
+                    Seguro
+                  </button>
+                </div>
+                <p *ngIf="itemGolpe(i) as it" class="mt-3 text-base leading-snug text-fq-tinta">
+                  <b [class.text-fq-grama-funda]="it.acertou" [class.text-fq-rosa-escura]="!it.acertou">{{ it.acertou ? 'Acertou. ' : 'Errou. ' }}</b>{{ it.explicacao }}
+                </p>
+              </li>
+            </ul>
+
+            <!-- ── Ordenar: setas (celular e teclado) ou arrastar (mouse) ── -->
+            <div *ngSwitchCase="'ordenar'">
+              <ng-container *ngIf="!itensConferidos()">
+                <p class="text-sm font-bold mb-2 flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 -rotate-90" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
+                  {{ questaoAtual()?.dados?.topo || 'Primeiro' }}
+                </p>
+                <ol class="space-y-2" aria-label="Itens pra ordenar. Use os botões de subir e descer.">
+                  <li *ngFor="let i of ordemItens(); let pos = index; let ultimo = last"
+                      draggable="true" (dragstart)="comecarArrastar(pos)" (dragover)="$event.preventDefault()" (drop)="soltarEm(pos)" (dragend)="arrastando.set(null)"
+                      class="flex items-center gap-2 border-[3px] border-fq-tinta bg-white p-2 cursor-grab"
+                      [class.opacity-50]="arrastando() === pos">
+                    <span class="w-9 h-9 flex items-center justify-center font-bold text-base shrink-0 border-2 border-fq-tinta bg-fq-creme tabular-nums">{{ pos + 1 }}</span>
+                    <span class="flex-1 text-base leading-snug">{{ questaoAtual()?.alternativas?.[i] }}</span>
+                    <button type="button" [id]="'ordenar-' + pos + '-sobe'" (click)="mover(pos, -1)" [disabled]="pos === 0 || conferindo()"
+                            class="w-11 h-11 flex items-center justify-center border-2 border-fq-tinta bg-fq-creme hover:bg-fq-moeda disabled:opacity-30"
+                            [attr.aria-label]="'Subir ' + questaoAtual()?.alternativas?.[i]">
+                      <svg class="w-4 h-4 -rotate-90" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v1h1v1h1v1h1v0H5v1H4v1H3v1H2z"/></svg>
+                    </button>
+                    <button type="button" [id]="'ordenar-' + pos + '-desce'" (click)="mover(pos, 1)" [disabled]="ultimo || conferindo()"
+                            class="w-11 h-11 flex items-center justify-center border-2 border-fq-tinta bg-fq-creme hover:bg-fq-moeda disabled:opacity-30"
+                            [attr.aria-label]="'Descer ' + questaoAtual()?.alternativas?.[i]">
+                      <svg class="w-4 h-4 rotate-90" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1v1h1v1h1v1h1v0H5v1H4v1H3v1H2z"/></svg>
+                    </button>
+                  </li>
+                </ol>
+                <p class="text-sm font-bold mt-2 flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 rotate-90" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z"/></svg>
+                  {{ questaoAtual()?.dados?.base || 'Por último' }}
+                </p>
+              </ng-container>
+              <!-- Depois de conferir: a ordem certa, com o porquê de cada posição e ✓ onde o jogador acertou -->
+              <ng-container *ngIf="itensConferidos() as itens">
+                <p class="text-sm font-bold mb-2">Ordem certa ({{ questaoAtual()?.dados?.topo || 'primeiro' }} no alto):</p>
+                <ol class="space-y-2">
+                  <li *ngFor="let it of itens" class="flex items-start gap-2 border-[3px] p-2"
+                      [ngClass]="it.acertou ? 'border-fq-grama-funda bg-[#e3f5cf]' : 'border-fq-rosa-escura bg-[#fbe3e6]'">
+                    <span class="w-9 h-9 flex items-center justify-center font-bold text-base shrink-0 border-2 border-fq-tinta tabular-nums"
+                          [ngClass]="it.acertou ? 'bg-fq-grama' : 'bg-white'">{{ it.posicao }}</span>
+                    <span class="flex-1 text-base leading-snug">
+                      <b>{{ textoItem(it.letra) }}</b>
+                      <span class="sr-only">{{ it.acertou ? ' (você acertou a posição)' : ' (você pôs em outra posição)' }}</span>
+                      <span *ngIf="it.explicacao" class="block mt-1">{{ it.explicacao }}</span>
+                    </span>
+                    <svg *ngIf="it.acertou" class="w-5 h-5 shrink-0 mt-2 text-fq-grama-funda" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
+                    <svg *ngIf="!it.acertou" class="w-5 h-5 shrink-0 mt-2 text-fq-rosa-escura" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
+                  </li>
+                </ol>
+              </ng-container>
+            </div>
+
+            <!-- ── Calcular: digita o valor ── -->
+            <div *ngSwitchCase="'calcular'">
+              <label for="valor-calculo" class="block text-sm font-bold mb-2">Sua resposta</label>
+              <div class="flex items-stretch border-[3px] max-w-xs"
+                   [ngClass]="feedback() === null ? 'border-fq-tinta bg-white' : feedback() === 'correta' ? 'border-fq-grama-funda bg-[#e3f5cf]' : 'border-fq-rosa-escura bg-[#fbe3e6]'">
+                <span *ngIf="questaoAtual()?.dados?.prefixo" class="px-3 flex items-center font-bold text-xl border-r-[3px] border-fq-tinta bg-fq-creme">{{ questaoAtual()?.dados?.prefixo }}</span>
+                <input id="valor-calculo" type="text" inputmode="decimal" autocomplete="off" placeholder="0"
+                       [value]="valorDigitado()" (input)="valorDigitado.set($any($event.target).value)"
+                       (keydown.enter)="confirmarResposta()" [disabled]="feedback() !== null || conferindo()"
+                       class="flex-1 min-w-0 min-h-[56px] px-3 text-2xl font-bold tabular-nums bg-transparent outline-none">
+                <span *ngIf="questaoAtual()?.dados?.sufixo" class="px-3 flex items-center font-bold text-xl">{{ questaoAtual()?.dados?.sufixo }}</span>
+              </div>
+              <p *ngIf="feedback() === null" class="text-sm text-fq-tinta-suave mt-2">Digite só o número, por exemplo 1210 ou 1.210,50.</p>
+            </div>
+
+            <!-- ── Múltipla escolha (o tipo de sempre) ── -->
+            <div *ngSwitchDefault class="space-y-3">
               <button *ngFor="let alt of alternativasNaTela(); let i = index"
                 (click)="selecionarAlternativa(i)"
                 [disabled]="feedback() !== null || conferindo()"
@@ -231,6 +334,7 @@
                 <svg *ngIf="feedback() === 'incorreta' && resposta() === i" class="w-5 h-5 ml-auto shrink-0 text-fq-rosa-escura" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
               </button>
             </div>
+            </ng-container>
 
             <div *ngIf="feedback()" role="status" class="mt-5 border-[3px] px-4 py-3 text-base"
                  [ngClass]="feedback() === 'correta' ? 'border-fq-grama-funda bg-[#e3f5cf] text-fq-grama-funda' : 'border-fq-rosa-escura bg-[#fbe3e6] text-fq-rosa-escura'">
@@ -239,9 +343,15 @@
                 <svg *ngIf="feedback() !== 'correta'" class="w-5 h-5 shrink-0" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
                 {{ feedback() === 'correta' ? (emRevisao() ? 'Agora foi! Questão corrigida.' : 'Resposta certa!') : 'Não foi dessa vez. Você perdeu 1 vida, e essa questão volta no fim da lição.' }}
               </p>
+              <p *ngIf="tipoAtual() === 'calcular' && feedback() === 'incorreta' && valorCerto()" class="mt-2 text-fq-tinta leading-snug">
+                <b>Resposta certa: </b><span class="tabular-nums">{{ formatarValor(valorCerto()) }}</span>
+              </p>
+              <p *ngIf="tipoAtual() === 'golpe' || tipoAtual() === 'ordenar'" class="mt-2 text-fq-tinta leading-snug">
+                {{ tipoAtual() === 'golpe' ? 'Veja em cada mensagem por que ela é golpe ou não.' : 'Veja acima a ordem certa e o porquê de cada posição.' }}
+              </p>
               <!-- Explicação: por que a escolhida está certa ou errada, e por que a certa é a certa -->
               <p *ngIf="explicacao()" class="mt-2 text-fq-tinta leading-snug">
-                <b *ngIf="feedback() !== 'correta'">Por que não: </b>{{ explicacao() }}
+                <b *ngIf="tipoAtual() === 'calcular'">A conta: </b><b *ngIf="tipoAtual() !== 'calcular' && feedback() !== 'correta'">Por que não: </b>{{ explicacao() }}
               </p>
               <p *ngIf="explicacaoCerta()" class="mt-2 text-fq-tinta leading-snug">
                 <b>A certa (em verde): </b>{{ explicacaoCerta() }}
@@ -251,9 +361,9 @@
             <p *ngIf="erroResposta()" role="alert" class="mt-5 border-[3px] border-fq-rosa-escura bg-[#fbe3e6] text-fq-rosa-escura px-4 py-3 text-base font-bold">{{ erroResposta() }}</p>
 
             <div class="flex justify-end pt-5 mt-5 border-t-[3px] border-fq-tinta">
-              <button *ngIf="feedback() === null" (click)="confirmarResposta()" [disabled]="resposta() === null || conferindo()"
+              <button *ngIf="feedback() === null" (click)="confirmarResposta()" [disabled]="!podeConfirmar() || conferindo()"
                 class="fq-botao w-full sm:w-auto min-h-[52px] px-8 font-sans text-lg font-bold disabled:bg-gray-200 disabled:text-fq-tinta-suave disabled:shadow-none disabled:cursor-not-allowed disabled:translate-y-0">
-                {{ resposta() === null ? 'Escolha uma alternativa' : conferindo() ? 'Conferindo...' : 'Confirmar' }}
+                {{ textoConfirmar() }}
               </button>
               <button *ngIf="feedback() !== null" (click)="proximaQuestao()"
                 class="fq-botao w-full sm:w-auto min-h-[52px] px-8 font-sans text-lg font-bold inline-flex items-center justify-center gap-2">
