@@ -65,7 +65,13 @@ export class Trilhas implements OnInit, OnDestroy {
   fase           = signal<Fase>('aula');
 
   // Quiz state
+  // As questões são feitas na ordem de "fila". Errou: a questão volta pro fim da fila (revisão) e só
+  // sai de lá quando o jogador acerta. questaoIndex é a posição na fila.
+  fila           = signal<number[]>([]);
   questaoIndex   = signal(0);
+  ordemAlt       = signal<number[]>([0, 1, 2, 3]);  // na revisão as alternativas vêm embaralhadas
+  explicacao     = signal<string | null>(null);     // da alternativa escolhida
+  explicacaoCerta = signal<string | null>(null);    // da certa (mostrada quando errou)
   resposta       = signal<number | null>(null);
   feedback       = signal<'correta' | 'incorreta' | null>(null);
   acertos        = signal(0);
@@ -216,12 +222,23 @@ export class Trilhas implements OnInit, OnDestroy {
 
   questaoAtual = computed(() => {
     const l = this.licaoAtiva();
-    return l ? l.questoes[this.questaoIndex()] : null;
+    const i = this.fila()[this.questaoIndex()];
+    return l && i !== undefined ? l.questoes[i] : null;
   });
+
+  /** Alternativas na ordem em que aparecem na tela (embaralhadas na revisão) */
+  alternativasNaTela = computed(() => {
+    const q = this.questaoAtual();
+    return q ? this.ordemAlt().filter(i => i < q.alternativas.length).map(i => q.alternativas[i]) : [];
+  });
+
+  /** Já passou da primeira rodada: agora são as questões erradas voltando */
+  emRevisao = computed(() => this.questaoIndex() >= (this.licaoAtiva()?.questoes.length ?? 0));
+  faltamNaRevisao = computed(() => this.fila().length - this.questaoIndex());
 
   progressoLicao = computed(() => {
     const l = this.licaoAtiva();
-    return l ? (this.questaoIndex() / l.questoes.length) * 100 : 0;
+    return l ? (Math.min(this.questaoIndex(), l.questoes.length) / l.questoes.length) * 100 : 0;
   });
 
   ngOnInit() {
@@ -503,7 +520,7 @@ export class Trilhas implements OnInit, OnDestroy {
       return;
     }
     this.licaoAtiva.set(licao);
-    this.questaoIndex.set(0);
+    this.reiniciarFila(licao);
     this.acertos.set(0);
     this.resposta.set(null);
     this.feedback.set(null);
@@ -534,7 +551,8 @@ export class Trilhas implements OnInit, OnDestroy {
   iniciarQuiz() {
     // Sem vidas não começa: mostra o aviso com o tempo da recarga e a opção de comprar
     this.semVidas.set(this.estadoVidas() !== null && this.vidas() <= 0);
-    this.questaoIndex.set(0);
+    const l = this.licaoAtiva();
+    if (l) this.reiniciarFila(l);
     this.acertos.set(0);
     this.resposta.set(null);
     this.feedback.set(null);
@@ -544,6 +562,17 @@ export class Trilhas implements OnInit, OnDestroy {
   }
 
   // ── Quiz ──────────────────────────────────────────────────────────────────
+  private reiniciarFila(licao: Licao) {
+    this.fila.set(licao.questoes.map((_, i) => i));
+    this.questaoIndex.set(0);
+    this.ordemAlt.set([0, 1, 2, 3]);
+    this.explicacao.set(null);
+    this.explicacaoCerta.set(null);
+  }
+
+  /** i é a posição na tela; volta o índice original da alternativa */
+  private original(i: number): number { return this.ordemAlt()[i]; }
+
   selecionarAlternativa(i: number) {
     if (this.feedback() !== null) return;
     this.resposta.set(i);
@@ -553,10 +582,11 @@ export class Trilhas implements OnInit, OnDestroy {
     const sel = this.resposta();
     const q = this.questaoAtual();
     if (sel === null || !q || this.conferindo()) return;
+    const escolhida = this.original(sel);
     // Back antigo ainda mandava o gabarito: confere aqui mesmo (só enquanto o deploy novo do back não sai)
     if (q.respostaCorreta >= 0) {
-      this.mostrarResultado(sel === q.respostaCorreta, q.respostaCorreta);
-      if (sel !== q.respostaCorreta) {
+      this.mostrarResultado(escolhida === q.respostaCorreta, q.respostaCorreta);
+      if (escolhida !== q.respostaCorreta) {
         this.gamificacao.perderVida(this.authService.getJogadorId()).subscribe({
           next: v => { this.estadoVidas.set(v); this.gamificacao.notificarVidas(v); },
           error: () => {}
@@ -566,11 +596,13 @@ export class Trilhas implements OnInit, OnDestroy {
     }
     this.conferindo.set(true);
     this.erroResposta.set('');
-    this.gamificacao.conferirResposta(this.authService.getJogadorId(), q.idQuestao, LETRAS[sel]).subscribe({
+    this.gamificacao.conferirResposta(this.authService.getJogadorId(), q.idQuestao, LETRAS[escolhida], this.emRevisao()).subscribe({
       next: r => {
         this.conferindo.set(false);
         // Errar já gastou 1 vida no back
         if (r.vidas) { this.estadoVidas.set(r.vidas); this.gamificacao.notificarVidas(r.vidas); }
+        this.explicacao.set(r.explicacao ?? null);
+        this.explicacaoCerta.set(r.correta ? null : this.semIsso(r.explicacaoCorreta));
         this.mostrarResultado(r.correta, LETRAS.indexOf(r.respostaCorreta));
       },
       error: e => {
@@ -588,10 +620,30 @@ export class Trilhas implements OnInit, OnDestroy {
     });
   }
 
+  /** certa vem no índice original; guarda a posição na tela */
   private mostrarResultado(correta: boolean, certa: number) {
-    this.certa.set(certa);
+    this.certa.set(this.ordemAlt().indexOf(certa));
     this.feedback.set(correta ? 'correta' : 'incorreta');
-    if (correta) this.acertos.update(a => a + 1);
+    // Acerto só conta na primeira rodada; na revisão é pra fixar o que errou
+    if (correta && !this.emRevisao()) this.acertos.update(a => a + 1);
+    // Errou: a questão volta no fim da lição
+    if (!correta) this.fila.update(f => [...f, f[this.questaoIndex()]]);
+  }
+
+  /** A explicação da certa começa com "Isso: ..." (é escrita pra quem acertou); quando errou, tira isso */
+  private semIsso(t?: string | null): string | null {
+    if (!t) return null;
+    const s = t.replace(/^Isso[:,!]?\s*/i, '');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  private embaralhar(): number[] {
+    const a = [0, 1, 2, 3];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
   }
 
   proximaQuestao() {
@@ -602,12 +654,16 @@ export class Trilhas implements OnInit, OnDestroy {
     }
     const next = this.questaoIndex() + 1;
     const l = this.licaoAtiva();
-    if (l && next < l.questoes.length) {
+    if (l && next < this.fila().length) {
       this.questaoIndex.set(next);
+      // Na revisão as alternativas mudam de lugar: tem que lembrar o conteúdo, não a letra
+      this.ordemAlt.set(next >= l.questoes.length ? this.embaralhar() : [0, 1, 2, 3]);
       this.resposta.set(null);
       this.feedback.set(null);
-    this.certa.set(null);
-    this.erroResposta.set('');
+      this.certa.set(null);
+      this.explicacao.set(null);
+      this.explicacaoCerta.set(null);
+      this.erroResposta.set('');
     } else {
       this.concluir();
     }

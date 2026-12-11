@@ -188,7 +188,8 @@
                 <i *ngFor="let q of licaoAtiva()?.questoes; let i = index" class="flex-1 h-3 border-2 border-fq-tinta"
                    [class.bg-fq-grama]="i < questaoIndex()" [class.bg-fq-moeda]="i === questaoIndex()" [class.bg-white]="i > questaoIndex()"></i>
               </div>
-              <p class="text-center text-sm mt-1.5 font-bold tabular-nums">Questão {{ questaoIndex() + 1 }} de {{ licaoAtiva()?.questoes?.length }}</p>
+              <p *ngIf="!emRevisao()" class="text-center text-sm mt-1.5 font-bold tabular-nums">Questão {{ questaoIndex() + 1 }} de {{ licaoAtiva()?.questoes?.length }}</p>
+              <p *ngIf="emRevisao()" class="text-center text-sm mt-1.5 font-bold tabular-nums">Revisão: {{ faltamNaRevisao() }} {{ faltamNaRevisao() === 1 ? 'questão' : 'questões' }} pra acertar</p>
             </div>
             <p class="flex items-center gap-1 font-bold tabular-nums shrink-0" [attr.aria-label]="vidas() + ' vidas'" title="Errar gasta 1 vida">
               <img src="/pixel/icone_coracao.png" alt="" class="w-6 h-6 object-contain">{{ vidas() }}
@@ -212,10 +213,13 @@
           </div>
 
           <ng-container *ngIf="!semVidas()">
+            <p *ngIf="emRevisao() && feedback() === null" class="mb-4 border-[3px] border-fq-tinta bg-fq-creme px-4 py-3 text-base">
+              <b>Essa você errou antes.</b> As alternativas mudaram de lugar. Pra concluir a lição, acerte cada questão que errou.
+            </p>
             <h3 class="font-sans text-xl lg:text-2xl font-bold mb-5 leading-snug">{{ questaoAtual()?.enunciado }}</h3>
 
             <div class="space-y-3">
-              <button *ngFor="let alt of questaoAtual()?.alternativas; let i = index"
+              <button *ngFor="let alt of alternativasNaTela(); let i = index"
                 (click)="selecionarAlternativa(i)"
                 [disabled]="feedback() !== null || conferindo()"
                 [attr.aria-pressed]="resposta() === i"
@@ -228,11 +232,20 @@
               </button>
             </div>
 
-            <div *ngIf="feedback()" role="status" class="mt-5 border-[3px] px-4 py-3 text-base font-bold flex items-center gap-3"
+            <div *ngIf="feedback()" role="status" class="mt-5 border-[3px] px-4 py-3 text-base"
                  [ngClass]="feedback() === 'correta' ? 'border-fq-grama-funda bg-[#e3f5cf] text-fq-grama-funda' : 'border-fq-rosa-escura bg-[#fbe3e6] text-fq-rosa-escura'">
-              <svg *ngIf="feedback() === 'correta'" class="w-5 h-5 shrink-0" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
-              <svg *ngIf="feedback() !== 'correta'" class="w-5 h-5 shrink-0" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
-              {{ feedback() === 'correta' ? 'Resposta certa!' : 'Não foi dessa vez. A certa está marcada em verde. Você perdeu 1 vida.' }}
+              <p class="font-bold flex items-center gap-3">
+                <svg *ngIf="feedback() === 'correta'" class="w-5 h-5 shrink-0" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1z"/></svg>
+                <svg *ngIf="feedback() !== 'correta'" class="w-5 h-5 shrink-0" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>
+                {{ feedback() === 'correta' ? (emRevisao() ? 'Agora foi! Questão corrigida.' : 'Resposta certa!') : 'Não foi dessa vez. Você perdeu 1 vida, e essa questão volta no fim da lição.' }}
+              </p>
+              <!-- Explicação: por que a escolhida está certa ou errada, e por que a certa é a certa -->
+              <p *ngIf="explicacao()" class="mt-2 text-fq-tinta leading-snug">
+                <b *ngIf="feedback() !== 'correta'">Por que não: </b>{{ explicacao() }}
+              </p>
+              <p *ngIf="explicacaoCerta()" class="mt-2 text-fq-tinta leading-snug">
+                <b>A certa (em verde): </b>{{ explicacaoCerta() }}
+              </p>
             </div>
 
             <p *ngIf="erroResposta()" role="alert" class="mt-5 border-[3px] border-fq-rosa-escura bg-[#fbe3e6] text-fq-rosa-escura px-4 py-3 text-base font-bold">{{ erroResposta() }}</p>
