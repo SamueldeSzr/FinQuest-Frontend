@@ -21,6 +21,8 @@ export interface RespostaConferida {
   correta: boolean;
   respostaCorreta: string;   // letra: "A", "B", "C" ou "D"
   vidas?: EstadoVidas;       // só vem quando errou (a vida já foi descontada)
+  explicacao?: string | null;        // por que a alternativa escolhida está certa ou errada
+  explicacaoCorreta?: string | null; // por que a certa é a certa
 }
 
 /** GET /niveis/mapa/{id}: uma lição do mapa, já com termos e questões */
@@ -154,9 +156,12 @@ export class GamificacaoService {
     return this.http.get<EstadoVidas>(`${this.api}/jogadores/${jogadorId}/vidas`);
   }
 
-  /** POST /questoes/{id}/conferir: o back confere (o gabarito não vem mais pro navegador). Errar já tira 1 vida lá. */
-  conferirResposta(jogadorId: number, questaoId: number, resposta: string): Observable<RespostaConferida> {
-    return this.http.post<RespostaConferida>(`${this.api}/questoes/${questaoId}/conferir`, { jogadorId, resposta });
+  /**
+   * POST /questoes/{id}/conferir: o back confere (o gabarito não vem mais pro navegador). Errar já tira 1 vida lá.
+   * revisao = true na rodada do fim da lição em que as erradas voltam: o erro continua contando, acertar só "corrige".
+   */
+  conferirResposta(jogadorId: number, questaoId: number, resposta: string, revisao = false): Observable<RespostaConferida> {
+    return this.http.post<RespostaConferida>(`${this.api}/questoes/${questaoId}/conferir`, { jogadorId, resposta, revisao });
   }
 
   perderVida(jogadorId: number): Observable<EstadoVidas> {
